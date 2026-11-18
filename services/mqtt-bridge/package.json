@@ -1,0 +1,27 @@
+{
+  "name": "tomato-mqtt-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "tsx --test src/**/*.test.ts scripts/**/*.test.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node --env-file=.env dist/src/main.js",
+    "mqtt:init": "bash scripts/init-local-mqtt.sh",
+    "configure:local-env": "tsx scripts/configure-local-env.ts",
+    "publish:sample": "node --env-file=.env --import=tsx scripts/publish-sample.ts",
+    "test:integration": "node --env-file=.env --import=tsx scripts/test-integration.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.0",
+    "mqtt": "^5.14.1",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.6",
+    "typescript": "~5.9.3"
+  }
+}

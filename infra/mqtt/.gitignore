@@ -1,0 +1,4 @@
+/config/password_file
+/data/
+/logs/
+/.env

@@ -1,0 +1,7 @@
+user bridge
+topic read yc/tomato/v1/greenhouses/YC-TOMATO-01/devices/+/telemetry
+topic read yc/tomato/v1/greenhouses/YC-TOMATO-01/gateways/+/status
+
+user gateway
+topic write yc/tomato/v1/greenhouses/YC-TOMATO-01/devices/+/telemetry
+topic write yc/tomato/v1/greenhouses/YC-TOMATO-01/gateways/+/status

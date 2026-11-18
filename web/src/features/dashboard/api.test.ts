@@ -1,0 +1,197 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createSensorReading } from '../../test/factories'
+import type { Alarm, Device, Greenhouse } from './types'
+
+const mockState = vi.hoisted(() => ({
+  from: vi.fn(),
+  rpc: vi.fn(),
+  calls: [] as Array<{ table: string; method: string; args: unknown[] }>,
+  results: {} as Record<string, { data: unknown; error: Error | null }>,
+}))
+
+vi.mock('../../lib/supabase/client', () => ({
+  supabase: { from: mockState.from, rpc: mockState.rpc },
+}))
+
+import { acknowledgeAlarm, listGreenhouses, loadDashboard, resolveAlarm } from './api'
+
+function makeQuery(table: string) {
+  const record =
+    (method: string) =>
+    (...args: unknown[]) => {
+      mockState.calls.push({ table, method, args })
+      return query
+    }
+
+  const query = {
+    select: record('select'),
+    eq: record('eq'),
+    in: record('in'),
+    gte: record('gte'),
+    order: record('order'),
+    limit: record('limit'),
+    single: vi.fn(() => Promise.resolve(mockState.results[table])),
+    then: (onFulfilled: (value: unknown) => unknown, onRejected?: (reason: unknown) => unknown) =>
+      Promise.resolve(mockState.results[table]).then(onFulfilled, onRejected),
+  }
+
+  return query
+}
+
+const greenhouse: Greenhouse = {
+  id: 'greenhouse-1',
+  code: 'YC-TOMATO-01',
+  name: '运城番茄示范温室',
+  province: '山西省',
+  city: '运城市',
+  crop: '番茄',
+  area_m2: null,
+  responsible_person: '演示值守员',
+  created_at: '2026-11-12T00:00:00Z',
+  is_demo: true,
+}
+
+const device: Device = {
+  id: 'device-1',
+  greenhouse_id: greenhouse.id,
+  code: 'STM32-T01',
+  name: '空气温湿度节点',
+  device_type: 'sensor_node',
+  protocol: 'zigbee',
+  hardware_model: 'STM32 + SHT30',
+  gateway_id: 'gateway-1',
+  status: 'online',
+  signal_strength_dbm: -51,
+  last_seen_at: '2026-11-12T10:00:00Z',
+  created_at: '2026-11-01T00:00:00Z',
+}
+
+const alarm: Alarm = {
+  id: 'alarm-1',
+  greenhouse_id: greenhouse.id,
+  device_id: device.id,
+  metric: 'soil_moisture',
+  severity: 'warning',
+  title: '土壤湿度偏低',
+  details: '演示告警',
+  actual_value: 32.4,
+  threshold_value: 35,
+  status: 'open',
+  opened_at: '2026-11-12T08:00:00Z',
+  acknowledged_at: null,
+  acknowledged_by: null,
+  resolved_at: null,
+  created_at: '2026-11-12T08:00:00Z',
+}
+
+function setResult(table: string, data: unknown, error: Error | null = null) {
+  mockState.results[table] = { data, error }
+}
+
+function findCall(table: string, method: string) {
+  return mockState.calls.find((call) => call.table === table && call.method === method)
+}
+
+beforeEach(() => {
+  mockState.calls.length = 0
+  mockState.results = {}
+  mockState.from.mockReset()
+  mockState.from.mockImplementation((table: string) => makeQuery(table))
+  mockState.rpc.mockReset()
+  mockState.rpc.mockResolvedValue({ data: undefined, error: null })
+})
+
+describe('dashboard data API', () => {
+  it('lists greenhouse display columns and leaves demo filtering to RLS', async () => {
+    const summary = {
+      id: greenhouse.id,
+      code: greenhouse.code,
+      name: greenhouse.name,
+      province: greenhouse.province,
+      city: greenhouse.city,
+      crop: greenhouse.crop,
+      area_m2: greenhouse.area_m2,
+      is_demo: greenhouse.is_demo,
+    }
+    setResult('greenhouses', [summary])
+
+    await expect(listGreenhouses()).resolves.toEqual([summary])
+
+    expect(findCall('greenhouses', 'select')?.args[0]).toBe(
+      'id,code,name,province,city,crop,area_m2,is_demo',
+    )
+    expect(
+      mockState.calls.some(
+        ({ table, method, args }) =>
+          table === 'greenhouses' && method === 'eq' && args[0] === 'is_demo',
+      ),
+    ).toBe(false)
+  })
+
+  it('loads greenhouse devices, bounded alarms and readings for the selected period', async () => {
+    const sinceIso = '2026-11-11T10:00:00.000Z'
+    const reading = createSensorReading({ device_id: device.id })
+    setResult('greenhouses', greenhouse)
+    setResult('devices', [device])
+    setResult('alarms', [alarm])
+    setResult('sensor_readings', [reading])
+
+    const snapshot = await loadDashboard(greenhouse.id, sinceIso)
+
+    expect(snapshot).toMatchObject({
+      greenhouse,
+      devices: [device],
+      alarms: [alarm],
+      readings: [reading],
+    })
+    expect(snapshot.fetchedAt).toEqual(expect.any(String))
+    expect(findCall('greenhouses', 'eq')?.args).toEqual(['id', greenhouse.id])
+    expect(findCall('devices', 'eq')?.args).toEqual(['greenhouse_id', greenhouse.id])
+    expect(findCall('alarms', 'eq')?.args).toEqual(['greenhouse_id', greenhouse.id])
+    expect(findCall('alarms', 'order')?.args).toEqual(['opened_at', { ascending: false }])
+    expect(findCall('alarms', 'limit')?.args).toEqual([100])
+    expect(findCall('sensor_readings', 'in')?.args).toEqual(['device_id', [device.id]])
+    expect(findCall('sensor_readings', 'gte')?.args).toEqual(['recorded_at', sinceIso])
+    expect(findCall('sensor_readings', 'order')?.args).toEqual(['recorded_at', { ascending: true }])
+    expect(findCall('sensor_readings', 'limit')?.args).toEqual([500])
+  })
+
+  it('returns no readings and avoids an empty device id filter', async () => {
+    setResult('greenhouses', greenhouse)
+    setResult('devices', [])
+    setResult('alarms', [])
+
+    const snapshot = await loadDashboard(greenhouse.id, '2026-11-11T10:00:00.000Z')
+
+    expect(snapshot.readings).toEqual([])
+    expect(mockState.from).not.toHaveBeenCalledWith('sensor_readings')
+    expect(mockState.calls.some(({ method }) => method === 'in')).toBe(false)
+  })
+
+  it('rejects with the original Supabase error', async () => {
+    const error = new Error('database unavailable')
+    setResult('greenhouses', null, error)
+
+    await expect(loadDashboard(greenhouse.id, '2026-11-11T10:00:00Z')).rejects.toBe(error)
+  })
+
+  it('uses only the narrow acknowledge and resolve RPCs', async () => {
+    await acknowledgeAlarm('alarm-1')
+    await resolveAlarm('alarm-2')
+
+    expect(mockState.rpc).toHaveBeenNthCalledWith(1, 'acknowledge_alarm', {
+      p_alarm_id: 'alarm-1',
+    })
+    expect(mockState.rpc).toHaveBeenNthCalledWith(2, 'resolve_alarm', {
+      p_alarm_id: 'alarm-2',
+    })
+    expect(mockState.calls.some(({ method }) => method === 'update')).toBe(false)
+  })
+
+  it('rejects with the original RPC error', async () => {
+    const error = new Error('invalid alarm transition')
+    mockState.rpc.mockResolvedValueOnce({ data: null, error })
+
+    await expect(acknowledgeAlarm('alarm-1')).rejects.toBe(error)
+  })
+})

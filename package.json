@@ -1,0 +1,14 @@
+{
+  "name": "tomato-agriculture-local-tools",
+  "private": true,
+  "scripts": {
+    "format": "bash scripts/format-project.sh write",
+    "format:check": "bash scripts/format-project.sh check",
+    "test:format-runner": "bash scripts/test-format-project.sh"
+  },
+  "devDependencies": {
+    "@taplo/cli": "0.7.0",
+    "prettier": "3.10.1",
+    "supabase": "^3.2.0"
+  }
+}
