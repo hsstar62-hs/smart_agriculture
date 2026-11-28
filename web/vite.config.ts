@@ -21,11 +21,6 @@ export default defineConfig({
               name: 'three-vendor',
               maxSize: 450_000,
             },
-            {
-              test: /node_modules[\\/](?:echarts|zrender)[\\/]/,
-              name: 'charts-vendor',
-              maxSize: 500_000,
-            },
           ],
         },
       },
