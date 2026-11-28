@@ -11,9 +11,15 @@ wokwi-demo/yc-tomato/SIM-TOMATO-01/devices/SIM-ESP32-01/telemetry
 
 The public broker is shared and unauthenticated. This is a demo-only link: do not publish real greenhouse data, credentials, or personal information. Supabase maps accepted messages only to the unplaced `SIM-ESP32-01` node in the demo `YC-TOMATO-01` greenhouse. Readings and device presence remain marked `simulated`; no STM32 node or gateway is changed.
 
+## Always-on ECS demonstration
+
+For classroom demos that should continue while the developer PC is off, use the separate deterministic publisher in `src/simulatorPublisher.ts` with the receiver. It publishes four bounded values every 10 seconds to the same fixed public demo topic. The publisher refuses to start unless `WOKWI_SIMULATOR_PUBLISHER_ENABLED=true` is explicitly set. Stop the VS Code Wokwi simulator before starting the ECS publisher; both use the same demo device identity and must not run together.
+
+On ECS, install `deploy/systemd/tomato-wokwi-ingest.service` and `deploy/systemd/tomato-wokwi-simulator.service` after building. The receiver alone reads the cloud service-role environment file. The simulator publisher has no Supabase credential. Follow [the Alibaba Cloud ECS runbook](../../docs/deployment/alibaba-cloud-ecs-wokwi-demo.md) for installation, restricted key permissions, checks, and stop commands. This remains classroom-only simulated data over a shared public broker.
+
 ## Cloud-first rollout
 
-Do not start the cloud receiver until the linked Supabase project has been reviewed and the two Wokwi migrations have been applied. The migration history, pending migration set, and 30-day simulated-data cleanup boundary must be checked first. If remote migration history cannot be read, stop here and retry later; do not push migrations blindly.
+Do not start the cloud receiver until the linked Supabase project has been reviewed and the two Wokwi migrations have been applied. The migration history, pending migration set, and 10-day simulated-data cleanup boundary must be checked first. If remote migration history cannot be read, stop here and retry later; do not push migrations blindly.
 
 1. From the repository root, install dependencies and build:
 
@@ -56,7 +62,7 @@ In `.env.local`, set `WOKWI_INGEST_PROFILE=local`, `SUPABASE_URL=http://127.0.0.
 npm --prefix services/wokwi-ingest run start:local
 ```
 
-The cloud and local receiver profiles are separate and should not run at the same time. Both write only simulated readings. Supabase's existing simulated-data cleanup policy should continue to remove only demo simulated readings older than 30 days.
+The cloud and local receiver profiles are separate and should not run at the same time. Both write only simulated readings. Supabase's existing simulated-data cleanup policy removes only demo simulated readings older than 10 days.
 
 ## Development checks
 

@@ -20,7 +20,7 @@ begin
         and device.greenhouse_id = greenhouse.id
         and greenhouse.is_demo is true
         and reading.ingest_source = 'simulated'
-        and reading.recorded_at < now() - interval '30 days';
+        and reading.recorded_at < now() - interval '10 days';
     $cleanup$
   );
 end;

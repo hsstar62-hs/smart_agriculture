@@ -21,11 +21,11 @@ select is (
 select ok (
   (select command like '%ingest_source = ''simulated''%'
       and command like '%greenhouse.is_demo is true%'
-      and command like '%interval ''30 days''%'
+      and command like '%interval ''10 days''%'
       and command not like '%ingest_source = ''seed''%'
       and command not like '%ingest_source = ''mqtt''%'
     from cron.job where jobname = 'tomato-simulated-telemetry-cleanup'),
-  'the scheduled command is limited to demo simulated readings older than 30 days'
+  'the scheduled command is limited to demo simulated readings older than 10 days'
 );
 
 insert into public.greenhouses (code, name, province, city, crop, area_m2, responsible_person, is_demo)
@@ -44,14 +44,14 @@ from public.devices as device
 join public.greenhouses as greenhouse on greenhouse.id = device.greenhouse_id
 cross join lateral (
   values
-    ('air_temperature', 24.0::numeric, '°C', now() - interval '31 days', 'simulated'),
-    ('air_humidity', 64.0::numeric, '%', now() - interval '31 days', 'seed'),
-    ('soil_moisture', 42.0::numeric, '%', now() - interval '31 days', 'mqtt'),
-    ('light_intensity', 12000.0::numeric, 'lx', now() - interval '1 day', 'simulated')
+    ('air_temperature', 24.0::numeric, '°C', now() - interval '11 days', 'simulated'),
+    ('air_humidity', 64.0::numeric, '%', now() - interval '11 days', 'seed'),
+    ('soil_moisture', 42.0::numeric, '%', now() - interval '11 days', 'mqtt'),
+    ('light_intensity', 12000.0::numeric, 'lx', now() - interval '9 days', 'simulated')
 ) as sample(metric, value, unit, recorded_at, ingest_source)
 where greenhouse.code = 'SIM-CLEANUP-DEMO'
 union all
-select device.id, 'air_temperature', 24.0, '°C', now() - interval '31 days', now(), 'good', 'simulated'
+select device.id, 'air_temperature', 24.0, '°C', now() - interval '11 days', now(), 'good', 'simulated'
 from public.devices as device
 join public.greenhouses as greenhouse on greenhouse.id = device.greenhouse_id
 where greenhouse.code = 'SIM-CLEANUP-PROTECTED';
@@ -65,9 +65,9 @@ select is (
     join public.devices as device on device.id = reading.device_id
     join public.greenhouses as greenhouse on greenhouse.id = device.greenhouse_id
     where greenhouse.code = 'SIM-CLEANUP-DEMO' and reading.ingest_source = 'simulated'
-      and reading.recorded_at < now() - interval '30 days'),
+      and reading.recorded_at < now() - interval '10 days'),
   0,
-  'expired simulated readings are removed from the demo greenhouse'
+  'simulated readings older than 10 days are removed from the demo greenhouse'
 );
 select is (
   (select count(*)::integer from public.sensor_readings as reading
