@@ -13,7 +13,13 @@ vi.mock('../../lib/supabase/client', () => ({
   supabase: { from: mockState.from, rpc: mockState.rpc },
 }))
 
-import { acknowledgeAlarm, listGreenhouses, loadDashboard, resolveAlarm } from './api'
+import {
+  acknowledgeAlarm,
+  invalidateDashboardCache,
+  listGreenhouses,
+  loadDashboard,
+  resolveAlarm,
+} from './api'
 
 function makeQuery(table: string) {
   const record =
@@ -30,6 +36,7 @@ function makeQuery(table: string) {
     gte: record('gte'),
     order: record('order'),
     limit: record('limit'),
+    abortSignal: record('abortSignal'),
     single: vi.fn(() => Promise.resolve(mockState.results[table])),
     then: (onFulfilled: (value: unknown) => unknown, onRejected?: (reason: unknown) => unknown) =>
       Promise.resolve(mockState.results[table]).then(onFulfilled, onRejected),
@@ -113,6 +120,7 @@ function findCall(table: string, method: string) {
 }
 
 beforeEach(() => {
+  invalidateDashboardCache()
   mockState.calls.length = 0
   mockState.results = {}
   mockState.from.mockReset()
@@ -174,6 +182,90 @@ describe('dashboard data API', () => {
     expect(findCall('sensor_readings', 'gte')?.args).toEqual(['recorded_at', sinceIso])
     expect(findCall('sensor_readings', 'order')?.args).toEqual(['recorded_at', { ascending: true }])
     expect(findCall('sensor_readings', 'limit')?.args).toEqual([500])
+  })
+
+  it('starts greenhouse, device, and alarm requests in the same turn', async () => {
+    setResult('greenhouses', greenhouse)
+    setResult('devices', [device])
+    setResult('alarms', [alarm])
+    setResult('sensor_readings', [])
+
+    const pendingSnapshot = loadDashboard(greenhouse.id, '2026-11-11T10:00:00.000Z')
+
+    expect(mockState.from.mock.calls.map(([table]) => table)).toEqual([
+      'greenhouses',
+      'devices',
+      'alarms',
+    ])
+    await pendingSnapshot
+  })
+
+  it('can omit sensor readings for pages that only need device and alarm records', async () => {
+    setResult('greenhouses', greenhouse)
+    setResult('devices', [device])
+    setResult('alarms', [alarm])
+
+    const snapshot = await loadDashboard(greenhouse.id, '2026-11-11T10:00:00.000Z', {
+      includeReadings: false,
+    })
+
+    expect(snapshot).toMatchObject({ greenhouse, devices: [device], alarms: [alarm], readings: [] })
+    expect(mockState.from).not.toHaveBeenCalledWith('sensor_readings')
+  })
+
+  it('reuses a recently loaded snapshot when another ops route requests the same range', async () => {
+    setResult('greenhouses', greenhouse)
+    setResult('devices', [device])
+    setResult('alarms', [alarm])
+    setResult('sensor_readings', [createSensorReading({ device_id: device.id })])
+    const sinceIso = '2000-01-01T00:00:00.000Z'
+
+    const firstSnapshot = await loadDashboard(greenhouse.id, sinceIso)
+    const callsAfterFirstLoad = mockState.from.mock.calls.length
+    const secondSnapshot = await loadDashboard(greenhouse.id, sinceIso, { includeReadings: false })
+
+    expect(secondSnapshot).toBe(firstSnapshot)
+    expect(mockState.from).toHaveBeenCalledTimes(callsAfterFirstLoad)
+
+    await loadDashboard(greenhouse.id, sinceIso, { forceRefresh: true })
+    expect(mockState.from.mock.calls.length).toBeGreaterThan(callsAfterFirstLoad)
+  })
+
+  it('shares an in-flight snapshot request when ops routes ask for the same data', async () => {
+    setResult('greenhouses', greenhouse)
+    setResult('devices', [device])
+    setResult('alarms', [alarm])
+    setResult('sensor_readings', [createSensorReading({ device_id: device.id })])
+    const sinceIso = '2000-02-01T00:00:00.000Z'
+
+    const firstRequest = loadDashboard(greenhouse.id, sinceIso)
+    const secondRequest = loadDashboard(greenhouse.id, sinceIso, { includeReadings: false })
+
+    expect(mockState.from.mock.calls.map(([table]) => table)).toEqual([
+      'greenhouses',
+      'devices',
+      'alarms',
+    ])
+    const [firstSnapshot, secondSnapshot] = await Promise.all([firstRequest, secondRequest])
+    expect(secondSnapshot).toBe(firstSnapshot)
+  })
+
+  it('passes cancellation signals to each database request', async () => {
+    setResult('greenhouses', greenhouse)
+    setResult('devices', [device])
+    setResult('alarms', [alarm])
+    setResult('sensor_readings', [])
+    const signal = new AbortController().signal
+
+    await loadDashboard(greenhouse.id, '2026-11-11T10:00:00.000Z', { signal })
+
+    expect(mockState.calls.filter(({ method }) => method === 'abortSignal')).toHaveLength(4)
+    expect(mockState.calls.filter(({ method }) => method === 'abortSignal').map(({ args }) => args)).toEqual([
+      [signal],
+      [signal],
+      [signal],
+      [signal],
+    ])
   })
 
   it('returns no readings and avoids an empty device id filter', async () => {

@@ -68,6 +68,58 @@ describe('useDashboardVue', () => {
     wrapper.unmount()
   })
 
+  it('stops loading and exposes an error when a dashboard request never completes', async () => {
+    vi.useFakeTimers()
+    let requestSignal: AbortSignal | undefined
+    loadDashboard.mockImplementation(
+      (_greenhouseId, _sinceIso, options?: { signal?: AbortSignal }) => {
+        requestSignal = options?.signal
+        return new Promise((_resolve, reject) => {
+          requestSignal?.addEventListener('abort', () =>
+            reject(new DOMException('Aborted', 'AbortError')),
+          )
+        })
+      },
+    )
+    const range = ref<6 | 24>(24)
+    let state!: ReturnType<typeof useDashboardVue>
+    const Host = defineComponent({
+      setup() {
+        state = useDashboardVue('greenhouse-1', range)
+        return () => h('span', state.isLoading.value ? '正在加载温室监测数据' : '加载已结束')
+      },
+    })
+    const wrapper = mount(Host)
+    await flushPromises()
+    expect(state.isLoading.value).toBe(true)
+
+    await vi.advanceTimersByTimeAsync(15_000)
+    await flushPromises()
+
+    expect(state.isLoading.value).toBe(false)
+    expect(state.error.value?.message).toBe('温室监测数据请求超时，请检查网络后重试。')
+    expect(requestSignal?.aborted).toBe(true)
+    wrapper.unmount()
+    vi.useRealTimers()
+  })
+
+  it('shows a retryable message when a shared request is aborted by its original route', async () => {
+    loadDashboard.mockRejectedValueOnce(new DOMException('Aborted', 'AbortError'))
+    const range = ref<6 | 24>(24)
+    let state!: ReturnType<typeof useDashboardVue>
+    const Host = defineComponent({
+      setup() {
+        state = useDashboardVue('greenhouse-1', range)
+        return () => h('span', state.error.value?.message ?? '正在加载')
+      },
+    })
+    const wrapper = mount(Host)
+    await flushPromises()
+
+    expect(state.error.value?.message).toBe('温室监测数据请求已中断，请检查网络后重试。')
+    wrapper.unmount()
+  })
+
   it('waits for a greenhouse selection and reloads when the selected greenhouse changes', async () => {
     vi.useFakeTimers()
     const greenhouseId = ref('')
@@ -86,7 +138,11 @@ describe('useDashboardVue', () => {
 
     greenhouseId.value = 'greenhouse-2'
     await flushPromises()
-    expect(loadDashboard).toHaveBeenCalledWith('greenhouse-2', expect.any(String))
+    expect(loadDashboard).toHaveBeenCalledWith(
+      'greenhouse-2',
+      expect.any(String),
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    )
     expect(state.snapshot.value?.greenhouse.name).toBe('运城番茄示范温室')
 
     wrapper.unmount()

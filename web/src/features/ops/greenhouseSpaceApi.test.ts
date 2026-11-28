@@ -7,6 +7,7 @@ import { deriveDefaultZones } from '../greenhouse/layout'
 const mocks = vi.hoisted(() => ({
   from: vi.fn(),
   rpc: vi.fn(),
+  invalidateDashboardCache: vi.fn(),
   calls: [] as Array<{ table: string; method: string; args: unknown[] }>,
   results: {} as Record<string, { data: unknown; error: Error | null }>,
 }))
@@ -14,6 +15,8 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../../lib/supabase/client', () => ({
   supabase: { from: mocks.from, rpc: mocks.rpc },
 }))
+
+vi.mock('../dashboard/api', () => ({ invalidateDashboardCache: mocks.invalidateDashboardCache }))
 
 import {
   isLoopbackSupabaseUrl,
@@ -112,6 +115,7 @@ beforeEach(() => {
   mocks.from.mockReset()
   mocks.from.mockImplementation((table: string) => makeQuery(table))
   mocks.rpc.mockReset()
+  mocks.invalidateDashboardCache.mockReset()
 })
 
 describe('loadGreenhouseModel', () => {
@@ -160,6 +164,7 @@ describe('saveGreenhouseLayout', () => {
 
     await saveGreenhouseLayout(greenhouse.id, input)
 
+    expect(mocks.invalidateDashboardCache).toHaveBeenCalledOnce()
     expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith('save_demo_greenhouse_layout', {
       p_greenhouse_id: greenhouse.id,
       p_layout: input,

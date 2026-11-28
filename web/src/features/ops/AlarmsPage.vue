@@ -83,6 +83,7 @@ const rangeHours = ref<6 | 24>(24)
 const { snapshot, error, isLoading, refresh } = useDashboardVue(
   () => workspace.greenhouseId.value,
   rangeHours,
+  { includeReadings: false },
 )
 const status = ref<AlarmStatusFilter>('all')
 const severity = ref<AlarmSeverityFilter>('all')

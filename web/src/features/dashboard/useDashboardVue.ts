@@ -1,5 +1,5 @@
 import { onUnmounted, ref, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue'
-import { loadDashboard } from '@/features/dashboard/api'
+import { loadDashboard, type DashboardLoadOptions } from '@/features/dashboard/api'
 import type { DashboardSnapshot, TimeRangeHours } from '@/features/dashboard/types'
 
 export interface DashboardVueState {
@@ -9,13 +9,23 @@ export interface DashboardVueState {
   refresh(): void
 }
 
+const dashboardRequestTimeoutMs = 15_000
+const dashboardTimeoutMessage = '温室监测数据请求超时，请检查网络后重试。'
+
 function normalizeError(error: unknown): Error {
+  if (
+    (error instanceof Error && error.name === 'AbortError') ||
+    (typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError')
+  ) {
+    return new Error('温室监测数据请求已中断，请检查网络后重试。')
+  }
   return error instanceof Error ? error : new Error('数据加载失败')
 }
 
 export function useDashboardVue(
   greenhouseId: MaybeRefOrGetter<string>,
   rangeHours: Ref<TimeRangeHours>,
+  loadOptions: Pick<DashboardLoadOptions, 'includeReadings'> = {},
 ): DashboardVueState {
   const snapshot = ref<DashboardSnapshot | null>(null)
   const error = ref<Error | null>(null)
@@ -25,7 +35,7 @@ export function useDashboardVue(
 
   const stop = watch(
     () => [toValue(greenhouseId), rangeHours.value, refreshToken.value] as const,
-    ([currentGreenhouseId, range], _previous, onCleanup) => {
+    ([currentGreenhouseId, range, currentRefreshToken], _previous, onCleanup) => {
       let active = true
       let inFlight = false
       const queryKey = `${currentGreenhouseId}:${range}`
@@ -48,16 +58,35 @@ export function useDashboardVue(
       const fetchSnapshot = async () => {
         if (inFlight) return
         inFlight = true
+        const controller = new AbortController()
+        let timedOut = false
+        let requestTimeout: number | undefined
+        const timeoutPromise = new Promise<never>((_resolve, reject) => {
+          requestTimeout = window.setTimeout(() => {
+            timedOut = true
+            controller.abort()
+            reject(new Error(dashboardTimeoutMessage))
+          }, dashboardRequestTimeoutMs)
+        })
         try {
           const sinceIso = new Date(Date.now() - range * 60 * 60 * 1000).toISOString()
-          const nextSnapshot = await loadDashboard(currentGreenhouseId, sinceIso)
+          const nextSnapshot = await Promise.race([
+            loadDashboard(currentGreenhouseId, sinceIso, {
+              ...loadOptions,
+              forceRefresh: currentRefreshToken > 0,
+              signal: controller.signal,
+            }),
+            timeoutPromise,
+          ])
           if (active) {
             snapshot.value = nextSnapshot
             error.value = null
           }
         } catch (loadError) {
-          if (active) error.value = normalizeError(loadError)
+          if (active)
+            error.value = timedOut ? new Error(dashboardTimeoutMessage) : normalizeError(loadError)
         } finally {
+          if (requestTimeout !== undefined) window.clearTimeout(requestTimeout)
           inFlight = false
           if (active) isLoading.value = false
         }

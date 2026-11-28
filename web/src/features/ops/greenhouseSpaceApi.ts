@@ -1,5 +1,6 @@
 import { supabase } from '../../lib/supabase/client'
 import { isLoopbackSupabaseUrl } from '../../lib/supabase/guards'
+import { invalidateDashboardCache } from '../dashboard/api'
 import { validateGreenhouseLayout } from '../greenhouse/layout'
 import type { GreenhouseLayoutInput, LayoutIssue } from '../greenhouse/types'
 
@@ -41,4 +42,5 @@ export async function saveGreenhouseLayout(
     p_layout: input,
   })
   if (error) throw new GreenhouseLayoutSaveError(error.message, error.code)
+  invalidateDashboardCache()
 }

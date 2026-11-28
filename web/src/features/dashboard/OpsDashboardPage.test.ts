@@ -106,7 +106,11 @@ describe('OpsDashboardPage', () => {
     expect(wrapper.get('[aria-label="运行数据来源"]').text()).toContain('模拟')
     expect(wrapper.get('[aria-label="现场运行概况"]').text()).toContain('离线')
     expect(wrapper.get('[aria-label="网关与 MQTT 状态"]').text()).toContain('未连接')
-    expect(apiMocks.loadDashboard).toHaveBeenCalledWith('greenhouse-1', expect.any(String))
+    expect(apiMocks.loadDashboard).toHaveBeenCalledWith(
+      'greenhouse-1',
+      expect.any(String),
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    )
     wrapper.unmount()
   })
 

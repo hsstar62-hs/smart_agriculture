@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SimulatedSnapshot } from './types'
 
-const mocks = vi.hoisted(() => ({ rpc: vi.fn() }))
+const mocks = vi.hoisted(() => ({ rpc: vi.fn(), invalidateDashboardCache: vi.fn() }))
 
 vi.mock('../../lib/supabase/client', () => ({
   supabase: { rpc: mocks.rpc },
 }))
+
+vi.mock('../dashboard/api', () => ({ invalidateDashboardCache: mocks.invalidateDashboardCache }))
 
 import { saveSimulatedSnapshot } from './simulationApi'
 
@@ -31,6 +33,7 @@ const snapshot: SimulatedSnapshot = {
 
 beforeEach(() => {
   mocks.rpc.mockReset()
+  mocks.invalidateDashboardCache.mockReset()
   mocks.rpc.mockResolvedValue({ data: 4, error: null })
   vi.stubEnv('VITE_SUPABASE_URL', 'http://127.0.0.1:54321')
 })
@@ -39,6 +42,7 @@ describe('saveSimulatedSnapshot', () => {
   it('replaces only a normalized current snapshot through the local RPC', async () => {
     await expect(saveSimulatedSnapshot('greenhouse-1', snapshot)).resolves.toBe(4)
 
+    expect(mocks.invalidateDashboardCache).toHaveBeenCalledOnce()
     expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith('replace_demo_simulated_telemetry', {
       p_greenhouse_id: 'greenhouse-1',
       p_snapshot: {

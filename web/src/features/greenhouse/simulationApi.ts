@@ -1,5 +1,6 @@
 import { supabase } from '../../lib/supabase/client'
 import { isLoopbackSupabaseUrl } from '../../lib/supabase/guards'
+import { invalidateDashboardCache } from '../dashboard/api'
 import type { SimulatedReading, SimulatedSnapshot } from './types'
 
 type SnapshotReading = Pick<
@@ -61,5 +62,6 @@ export async function saveSimulatedSnapshot(
   if (typeof data !== 'number' || data !== readings.length) {
     throw new Error('模拟数据批次写入数量与当前读数不一致。')
   }
+  invalidateDashboardCache()
   return data
 }

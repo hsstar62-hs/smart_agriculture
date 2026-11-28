@@ -67,7 +67,11 @@ describe('DemoDashboardPage', () => {
     expect(wrapper.text()).toContain('空气温湿度节点')
     expect(wrapper.text()).toContain('土壤湿度偏低')
     expect(wrapper.find('button.alarm-action').exists()).toBe(false)
-    expect(apiMocks.loadDashboard).toHaveBeenCalledWith('greenhouse-1', expect.any(String))
+    expect(apiMocks.loadDashboard).toHaveBeenCalledWith(
+      'greenhouse-1',
+      expect.any(String),
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    )
     wrapper.unmount()
   })
 
