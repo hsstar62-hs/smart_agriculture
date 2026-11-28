@@ -87,5 +87,5 @@
 
 - [x] **Step 1:** `npm --prefix services/wokwi-ingest run build && npm --prefix services/wokwi-ingest test`。
 - [x] **Step 2:** 确认环境文件路径被 Git 忽略、systemd 文件无密钥、`git diff --check` 无问题。
-- [ ] **Step 3:** 复核计划内文件的完整差异，提交到 `codex/ecs-simulated-publisher` 并推送该分支；不改写/强推 `master`。
+- [x] **Step 3:** 复核计划内文件的完整差异，提交到 `codex/ecs-simulated-publisher` 并推送该分支；不改写/强推 `master`。
 - [ ] **Step 4:** 提供 ECS 命令，由用户在已授权的 Workbench 中执行；核实日志并通过网页/只读 Supabase 查询确认模拟读数持续刷新。
