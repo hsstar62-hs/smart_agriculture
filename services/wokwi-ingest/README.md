@@ -1,0 +1,66 @@
+# Wokwi simulated telemetry receiver
+
+This isolated Node.js service subscribes to the Wokwi ESP32 demo topic on the public HiveMQ broker and writes validated messages through the dedicated `ingest_wokwi_simulated_telemetry` Supabase RPC. It never publishes to MQTT, opens an HTTP port, or uses the production MQTT bridge.
+
+The broker and topic are fixed in code:
+
+```text
+mqtt://broker.hivemq.com:1883
+wokwi-demo/yc-tomato/SIM-TOMATO-01/devices/SIM-ESP32-01/telemetry
+```
+
+The public broker is shared and unauthenticated. This is a demo-only link: do not publish real greenhouse data, credentials, or personal information. Supabase maps accepted messages only to the unplaced `SIM-ESP32-01` node in the demo `YC-TOMATO-01` greenhouse. Readings and device presence remain marked `simulated`; no STM32 node or gateway is changed.
+
+## Cloud-first rollout
+
+Do not start the cloud receiver until the linked Supabase project has been reviewed and the two Wokwi migrations have been applied. The migration history, pending migration set, and 30-day simulated-data cleanup boundary must be checked first. If remote migration history cannot be read, stop here and retry later; do not push migrations blindly.
+
+1. From the repository root, install dependencies and build:
+
+   ```bash
+   npm --prefix services/wokwi-ingest install
+   npm --prefix services/wokwi-ingest run build
+   ```
+
+2. Create a private cloud config from the checked-in template:
+
+   ```bash
+   cp services/wokwi-ingest/.env.example services/wokwi-ingest/.env.cloud
+   chmod 600 services/wokwi-ingest/.env.cloud
+   ```
+
+3. Open `services/wokwi-ingest/.env.cloud` in a local editor and replace the placeholder with the Supabase project's `service_role` key. Get it from the project's API settings. Never put this key in the ESP32 sketch, website, terminal command arguments, Git, screenshots, or chat.
+
+4. Start the cloud receiver in one terminal:
+
+   ```bash
+   npm --prefix services/wokwi-ingest run start:cloud
+   ```
+
+5. Start Wokwi in VS Code or the Wokwi web editor. The receiver should log `broker_subscribed` and then `message_accepted` with `readings: 4` as each batch arrives. Logs intentionally omit the payload and all credentials.
+
+6. Verify in Supabase that the latest four readings belong to `SIM-ESP32-01` and have `ingest_source = 'simulated'`; verify its `status_source = 'simulated'`. Confirm `GW-01` and the STM32 nodes did not change. Stop the receiver with Ctrl+C.
+
+## Local profile, only after cloud verification
+
+Create a separate file; do not copy cloud credentials into it:
+
+```bash
+cp services/wokwi-ingest/.env.example services/wokwi-ingest/.env.local
+chmod 600 services/wokwi-ingest/.env.local
+```
+
+In `.env.local`, set `WOKWI_INGEST_PROFILE=local`, `SUPABASE_URL=http://127.0.0.1:54321`, and the local Supabase `service_role` key from `npm exec -- supabase status -o env`. Keep the local key only in this ignored file. Start the local stack without resetting it, apply pending local migrations with `npm exec -- supabase migration up`, then run:
+
+```bash
+npm --prefix services/wokwi-ingest run start:local
+```
+
+The cloud and local receiver profiles are separate and should not run at the same time. Both write only simulated readings. Supabase's existing simulated-data cleanup policy should continue to remove only demo simulated readings older than 30 days.
+
+## Development checks
+
+```bash
+npm --prefix services/wokwi-ingest test
+npm --prefix services/wokwi-ingest run build
+```

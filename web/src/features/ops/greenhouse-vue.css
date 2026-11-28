@@ -1,0 +1,154 @@
+.greenhouse-space-page {
+  --greenhouse-radius-card: 16px;
+  --greenhouse-radius-control: 10px;
+  --greenhouse-shadow-soft: 0 10px 28px -24px rgb(37 49 59 / 38%);
+}
+
+.greenhouse-space-page .greenhouse-simulation-tag,
+.greenhouse-space-page .greenhouse-button {
+  border-radius: var(--greenhouse-radius-control);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.greenhouse-space-page .greenhouse-button:not(:disabled):hover {
+  box-shadow: var(--greenhouse-shadow-soft);
+  transform: translateY(-1px);
+}
+
+.greenhouse-space-page .greenhouse-model-summary {
+  overflow: hidden;
+  border: 1px solid var(--gh-line);
+  border-radius: 14px;
+  background: var(--ops-surface-glass);
+  box-shadow: var(--greenhouse-shadow-soft);
+}
+
+.greenhouse-space-page .greenhouse-engineering-grid {
+  overflow: hidden;
+  border: 1px solid var(--gh-line);
+  border-radius: var(--greenhouse-radius-card);
+  box-shadow: var(--greenhouse-shadow-soft);
+}
+
+.greenhouse-space-page .greenhouse-layout-panel,
+.greenhouse-space-page .greenhouse-device-panel {
+  background: var(--gh-surface-soft);
+}
+
+.greenhouse-space-page .greenhouse-device-panel {
+  align-self: start;
+  background: transparent;
+}
+
+.greenhouse-space-page .greenhouse-device-list,
+.greenhouse-space-page .greenhouse-selected-device {
+  padding: 7px;
+  border: 1px solid var(--gh-line);
+  border-radius: 12px;
+  background: var(--gh-surface-soft);
+}
+
+.greenhouse-space-page .greenhouse-field input,
+.greenhouse-space-page .greenhouse-field select,
+.greenhouse-space-page .greenhouse-selected-device select,
+.greenhouse-space-page .calculated-field strong {
+  border-radius: 8px;
+}
+
+.greenhouse-space-page .greenhouse-cross-section {
+  border-radius: 8px;
+}
+
+.greenhouse-space-page .greenhouse-layer-toggles label {
+  border-radius: 999px;
+}
+
+.greenhouse-space-page .greenhouse-device-row {
+  padding-inline: 8px;
+  border-radius: 9px;
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease;
+}
+
+.greenhouse-space-page .greenhouse-device-row:hover {
+  background: color-mix(in srgb, var(--gh-green-soft) 64%, var(--gh-surface));
+  transform: translateX(2px);
+}
+
+.greenhouse-space-page .greenhouse-device-tooltip {
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 28%);
+}
+
+.greenhouse-space-page .greenhouse-simulation-section {
+  gap: 14px;
+  align-items: start;
+  border: 0;
+  background: transparent;
+}
+
+.greenhouse-space-page .greenhouse-simulation-controls,
+.greenhouse-space-page .greenhouse-alarm-panel {
+  overflow: hidden;
+  border: 1px solid var(--gh-line);
+  border-radius: 16px;
+  background: var(--gh-surface);
+  box-shadow: var(--greenhouse-shadow-soft);
+}
+
+.greenhouse-space-page .greenhouse-simulation-controls {
+  border-right: 1px solid var(--gh-line);
+}
+
+.greenhouse-space-page .greenhouse-alarm-item {
+  border-radius: 11px;
+}
+
+.greenhouse-space-page .greenhouse-mobile-tabs button {
+  border-radius: 999px;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
+}
+
+.greenhouse-space-page .greenhouse-mobile-tabs button[aria-pressed='true'] {
+  border-bottom-color: transparent;
+  background: var(--gh-green-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .greenhouse-space-page {
+    scroll-behavior: auto;
+  }
+
+  .greenhouse-space-page .greenhouse-button,
+  .greenhouse-space-page .greenhouse-device-row,
+  .greenhouse-space-page .greenhouse-mobile-tabs button {
+    transition: none;
+  }
+
+  .greenhouse-space-page .greenhouse-button:not(:disabled):hover,
+  .greenhouse-space-page .greenhouse-device-row:hover {
+    box-shadow: none;
+    transform: none;
+  }
+}
+
+@media (width <= 700px) {
+  .greenhouse-space-page .greenhouse-model-summary {
+    border-radius: 12px;
+  }
+
+  .greenhouse-space-page .greenhouse-engineering-grid {
+    border-radius: 14px;
+  }
+
+  .greenhouse-space-page .greenhouse-simulation-controls,
+  .greenhouse-space-page .greenhouse-alarm-panel {
+    border-radius: 14px;
+  }
+}

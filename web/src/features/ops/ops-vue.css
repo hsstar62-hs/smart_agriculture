@@ -1,0 +1,533 @@
+.ops-vue-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.ops-shell .ops-brand-mark,
+.ops-shell .ops-site-mark {
+  border-radius: 12px;
+}
+
+.ops-shell .ops-nav-link {
+  min-height: 44px;
+  border-radius: 12px;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.ops-shell .ops-nav-link:hover {
+  transform: translateX(1px);
+}
+
+.ops-shell .ops-appearance-trigger,
+.ops-shell .ops-appearance-close,
+.ops-shell .ops-sidebar-toggle,
+.ops-shell .ops-greenhouse-select select,
+.ops-shell .ops-connection,
+.ops-shell .ops-logout,
+.ops-shell .ops-mobile-toggle {
+  border-radius: 11px;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.ops-shell .ops-appearance-popover {
+  border-radius: 18px;
+  animation: ops-popover-in 180ms ease-out both;
+}
+
+.ops-shell .ops-appearance-palette {
+  min-height: 92px;
+  border-radius: 12px;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+
+.ops-shell .ops-appearance-palette-grid .ops-appearance-palette {
+  min-height: 54px;
+  border-radius: 9px;
+}
+
+.ops-shell .ops-appearance-palette:hover {
+  transform: none;
+}
+
+.ops-shell .ops-simulation-notice,
+.ops-shell .ops-site-strip {
+  border-radius: 14px;
+}
+
+.ops-shell .ops-logout {
+  padding-inline: 13px;
+}
+
+.ops-shell .ops-data-provenance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: -8px 0 20px;
+  padding: 10px 14px;
+  border: 1px solid var(--ops-border);
+  border-radius: 12px;
+  color: var(--ops-muted);
+  background: var(--ops-surface-soft);
+  font-size: max(var(--ops-min-font-size, 0px), calc(13px * var(--ops-text-scale, 1)));
+}
+
+.ops-shell .ops-data-provenance strong {
+  color: var(--ops-amber);
+}
+
+.ops-shell .ops-data-provenance time {
+  margin-left: auto;
+  color: var(--ops-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ops-shell .ops-greenhouse-type {
+  margin-left: 8px;
+  color: var(--ops-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(12px * var(--ops-text-scale, 1)));
+}
+
+.ops-shell .ops-summary-connection {
+  display: grid;
+  gap: 5px;
+  min-height: 52px;
+  align-content: center;
+  margin: 5px 0;
+}
+
+.ops-shell .ops-summary-connection strong {
+  color: var(--ops-text);
+  font-size: max(var(--ops-min-font-size, 0px), calc(20px * var(--ops-text-scale, 1)));
+}
+
+.ops-shell .ops-summary-connection .is-success {
+  color: var(--ops-green);
+}
+
+.ops-shell .ops-summary-connection .is-warning {
+  color: var(--ops-amber);
+}
+
+.ops-shell .ops-summary-connection .is-danger {
+  color: var(--ops-red);
+}
+
+.ops-shell .ops-summary-connection .is-neutral,
+.ops-shell .ops-summary-connection .is-simulated {
+  color: var(--ops-cyan);
+}
+
+.ops-shell .ops-data-page .ops-table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--ops-border);
+  border-radius: 12px;
+  background: var(--ops-surface);
+  box-shadow: 0 7px 22px -20px rgb(37 49 59 / 44%);
+}
+
+.ops-shell .ops-data-page .ops-table {
+  min-width: 930px;
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ops-text);
+}
+
+.ops-shell .ops-data-page .ops-table th,
+.ops-shell .ops-data-page .ops-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--ops-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.ops-shell .ops-data-page .ops-table th {
+  color: var(--ops-muted);
+  background: var(--ops-surface-soft);
+  font-size: max(var(--ops-min-font-size, 0px), calc(12px * var(--ops-text-scale, 1)));
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.ops-shell .ops-data-page .ops-table td {
+  font-size: max(var(--ops-min-font-size, 0px), calc(13px * var(--ops-text-scale, 1)));
+}
+
+.ops-shell .ops-data-page .ops-table tbody tr,
+.ops-shell .device-management-page .device-table tbody tr {
+  transition: background-color 150ms ease;
+}
+
+.ops-shell .ops-data-page .ops-table tbody tr:hover,
+.ops-shell .device-management-page .device-table tbody tr:hover {
+  background: color-mix(in srgb, var(--ops-blue-soft) 58%, var(--ops-surface));
+}
+
+.ops-shell .data-panel,
+.ops-shell .device-stat-card,
+.ops-shell .device-ledger,
+.ops-shell .ops-empty-state,
+.ops-shell .device-empty-state,
+.ops-shell .mqtt-status-band,
+.ops-shell .mqtt-facts,
+.ops-shell .mqtt-contract,
+.ops-shell .greenhouse-model-summary,
+.ops-shell .greenhouse-engineering-grid,
+.ops-shell .greenhouse-simulation-controls,
+.ops-shell .greenhouse-alarm-panel {
+  box-shadow: 0 10px 28px -24px rgb(37 49 59 / 38%);
+}
+
+.ops-shell .device-stat-card,
+.ops-shell .device-ledger,
+.ops-shell .ops-empty-state,
+.ops-shell .device-empty-state {
+  border-color: var(--ops-border);
+  border-radius: 14px;
+  background-color: var(--ops-surface-glass);
+}
+
+.ops-shell .device-stat-card,
+.ops-shell .device-ledger {
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.ops-shell .ops-device-name-cell strong,
+.ops-shell .ops-device-name-cell code,
+.ops-shell .ops-device-model-cell span,
+.ops-shell .ops-device-model-cell small {
+  display: block;
+}
+
+.ops-shell .ops-device-name-cell strong,
+.ops-shell .ops-device-model-cell span {
+  color: var(--ops-text);
+  font-weight: 620;
+}
+
+.ops-shell .ops-device-name-cell code,
+.ops-shell .ops-device-model-cell small {
+  margin-top: 4px;
+  color: var(--ops-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(11px * var(--ops-text-scale, 1)));
+}
+
+.ops-shell .ops-device-type-card {
+  display: inline-flex;
+  min-height: 29px;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 9px;
+  border: 1px solid var(--ops-border-strong);
+  border-radius: 9px;
+  color: var(--ops-text);
+  background: var(--ops-surface-soft);
+  font-size: max(var(--ops-min-font-size, 0px), calc(12px * var(--ops-text-scale, 1)));
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.ops-shell .ops-device-type-card::before {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--ops-green);
+  content: '';
+}
+
+.ops-shell .ops-device-type-card.is-gateway {
+  background: var(--ops-cyan-soft);
+}
+
+.ops-shell .ops-device-type-card.is-gateway::before {
+  background: var(--ops-cyan);
+}
+
+.ops-shell .ops-device-type-card.is-actuator {
+  background: var(--ops-tomato-soft);
+}
+
+.ops-shell .ops-device-type-card.is-actuator::before {
+  background: var(--ops-tomato);
+}
+
+.ops-shell .ops-device-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  border: 1px solid var(--ops-border);
+  border-radius: 999px;
+  color: var(--ops-text);
+  white-space: nowrap;
+}
+
+.ops-shell .ops-device-status > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ops-muted);
+}
+
+.ops-shell .ops-device-status.is-online > span {
+  background: var(--ops-green);
+}
+
+.ops-shell .ops-device-status.is-offline > span,
+.ops-shell .ops-device-status.is-unconnected > span {
+  background: var(--ops-red);
+}
+
+.ops-shell .ops-device-status.is-maintenance > span {
+  background: var(--ops-amber);
+}
+
+.ops-shell .ops-stale-label {
+  display: block;
+  margin-top: 4px;
+  color: var(--ops-amber);
+  font-size: max(var(--ops-min-font-size, 0px), calc(11px * var(--ops-text-scale, 1)));
+}
+
+.ops-shell .device-management-page .device-status.is-online > span {
+  animation: ops-status-breathe 2.8s ease-in-out infinite;
+}
+
+.ops-shell .ops-table-scroll-hint {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--ops-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(12px * var(--ops-text-scale, 1)));
+}
+
+.ops-signout-error {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 16px;
+  margin: 0;
+  color: var(--ops-red);
+  font-size: 12px;
+}
+
+.ops-shell .ops-skip-link {
+  border-radius: 10px;
+}
+
+@media (width <= 720px) {
+  .ops-shell .ops-data-provenance time {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .ops-shell .ops-table-scroll-hint {
+    display: flex;
+  }
+}
+
+@keyframes ops-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.99);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ops-shell {
+    scroll-behavior: auto;
+  }
+
+  .ops-shell .ops-appearance-popover,
+  .ops-shell .device-management-page .device-status.is-online > span {
+    animation: none;
+  }
+
+  .ops-shell .ops-nav-link,
+  .ops-shell .device-stat-card,
+  .ops-shell .device-ledger {
+    transition: none;
+  }
+}
+
+.ops-shell:not([data-ops-theme='night-shift']) .ops-sidebar {
+  border-right-color: var(--ops-border);
+  background: color-mix(in srgb, var(--ops-surface) 94%, var(--ops-blue) 6%);
+}
+
+.ops-shell:not([data-ops-theme='night-shift']) .ops-brand {
+  color: var(--ops-text);
+}
+
+.ops-shell:not([data-ops-theme='night-shift']) .ops-brand-mark {
+  border-color: var(--ops-green);
+  color: #fff;
+  background: var(--ops-green);
+}
+
+.ops-shell:not([data-ops-theme='night-shift']) .ops-brand small,
+.ops-shell:not([data-ops-theme='night-shift']) .ops-nav-caption,
+.ops-shell:not([data-ops-theme='night-shift']) .ops-sidebar-account-copy small {
+  color: var(--ops-muted);
+}
+
+.ops-shell:not([data-ops-theme='night-shift']) .ops-nav-link {
+  border-radius: 10px;
+  color: var(--ops-muted);
+}
+
+.ops-shell:not([data-ops-theme='night-shift']) .ops-nav-link:hover {
+  color: var(--ops-text);
+  background: var(--ops-surface-soft);
+}
+
+.ops-shell:not([data-ops-theme='night-shift']) .ops-nav-link.is-active {
+  border-left: 0;
+  padding-left: 10px;
+  color: var(--ops-green);
+  background: var(--ops-green-soft);
+}
+
+.ops-shell:not([data-ops-theme='night-shift']) .ops-sidebar-toggle {
+  border-color: var(--ops-border);
+  color: var(--ops-muted);
+  background: var(--ops-surface);
+}
+
+.ops-shell:not([data-ops-theme='night-shift']) .ops-sidebar-footer,
+.ops-shell:not([data-ops-theme='night-shift']) .ops-sidebar-account-copy strong {
+  color: var(--ops-text);
+}
+
+.ops-shell:not([data-ops-theme='night-shift']) .ops-sidebar-site {
+  border-bottom-color: var(--ops-border);
+}
+
+.ops-shell:not([data-ops-theme='night-shift']) .ops-sidebar-dot {
+  background: var(--ops-green);
+}
+
+.ops-shell:not([data-ops-theme='night-shift']) .ops-sidebar-account-mark {
+  border-color: var(--ops-border);
+  color: var(--ops-green);
+  background: var(--ops-green-soft);
+}
+
+.ops-shell:not([data-ops-theme='night-shift']) .ops-topbar {
+  background: var(--ops-surface-glass);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ops-shell .device-stat-card:hover,
+  .ops-shell .device-ledger:hover,
+  .ops-shell .data-panel:hover {
+    border-color: color-mix(in srgb, var(--ops-blue) 22%, var(--ops-border));
+    box-shadow: 0 13px 30px -23px rgb(37 49 59 / 42%);
+    transform: translateY(-1px);
+  }
+}
+
+.ops-route-enter-active,
+.ops-route-leave-active {
+  transition:
+    opacity 170ms ease,
+    transform 210ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ops-route-enter-active {
+  position: relative;
+  isolation: isolate;
+}
+
+.ops-route-enter-active::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      ellipse at 88% 0%,
+      color-mix(in srgb, var(--ops-green) 15%, transparent),
+      transparent 54%
+    ),
+    radial-gradient(
+      ellipse at 0% 88%,
+      color-mix(in srgb, var(--ops-cyan) 9%, transparent),
+      transparent 48%
+    );
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  animation: ops-route-gradient 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ops-route-enter-from,
+.ops-route-leave-to {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+@keyframes ops-route-gradient {
+  0% {
+    opacity: 0;
+    transform: translate3d(10px, -7px, 0) scale(0.985);
+  }
+
+  32% {
+    opacity: 0.58;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ops-status-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ops-green) 32%, transparent);
+  }
+
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ops-green) 0%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ops-route-enter-active,
+  .ops-route-leave-active {
+    transition: none;
+  }
+
+  .ops-route-enter-active::before {
+    animation: none;
+  }
+
+  .ops-theme-switch-track .ops-theme-switch-indicator,
+  .ops-theme-switch-track .ops-theme-switch-indicator::after,
+  .ops-theme-switch-track .ops-theme-pixel-icon i {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -58,6 +58,18 @@ describe('filterDevices', () => {
     ])
   })
 
+  it('filters alarmed devices by unresolved alarm device IDs instead of device status', () => {
+    expect(
+      filterDevices(devices, { query: '', type: 'all', status: 'alarm' }, new Set(['node-2'])),
+    ).toEqual([offlineNode])
+  })
+
+  it('separates inventory records from actual maintenance states', () => {
+    const unconnected = createDevice({ id: 'inventory', status: 'maintenance', status_source: 'inventory', last_seen_at: null })
+    expect(filterDevices([...devices, unconnected], { query: '', type: 'all', status: 'not_connected' })).toEqual([unconnected])
+    expect(filterDevices([...devices, unconnected], { query: '', type: 'all', status: 'maintenance' })).toEqual([])
+  })
+
   it('combines query, type and status while preserving gateway references', () => {
     expect(
       filterDevices(devices, {

@@ -19,7 +19,9 @@ select
         count(*) = 100
         and count(*) filter (where to_jsonb (reading) ->> 'ingest_source' = 'seed') = 100
       from
-        public.sensor_readings as reading),
+        public.sensor_readings as reading
+      where
+        to_jsonb (reading) ->> 'ingest_source' = 'seed'),
       'all seeded readings are explicitly marked as seed data');
 select
   ok (to_regprocedure('public.ingest_telemetry(text,text,timestamp with time zone,jsonb)') is not null,

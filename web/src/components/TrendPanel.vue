@@ -1,0 +1,284 @@
+<template>
+  <section aria-labelledby="trend-heading" class="data-panel trend-panel">
+    <div class="section-heading trend-heading-row">
+      <div>
+        <h2 id="trend-heading">环境趋势</h2>
+        <p class="section-caption">按采集时间排序 · 无效读数不参与绘图</p>
+      </div>
+      <div class="trend-controls">
+        <label class="visually-hidden" for="trend-metric">趋势指标</label>
+        <select id="trend-metric" :value="metric" @change="changeMetric">
+          <option v-for="option in metricOptions" :key="option.value" :value="option.value">
+            {{ option.label }}
+          </option>
+        </select>
+        <div aria-label="趋势时间范围" class="segmented-control" role="group">
+          <button
+            v-for="hours in ranges"
+            :key="hours"
+            type="button"
+            :aria-pressed="rangeHours === hours"
+            @click="$emit('range-change', hours)"
+          >
+            {{ hours }} 小时
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <figure
+      aria-describedby="trend-accessible-summary"
+      :aria-label="`${selected.label}趋势图`"
+      class="trend-figure"
+      role="img"
+    >
+      <div v-if="series.length === 0" class="chart-empty">暂无趋势数据</div>
+      <div v-else ref="chartElement" aria-hidden="true" class="trend-chart" />
+      <figcaption id="trend-accessible-summary" class="visually-hidden">
+        {{ summaryText }}
+      </figcaption>
+    </figure>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { init, use } from 'echarts/core'
+import type { ECharts, EChartsCoreOption } from 'echarts/core'
+import { LineChart } from 'echarts/charts'
+import { GridComponent, TooltipComponent } from 'echarts/components'
+import { CanvasRenderer } from 'echarts/renderers'
+import { toTrendSeries } from '@/features/dashboard/selectors'
+import type { Metric, SensorReading, TimeRangeHours } from '@/features/dashboard/types'
+
+use([LineChart, GridComponent, TooltipComponent, CanvasRenderer])
+
+const props = withDefaults(defineProps<{
+  readings: SensorReading[]
+  metric: Metric
+  rangeHours: TimeRangeHours
+  animated?: boolean
+  areaFill?: boolean
+}>(), { animated: false, areaFill: false })
+
+const emit = defineEmits<{
+  'metric-change': [metric: Metric]
+  'range-change': [range: TimeRangeHours]
+}>()
+
+const metricOptions = [
+  {
+    value: 'air_temperature',
+    label: '空气温度',
+    unit: '°C',
+    colorVariable: '--ops-chart-temperature',
+    fallbackColor: '#cf654b',
+  },
+  {
+    value: 'air_humidity',
+    label: '空气湿度',
+    unit: '%',
+    colorVariable: '--ops-chart-humidity',
+    fallbackColor: '#397f9e',
+  },
+  {
+    value: 'soil_moisture',
+    label: '土壤湿度',
+    unit: '%',
+    colorVariable: '--ops-chart-soil',
+    fallbackColor: '#43875d',
+  },
+  {
+    value: 'light_intensity',
+    label: '光照强度',
+    unit: 'lx',
+    colorVariable: '--ops-chart-light',
+    fallbackColor: '#a88229',
+  },
+] as const satisfies ReadonlyArray<{
+  value: Metric
+  label: string
+  unit: string
+  colorVariable: string
+  fallbackColor: string
+}>
+
+const ranges = [6, 24] as const satisfies readonly TimeRangeHours[]
+const chartElement = ref<HTMLDivElement>()
+const series = computed(() => toTrendSeries(props.readings, props.metric))
+let chart: ECharts | null = null
+let resizeObserver: ResizeObserver | null = null
+let themeObserver: MutationObserver | null = null
+
+const selected = computed(() => metricOptions.find((option) => option.value === props.metric)!)
+
+function formatTime(value: string | number) {
+  const date = new Date(value)
+  return date.toLocaleTimeString('zh-CN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  })
+}
+
+const summaryText = computed(() =>
+  series.value.length === 0
+    ? '暂无趋势数据'
+    : series.value
+        .map(({ recordedAt, value }) => `${formatTime(recordedAt)} ${value} ${selected.value.unit}`)
+        .join('，'),
+)
+
+function cssColor(variable: string, fallback: string) {
+  return chartElement.value
+    ? getComputedStyle(chartElement.value).getPropertyValue(variable).trim() || fallback
+    : fallback
+}
+
+function rgba(color: string, alpha: number) {
+  const match = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(color)
+  if (!match) return color
+  const [, red, green, blue] = match
+  return `rgba(${Number.parseInt(red!, 16)}, ${Number.parseInt(green!, 16)}, ${Number.parseInt(blue!, 16)}, ${alpha})`
+}
+
+function buildOption(): EChartsCoreOption {
+  const option = selected.value
+  const hasOneSamplingTime = new Set(series.value.map(({ recordedAt }) => recordedAt)).size === 1
+  const color = cssColor(option.colorVariable, option.fallbackColor)
+  const isOpsOverview = Boolean(chartElement.value?.closest('.ops-shell-overview'))
+  const reduceMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  return {
+    animation: props.animated && !reduceMotion,
+    animationDuration: props.animated ? 320 : 0,
+    animationDurationUpdate: props.animated ? 280 : 0,
+    animationEasingUpdate: 'cubicOut',
+    grid: { top: 12, right: 16, bottom: 8, left: 52 },
+    tooltip: {
+      trigger: 'axis',
+      ...(isOpsOverview ? {
+        className: 'ops-overview-chart-tooltip',
+        backgroundColor: cssColor('--ops-chart-tooltip-bg', '#ffffff'),
+        borderColor: cssColor('--ops-chart-tooltip-border', '#e6eaeb'),
+        borderWidth: 1,
+        borderRadius: 10,
+        padding: [9, 12],
+        textStyle: { color: cssColor('--ops-chart-tooltip-text', '#26382b') },
+        extraCssText: 'backdrop-filter: blur(10px); box-shadow: 0 8px 24px rgba(12, 35, 21, 0.16);',
+        axisPointer: { lineStyle: { color: cssColor('--ops-chart-axis', '#cdd5ce') } },
+      } : {}),
+      valueFormatter: (value: unknown) => `${String(value)} ${option.unit}`,
+    },
+    xAxis: {
+      type: 'time',
+      axisLine: { lineStyle: { color: cssColor('--ops-chart-axis', '#cdd5ce') } },
+      axisTick: { show: false },
+      axisLabel: {
+        color: cssColor('--ops-chart-label', '#738078'),
+        fontSize: 11,
+        formatter: (value: string | number) => formatTime(value),
+      },
+      splitLine: { show: false },
+    },
+    yAxis: {
+      type: 'value',
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: { color: cssColor('--ops-chart-label', '#738078'), fontSize: 11 },
+      splitLine: {
+        lineStyle: { color: cssColor('--ops-chart-grid', '#e7ece7'), type: 'dashed' },
+      },
+    },
+    series: [
+      {
+        type: 'line',
+        data: series.value.map(({ recordedAt, value }) => [Date.parse(recordedAt), value]),
+        showSymbol: hasOneSamplingTime,
+        symbolSize: hasOneSamplingTime ? 7 : 0,
+        smooth: true,
+        lineStyle: { color, width: 2.5 },
+        itemStyle: { color },
+        areaStyle: props.areaFill ? {
+          color: {
+            type: 'linear',
+            x: 0,
+            y: 0,
+            x2: 0,
+            y2: 1,
+            colorStops: [
+              { offset: 0, color: rgba(color, isOpsOverview ? 0.19 : 0.16) },
+              { offset: 1, color: rgba(color, 0) },
+            ],
+          },
+        } : undefined,
+      },
+    ],
+  }
+}
+
+function disposeChart() {
+  chart?.dispose()
+  chart = null
+}
+
+function updateChart() {
+  if (series.value.length === 0) {
+    disposeChart()
+    return
+  }
+  if (!chartElement.value) return
+  if (!chart) chart = init(chartElement.value)
+  chart.setOption(buildOption(), { notMerge: true })
+}
+
+function resizeChart() {
+  chart?.resize()
+}
+
+function observeChartElement(element: HTMLDivElement | undefined) {
+  resizeObserver?.disconnect()
+  resizeObserver = null
+  if (element && typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(resizeChart)
+    resizeObserver.observe(element)
+  }
+}
+
+function changeMetric(event: Event) {
+  emit('metric-change', (event.target as HTMLSelectElement).value as Metric)
+}
+
+watch(() => [props.metric, props.readings] as const, updateChart, { flush: 'post' })
+watch(chartElement, observeChartElement, { flush: 'post' })
+
+onMounted(() => {
+  updateChart()
+  observeChartElement(chartElement.value)
+  const opsShell = document.querySelector('.ops-shell-overview')
+  if (opsShell && typeof MutationObserver !== 'undefined') {
+    themeObserver = new MutationObserver(updateChart)
+    themeObserver.observe(opsShell, { attributes: true, attributeFilter: ['data-ops-theme'] })
+  }
+  window.addEventListener('resize', resizeChart)
+})
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  resizeObserver = null
+  themeObserver?.disconnect()
+  themeObserver = null
+  window.removeEventListener('resize', resizeChart)
+  disposeChart()
+})
+</script>
+
+<style scoped>
+.trend-chart {
+  width: 100%;
+  height: 100%;
+}
+</style>

@@ -1,0 +1,333 @@
+<template>
+  <section v-if="workspace.isLoading.value" class="dashboard-page dashboard-page-embedded">
+    <div class="dashboard-content">
+      <AsyncState kind="loading" message="正在加载运维温室" />
+    </div>
+  </section>
+  <section v-else-if="workspace.error.value" class="dashboard-page dashboard-page-embedded">
+    <div class="dashboard-content">
+      <AsyncState kind="error" :message="workspace.error.value.message" @retry="workspace.retry" />
+    </div>
+  </section>
+  <section v-else-if="!workspace.greenhouseId.value" class="dashboard-page dashboard-page-embedded">
+    <div class="dashboard-content">
+      <AsyncState kind="empty" message="暂无可运维温室" />
+    </div>
+  </section>
+  <section v-else-if="!snapshot" class="dashboard-page dashboard-page-embedded">
+    <div class="dashboard-content">
+      <AsyncState v-if="isLoading" kind="loading" message="正在加载温室监测数据" />
+      <AsyncState
+        v-else
+        kind="error"
+        :message="error?.message ?? '运维数据暂不可用'"
+        @retry="refresh"
+      />
+    </div>
+  </section>
+  <section v-else aria-label="运维总览内容" class="dashboard-page dashboard-page-embedded">
+    <div class="dashboard-content dashboard-content-ops">
+      <header class="dashboard-header dashboard-header-ops">
+        <div class="dashboard-title-block">
+          <h1>运维总览</h1>
+          <p class="dashboard-site-line">
+            <strong>{{ snapshot.greenhouse.name }}</strong>
+            <span>{{ snapshot.greenhouse.province }} · {{ snapshot.greenhouse.city }}</span>
+            <span>{{ snapshot.greenhouse.crop }} · 冬暖日光温室</span>
+            <span>STM32 / ZigBee</span>
+            <span class="mode-label mode-ops">模拟数据</span>
+          </p>
+        </div>
+        <div class="dashboard-header-tools">
+          <div class="timestamp-stack">
+            <span>最近刷新</span>
+            <strong>{{ formatTimestamp(snapshot.fetchedAt) }}</strong>
+          </div>
+          <button
+            aria-label="立即刷新数据"
+            :aria-busy="isLoading"
+            :disabled="isLoading"
+            class="dashboard-refresh-button"
+            title="立即刷新数据"
+            type="button"
+            @click="refresh"
+          >
+            <Refresh :class="['ops-vue-icon', { 'is-refreshing': isLoading }]" aria-hidden="true" />
+            <span>{{ isLoading ? '正在刷新' : '刷新数据' }}</span>
+          </button>
+        </div>
+      </header>
+
+      <AsyncState
+        v-if="error"
+        kind="stale"
+        :message="`数据更新失败，继续显示上次成功的数据：${error.message}`"
+        @retry="refresh"
+      />
+      <AsyncState
+        v-else-if="readingIsStale"
+        kind="stale"
+        message="最新有效读数超过 2 小时未更新，数据可能已过期"
+        @retry="refresh"
+      />
+      <AsyncState
+        v-if="snapshot.readings.length === 0"
+        kind="empty"
+        message="当前温室暂无传感器读数"
+      />
+
+      <section aria-label="总览主要信息" class="ops-dashboard-section">
+        <ElRow :gutter="20" class="ops-dashboard-row ops-dashboard-primary">
+          <ElCol :xl="14" :lg="15" :md="24" :xs="24" class="ops-dashboard-column">
+            <div class="ops-overview-metrics-card art-card">
+              <MetricGrid
+                :alarms="unresolvedAlarms"
+                :is-stale="readingIsStale"
+                mode="ops"
+                :readings="snapshot.readings"
+              />
+              <section aria-label="运行数据来源" class="ops-data-provenance">
+                <strong>模拟数据</strong>
+                <span>尚未接入真实硬件</span>
+                <time v-if="newestReadingAt" :datetime="newestReadingAt"
+                  >最近有效读数 {{ formatTimestamp(newestReadingAt) }}</time
+                >
+                <span v-else>暂无传感器读数</span>
+              </section>
+            </div>
+          </ElCol>
+          <ElCol :xl="10" :lg="9" :md="24" :xs="24" class="ops-dashboard-column">
+            <TrendPanel
+              :animated="true"
+              :area-fill="true"
+              :metric="metric"
+              :range-hours="rangeHours"
+              :readings="snapshot.readings"
+              @metric-change="metric = $event"
+              @range-change="rangeHours = $event"
+            />
+          </ElCol>
+        </ElRow>
+      </section>
+
+      <section aria-label="现场运行概况" class="ops-dashboard-section">
+        <ElRow :gutter="20" class="ops-dashboard-row ops-dashboard-summary">
+          <ElCol :xl="10" :lg="10" :md="24" :xs="24" class="ops-dashboard-column">
+            <AlarmList
+              :class="{
+                'ops-alert-card-emphasis': unresolvedAlarms.length > 0,
+                'ops-alert-card-emphasis-critical': unresolvedAlarms.some(
+                  ({ severity }) => severity === 'critical',
+                ),
+              }"
+              :alarms="unresolvedAlarms.slice(0, 3)"
+              compact
+              :device-names="deviceNames"
+              mode="ops"
+              :on-alarm-action="handleAlarmAction"
+              title="待处理告警"
+              class="ops-alert-card art-card"
+              :total-count="unresolvedAlarms.length"
+              view-all-href="/ops/alarms"
+            />
+          </ElCol>
+          <ElCol :xl="7" :lg="7" :md="12" :xs="24" class="ops-dashboard-column">
+            <article aria-label="设备概况" class="ops-summary-card art-card ops-summary-device-card">
+              <header class="ops-summary-card-heading">
+                <h2>设备概况</h2>
+                <RouterLink to="/ops/devices">设备台账<ArrowRight aria-hidden="true" /></RouterLink>
+              </header>
+              <div class="ops-summary-card-value">
+                <strong aria-label="在线设备数量">{{ deviceCounts.online }}</strong
+                ><span>在线设备</span>
+              </div>
+              <div class="ops-summary-breakdown">
+                <span>离线 <strong aria-label="离线设备数量">{{ deviceCounts.offline }}</strong></span>
+                <span
+                  >维护中
+                  <strong aria-label="维护设备数量">{{ deviceCounts.maintenance }}</strong></span
+                >
+                <span
+                  >未接入
+                  <strong aria-label="未接入设备数量">{{ deviceCounts.unconnected }}</strong></span
+                >
+              </div>
+              <div
+                aria-label="已接入设备在线率"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                :aria-valuenow="deviceCounts.onlineRate ?? undefined"
+                class="ops-online-rate"
+                role="progressbar"
+              >
+                <div>
+                  <span>已接入设备在线率</span>
+                  <strong>{{ deviceCounts.onlineRate === null ? '—' : `${deviceCounts.onlineRate}%` }}</strong>
+                </div>
+                <span class="ops-online-rate-track">
+                  <span :style="{ width: `${deviceCounts.onlineRate ?? 0}%` }" />
+                </span>
+              </div>
+              <p class="ops-summary-footnote">共 {{ snapshot.devices.length }} 台，均为模拟状态</p>
+            </article>
+          </ElCol>
+          <ElCol :xl="7" :lg="7" :md="12" :xs="24" class="ops-dashboard-column">
+            <article
+              aria-label="网关与 MQTT 状态"
+              class="ops-summary-card art-card ops-summary-data-card"
+            >
+              <header class="ops-summary-card-heading">
+                <h2>网关与 MQTT</h2>
+                <RouterLink to="/ops/integrations/mqtt">
+                  接入设置<ArrowRight aria-hidden="true" />
+                </RouterLink>
+              </header>
+              <div class="ops-summary-connection">
+                <span>{{ gateway ? `网关 ${deviceStatusLabel(gateway)}` : '网关未登记' }}</span>
+                <strong :class="`is-${mqttDetails.tone}`">{{ mqttDetails.label }}</strong>
+              </div>
+              <div class="ops-summary-data-facts">
+                <div>
+                  <span>最近网关上报</span>
+                  <time
+                    v-if="gateway?.last_seen_at"
+                    aria-label="网关最近上报"
+                    :datetime="gateway.last_seen_at"
+                    >{{ formatTimestamp(gateway.last_seen_at) }}</time
+                  >
+                  <span v-else>暂无记录</span>
+                </div>
+                <div aria-label="最近 MQTT 消息">
+                  <span>最近 MQTT 消息</span>
+                  <time
+                    v-if="mqtt.health.value?.lastMessageAt"
+                    :datetime="mqtt.health.value.lastMessageAt"
+                    >{{ formatTimestamp(mqtt.health.value.lastMessageAt) }}</time
+                  >
+                  <strong v-else>等待首条消息</strong>
+                </div>
+              </div>
+              <p class="ops-summary-footnote">
+                MQTT 仅反映本地桥接服务，不代表实体网关在线
+              </p>
+            </article>
+          </ElCol>
+        </ElRow>
+      </section>
+
+      <section aria-label="设备台账摘要" class="ops-dashboard-device-section">
+        <ElRow :gutter="20" class="ops-dashboard-row">
+          <ElCol :span="24" class="ops-dashboard-column">
+            <DeviceTable :devices="snapshot.devices" :max-rows="5" view-all-href="/ops/devices" />
+          </ElCol>
+        </ElRow>
+      </section>
+    </div>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, inject, ref } from 'vue'
+import { ArrowRight, Refresh } from '@element-plus/icons-vue'
+import { ElCol, ElRow } from 'element-plus'
+import 'element-plus/theme-chalk/el-col.css'
+import 'element-plus/theme-chalk/el-row.css'
+import AsyncState from '../../components/AsyncState.vue'
+import AlarmList from '../../components/AlarmList.vue'
+import DeviceTable from '../../components/DeviceTable.vue'
+import MetricGrid from '../../components/MetricGrid.vue'
+import TrendPanel from '../../components/TrendPanel.vue'
+import { selectLatestReadings } from '@/features/dashboard/selectors'
+import { acknowledgeAlarm, resolveAlarm } from '@/features/dashboard/api'
+import { getMqttDisplayState, mqttDisplayStateDetails } from '@/features/ops/mqttHealth'
+import type { Alarm, Device, Metric, TimeRangeHours } from '@/features/dashboard/types'
+import { opsMqttKey, opsWorkspaceKey } from '../ops/opsVueKeys'
+import { useDashboardVue } from './useDashboardVue'
+import '@/features/dashboard/styles.css'
+
+function requireWorkspace() {
+  const value = inject(opsWorkspaceKey)
+  if (!value) throw new Error('OpsDashboardPage must be rendered inside OpsLayout')
+  return value
+}
+
+function requireMqtt() {
+  const value = inject(opsMqttKey)
+  if (!value) throw new Error('OpsDashboardPage must be rendered inside OpsLayout')
+  return value
+}
+
+const workspace = requireWorkspace()
+const mqtt = requireMqtt()
+
+const rangeHours = ref<TimeRangeHours>(24)
+const metric = ref<Metric>('air_temperature')
+const { snapshot, error, isLoading, refresh } = useDashboardVue(
+  () => workspace.greenhouseId.value,
+  rangeHours,
+)
+const latest = computed(() => selectLatestReadings(snapshot.value?.readings ?? []))
+const newestReadingAt = computed(() => {
+  const timestamps = Object.values(latest.value)
+    .map((reading) => reading?.recorded_at)
+    .filter((value): value is string => Boolean(value))
+  return timestamps.length
+    ? timestamps.reduce((newest, value) =>
+        Date.parse(value) > Date.parse(newest) ? value : newest,
+      )
+    : null
+})
+const readingIsStale = computed(() =>
+  Boolean(
+    snapshot.value &&
+    newestReadingAt.value &&
+    Date.parse(snapshot.value.fetchedAt) - Date.parse(newestReadingAt.value) > 2 * 60 * 60 * 1000,
+  ),
+)
+const deviceCounts = computed(() => {
+  const devices = snapshot.value?.devices ?? []
+  const connected = devices.filter(({ status_source }) => status_source !== 'inventory')
+  const online = connected.filter(({ status }) => status === 'online').length
+  return {
+    online,
+    onlineRate: connected.length === 0 ? null : Math.round((online / connected.length) * 100),
+    offline: connected.filter(({ status }) => status === 'offline').length,
+    maintenance: connected.filter(({ status }) => status === 'maintenance').length,
+    unconnected: devices.length - connected.length,
+  }
+})
+const unresolvedAlarms = computed(() =>
+  (snapshot.value?.alarms ?? []).filter(({ status }) => status !== 'resolved'),
+)
+const gateway = computed(() =>
+  snapshot.value?.devices.find(({ device_type }) => device_type === 'gateway'),
+)
+const deviceNames = computed(() =>
+  Object.fromEntries(
+    (snapshot.value?.devices ?? []).map((device) => [device.id, `${device.name} · ${device.code}`]),
+  ),
+)
+const mqttDetails = computed(() => mqttDisplayStateDetails[getMqttDisplayState(mqtt.health.value)])
+
+function deviceStatusLabel(device: Device) {
+  if (device.status_source === 'inventory') return '未接入'
+  const labels = { online: '在线', offline: '离线', maintenance: '维护中' }
+  return `${labels[device.status]}${device.status_source === 'simulated' ? '（模拟）' : ''}`
+}
+
+function formatTimestamp(value: string) {
+  return new Intl.DateTimeFormat('zh-CN', {
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date(value))
+}
+
+async function handleAlarmAction(alarm: Alarm) {
+  if (alarm.status === 'open') await acknowledgeAlarm(alarm.id)
+  else if (alarm.status === 'acknowledged') await resolveAlarm(alarm.id)
+  refresh()
+}
+</script>

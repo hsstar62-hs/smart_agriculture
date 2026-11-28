@@ -1,9 +1,36 @@
-import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import vue from '@vitejs/plugin-vue'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
-// https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [vue(), tailwindcss()],
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
+  build: {
+    emptyOutDir: true,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              test: /node_modules[\\/]three[\\/]/,
+              name: 'three-vendor',
+              maxSize: 450_000,
+            },
+            {
+              test: /node_modules[\\/](?:echarts|zrender)[\\/]/,
+              name: 'charts-vendor',
+              maxSize: 500_000,
+            },
+          ],
+        },
+      },
+    },
+  },
   server: {
     proxy: {
       '/api/mqtt': {
@@ -16,6 +43,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,vue}'],
+    maxWorkers: 2,
   },
 })

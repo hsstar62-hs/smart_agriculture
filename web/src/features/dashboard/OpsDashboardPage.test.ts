@@ -1,0 +1,151 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { ref } from 'vue'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createDashboardSnapshot, createDevice, createSensorReading } from '@/test/factories'
+import type { MqttHealth } from '@/features/ops/mqttHealth'
+import { opsMqttKey, opsWorkspaceKey } from '../ops/opsVueKeys'
+
+const apiMocks = vi.hoisted(() => ({
+  loadDashboard: vi.fn(),
+  acknowledgeAlarm: vi.fn(),
+  resolveAlarm: vi.fn(),
+}))
+const chartMocks = vi.hoisted(() => ({ setOption: vi.fn(), resize: vi.fn(), dispose: vi.fn() }))
+vi.mock('@/features/dashboard/api', () => apiMocks)
+vi.mock('echarts/core', () => ({ use: vi.fn(), init: vi.fn(() => chartMocks) }))
+
+import OpsDashboardPage from './OpsDashboardPage.vue'
+
+const health: MqttHealth = {
+  status: 'ok',
+  brokerConnected: false,
+  ingestDegraded: false,
+  startedAt: '2026-11-25T08:00:00Z',
+  lastMessageAt: null,
+  lastMessageDeviceCode: null,
+  acceptedCount: 0,
+  rejectedCount: 0,
+}
+
+async function renderPage() {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/ops', component: OpsDashboardPage },
+      { path: '/ops/devices', component: { template: '<main />' } },
+      { path: '/ops/alarms', component: { template: '<main />' } },
+      { path: '/ops/integrations/mqtt', component: { template: '<main />' } },
+    ],
+  })
+  await router.push('/ops')
+  const workspace = {
+    greenhouses: ref([]),
+    greenhouseId: ref('greenhouse-1'),
+    isLoading: ref(false),
+    error: ref(null),
+    retry: vi.fn(),
+    setGreenhouseId: vi.fn(),
+  }
+  const mqtt = { health: ref(health), isLoading: ref(false), error: ref(null) }
+  const wrapper = mount(OpsDashboardPage, {
+    global: {
+      plugins: [router],
+      provide: {
+        [opsWorkspaceKey as symbol]: workspace,
+        [opsMqttKey as symbol]: mqtt,
+      },
+    },
+  })
+  await router.isReady()
+  await flushPromises()
+  return { wrapper, router }
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  apiMocks.loadDashboard.mockResolvedValue(
+    createDashboardSnapshot({
+      devices: [
+        createDevice({ id: 'gateway-1', device_type: 'gateway', status_source: 'simulated' }),
+        createDevice({ id: 'device-1', status_source: 'simulated' }),
+        createDevice({ id: 'device-2', status: 'offline', status_source: 'simulated' }),
+        createDevice({ id: 'device-3', status: 'maintenance', status_source: 'simulated' }),
+        createDevice({ id: 'device-4', status_source: 'inventory' }),
+      ],
+      readings: [
+        createSensorReading({ metric: 'air_temperature', value: 24.6 }),
+        createSensorReading({ id: 'r2', metric: 'air_humidity', value: 67.2, unit: '%' }),
+        createSensorReading({ id: 'r3', metric: 'soil_moisture', value: 42.8, unit: '%' }),
+        createSensorReading({ id: 'r4', metric: 'light_intensity', value: 18200, unit: 'lx' }),
+      ],
+    }),
+  )
+})
+
+describe('OpsDashboardPage', () => {
+  it('presents the overview in grouped environment, trend, operations, and device sections', async () => {
+    const { wrapper } = await renderPage()
+
+    expect(wrapper.get('h1').text()).toBe('运维总览')
+    expect(wrapper.get('[aria-label="总览主要信息"]').find('.metrics-section-ops').exists()).toBe(true)
+    expect(wrapper.get('[aria-label="总览主要信息"]').find('.trend-panel').exists()).toBe(true)
+    expect(wrapper.get('[aria-label="现场运行概况"]').find('.ops-summary-card').exists()).toBe(true)
+    expect(wrapper.get('[aria-label="设备台账摘要"]').find('.device-panel').exists()).toBe(true)
+    expect(wrapper.get('[aria-label="运行数据来源"]').text()).toContain('模拟')
+
+    wrapper.unmount()
+  })
+
+  it('shows supplied greenhouse readings, operating counts, and non-hardware MQTT status', async () => {
+    const { wrapper } = await renderPage()
+    expect(wrapper.get('[aria-label="空气温度当前值"]').text()).toContain('24.6')
+    expect(wrapper.get('[aria-label="空气湿度当前值"]').text()).toContain('67.2')
+    expect(wrapper.get('[aria-label="土壤湿度当前值"]').text()).toContain('42.8')
+    expect(wrapper.get('[aria-label="光照强度当前值"]').text()).toContain('18,200')
+    expect(wrapper.get('[aria-label="运行数据来源"]').text()).toContain('模拟')
+    expect(wrapper.get('[aria-label="现场运行概况"]').text()).toContain('离线')
+    expect(wrapper.get('[aria-label="网关与 MQTT 状态"]').text()).toContain('未连接')
+    expect(apiMocks.loadDashboard).toHaveBeenCalledWith('greenhouse-1', expect.any(String))
+    wrapper.unmount()
+  })
+
+  it('derives the connected-device online rate and shows real gateway and MQTT timestamps', async () => {
+    const { wrapper } = await renderPage()
+
+    const onlineRate = wrapper.get('[aria-label="已接入设备在线率"]')
+    expect(onlineRate.text()).toContain('50%')
+    expect(onlineRate.attributes('aria-valuenow')).toBe('50')
+    expect(wrapper.get('[aria-label="网关最近上报"]').attributes('datetime')).toBe(
+      '2026-11-12T10:00:00Z',
+    )
+    expect(wrapper.get('[aria-label="最近 MQTT 消息"]').text()).toContain('等待首条消息')
+
+    wrapper.unmount()
+  })
+
+  it('shows no online-rate denominator when every device is inventory-only', async () => {
+    apiMocks.loadDashboard.mockResolvedValue(
+      createDashboardSnapshot({
+        devices: [createDevice({ id: 'planned-1', status_source: 'inventory' })],
+      }),
+    )
+    const { wrapper } = await renderPage()
+
+    const onlineRate = wrapper.get('[aria-label="已接入设备在线率"]')
+    expect(onlineRate.text()).toContain('—')
+    expect(onlineRate.attributes('aria-valuenow')).toBeUndefined()
+
+    wrapper.unmount()
+  })
+
+  it('links overview alarms to their registered devices and the full alarm list', async () => {
+    const { wrapper } = await renderPage()
+    const alarmPanel = wrapper.get('.ops-alert-card')
+
+    expect(alarmPanel.text()).toContain('空气温湿度节点 · STM32-T01')
+    expect(alarmPanel.get('a[href="/ops/alarms"]').text()).toContain('查看全部告警')
+
+    wrapper.unmount()
+  })
+})

@@ -1,6 +1,6 @@
 begin;
 insert into public.greenhouses (code, name, province, city, crop, area_m2, responsible_person, is_demo)
-  values ('YC-TOMATO-01', '运城番茄示范温室', '山西省', '运城市', '番茄', null, '演示值守员', true)
+  values ('YC-TOMATO-01', '运城番茄示范温室', '山西省', '运城市', '番茄', 656.0, '演示值守员', true)
 on conflict (code)
   do update set
     name = excluded.name,
@@ -10,18 +10,19 @@ on conflict (code)
     area_m2 = excluded.area_m2,
     responsible_person = excluded.responsible_person,
     is_demo = excluded.is_demo;
-insert into public.devices (greenhouse_id, code, name, device_type, protocol, hardware_model, gateway_id, status, signal_strength_dbm, last_seen_at)
+insert into public.devices (greenhouse_id, code, name, device_type, protocol, hardware_model, gateway_id, status, status_source, signal_strength_dbm, last_seen_at)
 select
   greenhouse.id,
   'GW-01',
-  'ZigBee 边缘网关',
+  'ZigBee 边缘网关模拟档案',
   'gateway',
   'ethernet',
-  'ZigBee/IP Gateway',
+  'TI CC2530 协调器 + 以太网网关（方案参考）',
   null,
-  'online',
+  'maintenance',
+  'inventory',
   null,
-  date_trunc('minute', now())
+  null
 from
   public.greenhouses as greenhouse
 where
@@ -35,9 +36,10 @@ on conflict (code)
     hardware_model = excluded.hardware_model,
     gateway_id = excluded.gateway_id,
     status = excluded.status,
+    status_source = excluded.status_source,
     signal_strength_dbm = excluded.signal_strength_dbm,
     last_seen_at = excluded.last_seen_at;
-insert into public.devices (greenhouse_id, code, name, device_type, protocol, hardware_model, gateway_id, status, signal_strength_dbm, last_seen_at)
+insert into public.devices (greenhouse_id, code, name, device_type, protocol, hardware_model, gateway_id, status, status_source, signal_strength_dbm, last_seen_at)
 select
   greenhouse.id,
   node.code,
@@ -46,16 +48,17 @@ select
   'zigbee',
   node.hardware_model,
   gateway.id,
-  'online',
+  'maintenance',
+  'inventory',
   node.signal_strength_dbm,
-  date_trunc('minute', now())
+  null
 from
   public.greenhouses as greenhouse
   join public.devices as gateway on gateway.code = 'GW-01'
   cross join (
-    values ('STM32-T01', '空气温湿度节点', 'STM32 + SHT30', - 51::smallint),
-      ('STM32-T02', '土壤湿度节点', 'STM32 + Capacitive Soil Sensor', - 58::smallint),
-      ('STM32-T03', '光照强度节点', 'STM32 + BH1750', - 62::smallint)) as node (code, name, hardware_model, signal_strength_dbm)
+    values ('STM32-T01', '西侧冠层环境模拟节点', 'STM32F103C8T6 + SHT30 + BH1750FVI（方案参考）', - 51::smallint),
+      ('STM32-T02', '1号垄西侧根区模拟节点', 'STM32F103C8T6 + SEN0193 ×2（方案参考）', - 58::smallint),
+      ('STM32-T03', '中段冠层环境模拟节点', 'STM32F103C8T6 + SHT30 + BH1750FVI（方案参考）', - 62::smallint)) as node (code, name, hardware_model, signal_strength_dbm)
 where
   greenhouse.code = 'YC-TOMATO-01'
 on conflict (code)
@@ -67,6 +70,7 @@ on conflict (code)
     hardware_model = excluded.hardware_model,
     gateway_id = excluded.gateway_id,
     status = excluded.status,
+    status_source = excluded.status_source,
     signal_strength_dbm = excluded.signal_strength_dbm,
     last_seen_at = excluded.last_seen_at;
 delete from public.sensor_readings as reading using public.devices as device

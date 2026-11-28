@@ -33,9 +33,12 @@ STM32 传感节点 -- ZigBee --> 边缘网关
 
 - `/demo`：智慧温室模拟数据展示。
 - `/ops/login`、`/ops`：运维账号登录及受保护的工作台。
-- 设备、环境读数、告警和温室平面布局展示。
+- `/ops/greenhouse`：温室尺寸编辑、Three.js 三维空间/设备点位模型和模拟运维验收。
+- 设备、环境读数、告警和温室空间档案展示。
 - MQTT 桥接健康状态、数据格式校验及本地样例消息验证。
 - Supabase 数据库迁移、种子数据和数据库测试。
+
+温室空间页是本地模拟原型：温室尺寸、区域、设备台账和建议点位保存在本地 Supabase；点击“上传并替换模拟数据”后，模拟遥测和设备在线/离线状态写入本地 Supabase，并替换该示范温室此前的模拟遥测。告警确认/解决与执行器展示状态仍在浏览器内模拟，不调用 MQTT，也不代表现场设备已经安装或控制成功。日常通过 `./start-local.sh` 启动时会注册每日清理任务，删除示范温室中超过 30 天的模拟读数，保留种子数据、MQTT 数据和其他温室数据。三维模型和尺寸均为可编辑工程估算，不能用作施工图。
 
 ## 技术栈
 
@@ -89,7 +92,10 @@ npm exec -- supabase db reset --local
 
 - 模拟数据演示：<http://127.0.0.1:5173/demo>
 - 运维登录：<http://127.0.0.1:5173/ops/login>
+- 温室三维空间与模拟运维：<http://127.0.0.1:5173/ops/greenhouse>（需先登录运维账号）
 - 本地 Supabase Studio：<http://127.0.0.1:54323>
+
+本地启动脚本会应用待执行的数据库迁移；需要单独升级时，在项目根目录运行 `npm exec -- supabase migration up --local`。不要用 `db reset` 作为日常升级步骤。温室页的数据库布局保存仅接受 loopback Supabase 地址；浏览器自动化通过固定 fixture 模拟数据库，不访问托管 Supabase、外部网络或 MQTT Broker。
 
 运维账号创建、MQTT Broker 与桥接服务配置详见 [前端本地开发说明](web/README.md) 和 [MQTT Bridge 说明](services/mqtt-bridge/README.md)。
 

@@ -1,0 +1,1096 @@
+.greenhouse-space-page {
+  --gh-ink: var(--ops-text, #1e2d26);
+  --gh-muted: var(--ops-muted, #6c7b70);
+  --gh-line: var(--ops-border, #d6e0d5);
+  --gh-line-strong: var(--ops-border-strong, #cbd8ca);
+  --gh-surface: var(--ops-surface, #fff);
+  --gh-surface-soft: var(--ops-surface-soft, #f7faf6);
+  --gh-green: var(--ops-green, #587c4b);
+  --gh-green-soft: var(--ops-green-soft, #e8f1e6);
+  --gh-cyan: var(--ops-cyan, #458b98);
+  --gh-amber: var(--ops-amber, #ad7826);
+  --gh-amber-soft: var(--ops-amber-soft, #f5e7c7);
+  --gh-red: var(--ops-red, #a83c37);
+  --gh-red-soft: var(--ops-red-soft, #fff0ee);
+  min-width: 0;
+}
+
+.ops-connection.is-simulated {
+  border-color: var(--ops-border-strong);
+  color: var(--ops-green);
+  background: var(--ops-green-soft);
+}
+
+.greenhouse-space-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 0 0 18px;
+}
+
+.greenhouse-space-heading h2 {
+  margin: 1px 0 3px;
+  color: var(--gh-ink);
+  font-size: max(var(--ops-min-font-size, 0px), calc(20px * var(--ops-text-scale, 1)));
+  font-weight: 680;
+  line-height: 1.35;
+}
+
+.greenhouse-space-heading p:not(.greenhouse-kicker) {
+  margin: 0;
+  color: var(--gh-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(12px * var(--ops-text-scale, 1)));
+  line-height: 1.55;
+}
+
+.greenhouse-kicker,
+.greenhouse-panel-index {
+  display: block;
+  margin: 0;
+  color: var(--gh-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: max(var(--ops-min-font-size, 0px), calc(9px * var(--ops-text-scale, 1)));
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.greenhouse-kicker {
+  color: var(--gh-green);
+}
+
+.greenhouse-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.greenhouse-simulation-tag,
+.greenhouse-button {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid var(--gh-line);
+  border-radius: 3px;
+  font-size: max(var(--ops-min-font-size, 0px), calc(11px * var(--ops-text-scale, 1)));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.greenhouse-simulation-tag {
+  border-color: var(--gh-line-strong);
+  color: var(--gh-green);
+  background: var(--gh-green-soft);
+}
+
+.greenhouse-button {
+  cursor: pointer;
+}
+
+.greenhouse-button.secondary {
+  color: var(--gh-ink);
+  background: var(--gh-surface);
+}
+
+.greenhouse-button.primary {
+  border-color: var(--gh-green);
+  color: var(--ops-button-text, #142219);
+  background: var(--gh-green);
+}
+
+.greenhouse-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.greenhouse-button:not(:disabled):hover {
+  filter: brightness(0.96);
+}
+
+.greenhouse-button:focus-visible,
+.greenhouse-space-page button:focus-visible,
+.greenhouse-space-page input:focus-visible,
+.greenhouse-space-page select:focus-visible {
+  outline: 2px solid var(--gh-cyan);
+  outline-offset: 2px;
+}
+
+.greenhouse-model-summary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0 0 16px;
+  border-top: 1px solid var(--gh-line);
+  border-bottom: 1px solid var(--gh-line);
+  background: color-mix(in srgb, var(--gh-surface) 55%, transparent);
+}
+
+.greenhouse-model-summary > div {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  padding: 10px 14px;
+  border-right: 1px solid var(--gh-line);
+}
+
+.greenhouse-model-summary > div:last-child {
+  border-right: 0;
+}
+
+.greenhouse-model-summary span,
+.greenhouse-simulation-metrics span {
+  color: var(--gh-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(10px * var(--ops-text-scale, 1)));
+}
+
+.greenhouse-model-summary strong {
+  overflow: hidden;
+  color: var(--gh-ink);
+  font-size: max(var(--ops-min-font-size, 0px), calc(12px * var(--ops-text-scale, 1)));
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.greenhouse-engineering-grid {
+  display: grid;
+  grid-template-columns: minmax(230px, 0.8fr) minmax(420px, 1.75fr) minmax(270px, 0.95fr);
+  align-items: start;
+  border-top: 1px solid var(--gh-line);
+  border-bottom: 1px solid var(--gh-line);
+  background: var(--gh-surface);
+}
+
+.greenhouse-layout-panel,
+.greenhouse-device-panel {
+  min-width: 0;
+  padding: 16px;
+  background: var(--gh-surface-soft);
+}
+
+.greenhouse-layout-panel {
+  border-right: 1px solid var(--gh-line);
+}
+
+.greenhouse-device-panel {
+  border-left: 1px solid var(--gh-line);
+}
+
+.greenhouse-panel-heading,
+.greenhouse-scene-toolbar,
+.greenhouse-scene-toolbar > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.greenhouse-panel-heading {
+  margin: 0 0 10px;
+  color: var(--gh-green);
+}
+
+.greenhouse-panel-heading h3 {
+  margin: 3px 0 0;
+  color: var(--gh-ink);
+  font-size: max(var(--ops-min-font-size, 0px), calc(14px * var(--ops-text-scale, 1)));
+  font-weight: 680;
+  line-height: 1.4;
+}
+
+.greenhouse-panel-note {
+  margin: 0 0 12px;
+  color: var(--gh-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(10px * var(--ops-text-scale, 1)));
+  line-height: 1.55;
+}
+
+.greenhouse-dimension-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 8px;
+}
+
+.greenhouse-field {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 4px;
+}
+
+.greenhouse-field > span:first-child {
+  color: var(--gh-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(10px * var(--ops-text-scale, 1)));
+  line-height: 1.35;
+}
+
+.greenhouse-input-wrap {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.greenhouse-field input,
+.greenhouse-field select,
+.greenhouse-selected-device select {
+  width: 100%;
+  min-width: 0;
+  height: 31px;
+  padding: 0 8px;
+  border: 1px solid var(--gh-line-strong);
+  border-radius: 2px;
+  color: var(--gh-ink);
+  background: var(--gh-surface);
+  font: inherit;
+  font-size: max(var(--ops-min-font-size, 0px), calc(11px * var(--ops-text-scale, 1)));
+  font-variant-numeric: tabular-nums;
+}
+
+.greenhouse-input-wrap input {
+  padding-right: 26px;
+}
+
+.greenhouse-input-wrap small {
+  position: absolute;
+  right: 7px;
+  color: var(--gh-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(9px * var(--ops-text-scale, 1)));
+  pointer-events: none;
+}
+
+.greenhouse-field em {
+  color: var(--gh-red);
+  font-size: max(var(--ops-min-font-size, 0px), calc(9px * var(--ops-text-scale, 1)));
+  font-style: normal;
+  line-height: 1.35;
+}
+
+.calculated-field strong {
+  display: flex;
+  height: 31px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  border: 1px solid var(--gh-line);
+  color: var(--gh-green);
+  background: var(--gh-green-soft);
+  font-size: max(var(--ops-min-font-size, 0px), calc(12px * var(--ops-text-scale, 1)));
+  font-variant-numeric: tabular-nums;
+}
+
+.calculated-field small {
+  color: var(--gh-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(9px * var(--ops-text-scale, 1)));
+  font-weight: 400;
+}
+
+.greenhouse-validation {
+  margin: 8px 0 0;
+  color: var(--gh-red);
+  font-size: max(var(--ops-min-font-size, 0px), calc(10px * var(--ops-text-scale, 1)));
+  line-height: 1.45;
+}
+
+.greenhouse-cross-section {
+  display: flex;
+  min-height: 22px;
+  gap: 1px;
+  margin-top: 14px;
+  overflow: hidden;
+  border: 1px solid var(--gh-line);
+  background: var(--gh-surface-soft);
+}
+
+.greenhouse-cross-section > div {
+  display: block;
+  min-width: 0;
+}
+
+.greenhouse-cross-section .is-aisle {
+  background: #859185;
+}
+
+.greenhouse-cross-section .is-bed {
+  background: #688553;
+}
+
+.greenhouse-cross-section .is-workway {
+  color: var(--gh-muted);
+  background: var(--gh-surface-soft);
+}
+
+.greenhouse-cross-section .is-reserve {
+  background: #a9a57c;
+}
+
+.greenhouse-cross-section-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 10px;
+  margin-top: 8px;
+}
+
+.greenhouse-cross-section-legend > span {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--gh-muted);
+  font-size: max(var(--ops-min-font-size, 12px), calc(11px * var(--ops-text-scale, 1)));
+  line-height: 1.4;
+}
+
+.greenhouse-cross-section-legend > span > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.greenhouse-cross-section-legend i {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 auto;
+  margin-top: 3px;
+  border: 1px solid var(--gh-line-strong);
+}
+
+.greenhouse-cross-section-legend i.is-aisle {
+  background: #859185;
+}
+
+.greenhouse-cross-section-legend i.is-bed {
+  border-color: #688553;
+  background: #688553;
+}
+
+.greenhouse-cross-section-legend i.is-workway {
+  background: var(--gh-surface-soft);
+}
+
+.greenhouse-cross-section-legend i.is-reserve {
+  border-color: #a9a57c;
+  background: #a9a57c;
+}
+
+.greenhouse-cross-section-legend strong {
+  color: var(--gh-ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.greenhouse-estimate-note,
+.greenhouse-placement-caveat {
+  margin: 8px 0 0;
+  color: var(--gh-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(9px * var(--ops-text-scale, 1)));
+  line-height: 1.45;
+}
+
+.greenhouse-scene-column {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  background: #18231d;
+}
+
+.greenhouse-scene {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: inherit;
+  overflow: hidden;
+  background: #18231d;
+}
+
+.greenhouse-scene-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  touch-action: none;
+}
+
+.greenhouse-scene-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 20px;
+  color: #d5dfd3;
+  text-align: center;
+  background: #18231d;
+}
+
+.greenhouse-scene-fallback p {
+  max-width: 340px;
+  margin: 0;
+  font-size: max(var(--ops-min-font-size, 0px), calc(12px * var(--ops-text-scale, 1)));
+  line-height: 1.6;
+}
+
+.greenhouse-scene-unit {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  padding: 3px 5px;
+  color: rgba(231, 239, 230, 0.68);
+  background: rgba(24, 35, 29, 0.64);
+  font-size: max(var(--ops-min-font-size, 0px), calc(9px * var(--ops-text-scale, 1)));
+  pointer-events: none;
+}
+
+.greenhouse-device-tooltip {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  width: min(270px, calc(100% - 16px));
+  gap: 5px;
+  padding: 10px 12px;
+  border: 1px solid rgba(151, 191, 154, 0.38);
+  color: #eaf1e8;
+  background: rgba(24, 37, 29, 0.96);
+  box-shadow: 0 8px 24px rgba(7, 16, 10, 0.28);
+  pointer-events: none;
+}
+
+.greenhouse-device-tooltip strong {
+  overflow-wrap: anywhere;
+  color: #fff;
+  font-size: max(var(--ops-min-font-size, 0px), calc(12px * var(--ops-text-scale, 1)));
+  font-weight: 650;
+}
+
+.greenhouse-device-tooltip span {
+  color: #b7d49f;
+  font-size: max(var(--ops-min-font-size, 0px), calc(11px * var(--ops-text-scale, 1)));
+}
+
+.greenhouse-device-tooltip small {
+  color: #b7c4b7;
+  font-size: max(var(--ops-min-font-size, 0px), calc(9px * var(--ops-text-scale, 1)));
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.greenhouse-scene-toolbar {
+  min-height: 55px;
+  align-items: center;
+  padding: 8px 14px;
+  color: #e8ece4;
+  background: #202e25;
+}
+
+.greenhouse-scene-toolbar > div:first-child {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.greenhouse-scene-toolbar .greenhouse-panel-index {
+  color: #a8b9aa;
+}
+
+.greenhouse-scene-toolbar strong {
+  font-size: max(var(--ops-min-font-size, 0px), calc(12px * var(--ops-text-scale, 1)));
+  font-weight: 650;
+}
+
+.greenhouse-layer-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+.greenhouse-layer-toggles label {
+  display: inline-flex;
+  min-height: 26px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  border: 1px solid rgba(209, 223, 209, 0.18);
+  color: #c8d3c8;
+  font-size: max(var(--ops-min-font-size, 0px), calc(9px * var(--ops-text-scale, 1)));
+  cursor: pointer;
+}
+
+.greenhouse-layer-toggles input {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  accent-color: #88a877;
+}
+
+.greenhouse-space-canvas {
+  min-height: 410px;
+  height: clamp(410px, 42vw, 570px);
+}
+
+.greenhouse-scene-legend {
+  display: flex;
+  min-height: 34px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 7px 13px;
+  color: #b7c4b7;
+  background: #202e25;
+  font-size: max(var(--ops-min-font-size, 0px), calc(9px * var(--ops-text-scale, 1)));
+}
+
+.greenhouse-scene-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.greenhouse-scene-legend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.legend-sensor { background: #63b5c5; }
+.legend-actuator { background: #d8a352; }
+.legend-alarm { background: #d8705b; }
+
+.greenhouse-device-panel {
+  display: flex;
+  max-height: 680px;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.greenhouse-device-list {
+  display: grid;
+  max-height: 520px;
+  min-height: 0;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.greenhouse-device-row {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  min-height: 54px;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border: 0;
+  border-bottom: 1px solid var(--gh-line);
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+}
+
+.greenhouse-device-row:hover {
+  background: var(--gh-surface-soft);
+}
+
+.greenhouse-device-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6c9865;
+}
+
+.greenhouse-device-dot.is-offline {
+  background: #d8705b;
+}
+
+.greenhouse-device-row-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.greenhouse-device-row-copy strong {
+  overflow: hidden;
+  color: var(--gh-ink);
+  font-size: max(var(--ops-min-font-size, 0px), calc(10px * var(--ops-text-scale, 1)));
+  font-weight: 620;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.greenhouse-device-row-copy small {
+  overflow: hidden;
+  color: var(--gh-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(9px * var(--ops-text-scale, 1)));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.greenhouse-device-reading {
+  color: var(--gh-green);
+  font-size: max(var(--ops-min-font-size, 0px), calc(10px * var(--ops-text-scale, 1)));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.greenhouse-selected-device {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+}
+
+.greenhouse-back-to-list {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  color: var(--gh-green);
+  font-size: max(var(--ops-min-font-size, 0px), calc(10px * var(--ops-text-scale, 1)));
+  background: none;
+  cursor: pointer;
+}
+
+.greenhouse-selected-device h4 {
+  margin: 0;
+  color: var(--gh-ink);
+  font-size: max(var(--ops-min-font-size, 0px), calc(14px * var(--ops-text-scale, 1)));
+  line-height: 1.4;
+}
+
+.greenhouse-selected-device > code {
+  color: var(--gh-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(9px * var(--ops-text-scale, 1)));
+}
+
+.greenhouse-device-model {
+  display: grid;
+  gap: 4px;
+  padding: 8px 9px;
+  border-left: 2px solid var(--gh-green);
+  background: var(--gh-surface-soft);
+}
+
+.greenhouse-device-model > span,
+.greenhouse-device-model > small {
+  color: var(--gh-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(9px * var(--ops-text-scale, 1)));
+}
+
+.greenhouse-device-model > strong {
+  color: var(--gh-ink);
+  font-size: max(var(--ops-min-font-size, 0px), calc(10px * var(--ops-text-scale, 1)));
+  font-weight: 620;
+  line-height: 1.45;
+  white-space: normal;
+}
+
+.greenhouse-device-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--gh-green);
+  font-size: max(var(--ops-min-font-size, 0px), calc(10px * var(--ops-text-scale, 1)));
+}
+
+.greenhouse-device-state.is-offline {
+  color: var(--gh-red);
+}
+
+.greenhouse-coordinate-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.greenhouse-coordinate-grid .greenhouse-field > span:first-child {
+  font-size: max(var(--ops-min-font-size, 0px), calc(9px * var(--ops-text-scale, 1)));
+}
+
+.greenhouse-device-note {
+  margin: 0;
+  color: var(--gh-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(9px * var(--ops-text-scale, 1)));
+  line-height: 1.5;
+}
+
+.greenhouse-placement-caveat {
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.greenhouse-simulation-section {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.75fr) minmax(0, 1.8fr);
+  margin-top: 16px;
+  border-top: 1px solid var(--gh-line);
+  border-bottom: 1px solid var(--gh-line);
+  background: var(--gh-surface);
+}
+
+.greenhouse-simulation-controls,
+.greenhouse-alarm-panel {
+  min-width: 0;
+  padding: 15px 16px;
+}
+
+.greenhouse-simulation-controls {
+  border-right: 1px solid var(--gh-line);
+}
+
+.greenhouse-simulation-controls > .greenhouse-field {
+  max-width: 300px;
+}
+
+.greenhouse-simulation-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 14px;
+  margin-top: 14px;
+}
+
+.greenhouse-simulation-metrics > div {
+  display: grid;
+  gap: 3px;
+}
+
+.greenhouse-simulation-metrics strong {
+  color: var(--gh-ink);
+  font-size: max(var(--ops-min-font-size, 0px), calc(11px * var(--ops-text-scale, 1)));
+  font-variant-numeric: tabular-nums;
+}
+
+.greenhouse-simulation-disclaimer {
+  margin: 12px 0 0;
+  color: var(--gh-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(9px * var(--ops-text-scale, 1)));
+  line-height: 1.5;
+}
+
+.greenhouse-simulation-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 14px;
+}
+
+.greenhouse-simulation-upload > span,
+.greenhouse-simulation-feedback {
+  color: var(--gh-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(10px * var(--ops-text-scale, 1)));
+  line-height: 1.5;
+}
+
+.greenhouse-simulation-feedback {
+  margin: 8px 0 0;
+}
+
+.greenhouse-simulation-feedback.is-error {
+  color: var(--gh-red);
+}
+
+.greenhouse-alarm-count {
+  display: inline-grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--gh-amber);
+  background: var(--gh-amber-soft);
+  font-size: max(var(--ops-min-font-size, 0px), calc(10px * var(--ops-text-scale, 1)));
+  font-weight: 700;
+}
+
+.greenhouse-no-alarms {
+  display: flex;
+  min-height: 100px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--gh-green);
+  font-size: max(var(--ops-min-font-size, 0px), calc(11px * var(--ops-text-scale, 1)));
+}
+
+.greenhouse-alarm-list {
+  display: grid;
+}
+
+.greenhouse-alarm-item {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 9px;
+  padding: 11px 0;
+  border-top: 1px solid var(--gh-line);
+  color: var(--gh-amber);
+}
+
+.greenhouse-alarm-item.is-critical {
+  color: var(--gh-red);
+}
+
+.greenhouse-alarm-item > svg {
+  margin-top: 2px;
+}
+
+.greenhouse-alarm-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.greenhouse-alarm-copy strong {
+  color: var(--gh-ink);
+  font-size: max(var(--ops-min-font-size, 0px), calc(11px * var(--ops-text-scale, 1)));
+}
+
+.greenhouse-alarm-copy span,
+.greenhouse-alarm-copy small {
+  color: var(--gh-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(9px * var(--ops-text-scale, 1)));
+  line-height: 1.45;
+}
+
+.greenhouse-alarm-copy small {
+  color: var(--gh-amber);
+}
+
+.greenhouse-alarm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.greenhouse-alarm-actions button {
+  display: inline-flex;
+  min-height: 27px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  border: 1px solid var(--gh-line-strong);
+  border-radius: 2px;
+  color: var(--gh-amber);
+  font-size: max(var(--ops-min-font-size, 0px), calc(9px * var(--ops-text-scale, 1)));
+  background: var(--gh-surface);
+  cursor: pointer;
+}
+
+.greenhouse-save-feedback {
+  margin: 9px 0 0;
+  color: var(--gh-green);
+  font-size: max(var(--ops-min-font-size, 0px), calc(11px * var(--ops-text-scale, 1)));
+}
+
+.greenhouse-save-feedback.is-error {
+  color: var(--gh-red);
+}
+
+.greenhouse-data-boundary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px 18px;
+  padding: 11px 2px;
+  color: var(--gh-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(9px * var(--ops-text-scale, 1)));
+}
+
+.greenhouse-mobile-tabs {
+  display: none;
+}
+
+@media (max-width: 1250px) {
+  .greenhouse-engineering-grid {
+    grid-template-columns: minmax(215px, 0.75fr) minmax(390px, 1.5fr) minmax(245px, 0.85fr);
+  }
+
+  .greenhouse-layout-panel,
+  .greenhouse-device-panel {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .greenhouse-engineering-grid {
+    grid-template-columns: minmax(220px, 0.75fr) minmax(0, 1.5fr);
+  }
+
+  .greenhouse-layout-panel {
+    border-right: 1px solid var(--gh-line);
+  }
+
+  .greenhouse-device-panel {
+    grid-column: 1 / -1;
+    max-height: 560px;
+    border-top: 1px solid var(--gh-line);
+    border-left: 0;
+  }
+
+  .greenhouse-device-list {
+    max-height: 400px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 15px;
+  }
+}
+
+@media (max-width: 700px) {
+  .greenhouse-space-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .greenhouse-heading-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .greenhouse-model-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .greenhouse-model-summary > div {
+    border-bottom: 1px solid var(--gh-line);
+  }
+
+  .greenhouse-model-summary > div:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .greenhouse-model-summary > div:last-child {
+    grid-column: 1 / -1;
+    border-bottom: 0;
+  }
+
+  .greenhouse-mobile-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0 0 9px;
+    border-bottom: 1px solid var(--gh-line);
+  }
+
+  .greenhouse-mobile-tabs button {
+    min-height: 38px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--gh-muted);
+    font-size: max(var(--ops-min-font-size, 0px), calc(11px * var(--ops-text-scale, 1)));
+    background: transparent;
+  }
+
+  .greenhouse-mobile-tabs button[aria-pressed='true'] {
+    border-bottom-color: var(--gh-green);
+    color: var(--gh-green);
+    font-weight: 650;
+  }
+
+  .greenhouse-engineering-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .greenhouse-layout-panel,
+  .greenhouse-device-panel {
+    grid-column: 1;
+    border: 0;
+  }
+
+  .greenhouse-engineering-grid.panel-layout .greenhouse-device-panel,
+  .greenhouse-engineering-grid.panel-devices .greenhouse-layout-panel,
+  .greenhouse-engineering-grid.panel-devices .greenhouse-scene-column,
+  .greenhouse-engineering-grid.panel-alarms {
+    display: none;
+  }
+
+  .greenhouse-engineering-grid.panel-devices .greenhouse-device-panel {
+    display: flex;
+  }
+
+  .greenhouse-layout-panel {
+    padding: 13px;
+    border-bottom: 1px solid var(--gh-line);
+  }
+
+  .greenhouse-scene-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 11px 12px 8px;
+  }
+
+  .greenhouse-layer-toggles {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .greenhouse-space-canvas {
+    height: 390px;
+    min-height: 390px;
+  }
+
+  .greenhouse-scene-legend {
+    justify-content: flex-start;
+  }
+
+  .greenhouse-device-panel {
+    padding: 13px;
+  }
+
+  .greenhouse-device-list {
+    max-height: 440px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .greenhouse-simulation-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .greenhouse-simulation-controls {
+    border-right: 0;
+    border-bottom: 1px solid var(--gh-line);
+  }
+
+  .greenhouse-engineering-grid.panel-alarms + .greenhouse-simulation-section .greenhouse-simulation-controls {
+    display: none;
+  }
+
+  .greenhouse-alarm-panel {
+    padding: 13px;
+  }
+
+  .greenhouse-data-boundary {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 420px) {
+  .greenhouse-heading-actions {
+    gap: 6px;
+  }
+
+  .greenhouse-button,
+  .greenhouse-simulation-tag {
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: max(var(--ops-min-font-size, 0px), calc(10px * var(--ops-text-scale, 1)));
+  }
+
+  .greenhouse-space-canvas {
+    height: 335px;
+    min-height: 335px;
+  }
+
+  .greenhouse-alarm-item {
+    grid-template-columns: 18px minmax(0, 1fr);
+  }
+
+  .greenhouse-alarm-actions {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+}

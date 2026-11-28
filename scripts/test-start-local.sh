@@ -58,10 +58,17 @@ fi
 printf '%s\n' \
   'docker info' \
   'npm exec -- supabase start' \
+  'npm exec -- supabase migration up --local' \
+  'npm exec -- supabase db query --local create extension if not exists pg_cron with schema pg_catalog;' \
+  'npm exec -- supabase db query --local --file /tmp/' \
   'xdg-open http://127.0.0.1:54323' \
   'npm --prefix web run dev -- --host 127.0.0.1 --open /ops/login' \
   > "$temp_root/expected-calls.log"
-if ! diff -u "$temp_root/expected-calls.log" "$call_log"; then
+if ! sed -E 's#--file .*/supabase/local/simulated_telemetry_cleanup\.sql#--file /tmp/#' "$call_log" > "$temp_root/normalized-calls.log"; then
+  printf 'FAIL: could not normalize the local-only cleanup path\n' >&2
+  exit 1
+fi
+if ! diff -u "$temp_root/expected-calls.log" "$temp_root/normalized-calls.log"; then
   printf 'FAIL: launcher commands should run in the expected order\n' >&2
   exit 1
 fi

@@ -90,6 +90,11 @@
   background: rgba(255, 255, 255, 0.62);
 }
 
+.login-brand-mark > svg {
+  width: 21px;
+  height: 21px;
+}
+
 .login-brand-copy {
   display: grid;
   gap: 3px;
@@ -221,6 +226,14 @@
   background: #edf3e9;
 }
 
+.login-panel-icon > svg,
+.login-input-wrap > svg,
+.login-password-toggle > svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
 .login-panel-caption {
   color: #758477;
   font-size: 9px;
@@ -349,6 +362,12 @@
     background-color 160ms ease,
     border-color 160ms ease,
     transform 160ms ease;
+}
+
+.login-submit > svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
 }
 
 .login-submit:hover:not(:disabled) {

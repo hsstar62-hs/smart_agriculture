@@ -57,6 +57,11 @@ fi
 cd "$project_root"
 printf '正在启动本地 Supabase...\n'
 npm exec -- supabase start
+printf '正在应用本地数据库迁移...\n'
+npm exec -- supabase migration up --local
+printf '正在配置本地模拟数据定期清理...\n'
+npm exec -- supabase db query --local "create extension if not exists pg_cron with schema pg_catalog;"
+npm exec -- supabase db query --local --file "$project_root/supabase/local/simulated_telemetry_cleanup.sql"
 
 if command -v xdg-open > /dev/null 2>&1; then
   xdg-open 'http://127.0.0.1:54323' > /dev/null 2>&1 ||

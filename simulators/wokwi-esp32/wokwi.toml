@@ -1,0 +1,4 @@
+[wokwi]
+version = 1
+firmware = "build/wokwi-esp32.ino.bin"
+elf = "build/wokwi-esp32.ino.elf"
