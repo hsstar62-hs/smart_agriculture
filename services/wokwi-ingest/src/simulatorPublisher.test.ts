@@ -55,6 +55,32 @@ test('creates deterministic bounded telemetry that matches the Wokwi receiver co
   )
 })
 
+test('adds deterministic temperature and soil-moisture excursions only in their scheduled windows', () => {
+  const normal = createSimulatedTelemetry(new Date(1_800_000_090_000))
+  const soilExcursion = createSimulatedTelemetry(new Date(1_800_000_005_000))
+  const temperatureExcursion = createSimulatedTelemetry(new Date(1_800_000_305_000))
+  const at = (message: ReturnType<typeof createSimulatedTelemetry>, metric: string) =>
+    message.measurements.find((measurement) => measurement.metric === metric)!.value
+
+  assert.ok(at(normal, 'air_temperature') < 32)
+  assert.ok(at(normal, 'soil_moisture') > 35)
+  assert.equal(at(soilExcursion, 'soil_moisture'), 23)
+  assert.equal(at(temperatureExcursion, 'air_temperature'), 36.8)
+  assert.deepEqual(soilExcursion, createSimulatedTelemetry(new Date(1_800_000_005_000)))
+  assert.deepEqual(temperatureExcursion, createSimulatedTelemetry(new Date(1_800_000_305_000)))
+
+  for (const message of [normal, soilExcursion, temperatureExcursion]) {
+    assert.ok(at(message, 'air_temperature') >= -40 && at(message, 'air_temperature') <= 80)
+    assert.ok(at(message, 'air_humidity') >= 0 && at(message, 'air_humidity') <= 100)
+    assert.ok(at(message, 'soil_moisture') >= 0 && at(message, 'soil_moisture') <= 100)
+    assert.ok(at(message, 'light_intensity') >= 0 && at(message, 'light_intensity') <= 50_000)
+    assert.deepEqual(
+      parseWokwiTelemetry(WOKWI_TOPIC, Buffer.from(JSON.stringify(message)), new Date(message.recorded_at)),
+      { accepted: true, message },
+    )
+  }
+})
+
 test('requires an explicit enable flag before publisher configuration is returned', () => {
   assert.throws(() => loadSimulatorPublisherConfig({}), /publisher is disabled/)
   assert.throws(

@@ -5,6 +5,8 @@ import { WOKWI_DEVICE_CODE, WOKWI_TOPIC, type WokwiTelemetry } from './contracts
 
 const MQTT_BROKER_URL = 'mqtt://broker.hivemq.com:1883'
 const PUBLISH_INTERVAL_MS = 10_000
+const ANOMALY_CYCLE_SECONDS = 300
+const ANOMALY_WINDOW_SECONDS = 60
 
 export interface SimulatorPublisherConfig {
   intervalMs: typeof PUBLISH_INTERVAL_MS
@@ -40,11 +42,20 @@ export function createSimulatedTelemetry(now: Date): WokwiTelemetry {
   const dailyPhase = (2 * Math.PI * (localHour - 14)) / 24
   const daylightPhase = (Math.PI * (localHour - 6)) / 12
   const lightWave = Math.max(0, Math.sin(daylightPhase))
+  const anomalyCycle = Math.floor(epochSeconds / ANOMALY_CYCLE_SECONDS)
+  const anomalyPhase = epochSeconds - anomalyCycle * ANOMALY_CYCLE_SECONDS
+  const anomaly = anomalyPhase < ANOMALY_WINDOW_SECONDS
+    ? anomalyCycle % 2 === 0 ? 'soil_moisture' : 'air_temperature'
+    : null
 
-  const airTemperature = 23.5 + 3.2 * Math.sin(dailyPhase) + 0.25 * Math.sin(epochSeconds / 900)
-  const airHumidity = 66 - 4.5 * Math.sin(dailyPhase) + 1.2 * Math.cos(epochSeconds / 1_800)
-  const soilMoisture = 42 + 0.8 * Math.sin(epochSeconds / 21_600)
-  const lightIntensity = 500 + 27_000 * lightWave + 100 * Math.sin(epochSeconds / 300)
+  const airTemperature = anomaly === 'air_temperature'
+    ? 36.8
+    : 23.5 + 3.2 * Math.sin(dailyPhase) + 0.6 * Math.sin(epochSeconds / 90)
+  const airHumidity = 66 - 4.5 * Math.sin(dailyPhase) + 2.2 * Math.cos(epochSeconds / 180)
+  const soilMoisture = anomaly === 'soil_moisture'
+    ? 23
+    : 42 + 1.4 * Math.sin(epochSeconds / 600) + 0.4 * Math.cos(epochSeconds / 120)
+  const lightIntensity = 500 + 27_000 * lightWave + 180 * Math.sin(epochSeconds / 180)
 
   return {
     schema_version: 1,
