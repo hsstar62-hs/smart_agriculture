@@ -73,11 +73,54 @@ test('clamps analog inputs and rejects invalid DHT values and unsafe serializati
 
   assert.equal(result.soilMin, 0)
   assert.equal(result.soilMax, 100)
-  assert.equal(result.lightMin, 0)
-  assert.equal(result.lightMax, 50000)
+  assert.equal(result.lightMin, 100000)
+  assert.ok(Number.isFinite(result.lightMin))
+  assert.ok(Number.isFinite(result.lightMax))
+  assert.ok(result.lightMax >= 0)
+  assert.ok(result.lightMin > result.lightMax)
   assert.equal(result.invalidDhtRejected, true)
   assert.equal(result.invalidHumidityRejected, true)
   assert.equal(result.invalidCalendarDateRejected, true)
   assert.equal(result.shortBufferRejected, true)
   assert.equal(result.unsafeIdRejected, true)
+})
+
+test('converts Wokwi defaults to realistic relative soil moisture and photoresistor lux', () => {
+  const diagram = JSON.parse(readFileSync(join(projectDirectory, 'diagram.json'), 'utf8'))
+  const soil = diagram.parts.find(({ id }) => id === 'soil')
+  const photoresistor = diagram.parts.find(({ id }) => id === 'ldr')
+  assert.equal(soil?.attrs.value, '430')
+  assert.equal(photoresistor?.attrs.lux, '12000')
+
+  const soilAdc = Math.round((Number(soil.attrs.value) * 4095) / 1023)
+  const targetLux = Number(photoresistor.attrs.lux)
+  const rl10Ohms = 50_000
+  const gamma = 0.7
+  const fixedResistanceOhms = 10_000
+  const supplyVolts = 3.3
+  const ldrResistanceOhms =
+    (rl10Ohms * 10 ** gamma) / targetLux ** gamma
+  const dividerVoltage =
+    (supplyVolts * ldrResistanceOhms) / (fixedResistanceOhms + ldrResistanceOhms)
+  const lightAdc = Math.round((dividerVoltage / supplyVolts) * 4095)
+  const converted = JSON.parse(
+    execFileSync(fixtureBinary, ['convert', String(soilAdc), String(lightAdc)], {
+      encoding: 'utf8',
+    }),
+  )
+
+  assert.ok(Math.abs(converted.soilMoisture - 42) < 0.2)
+  assert.ok(Math.abs(converted.lightLux - targetLux) < 500)
+  const brighter = JSON.parse(
+    execFileSync(fixtureBinary, ['convert', String(soilAdc), String(lightAdc - 50)], {
+      encoding: 'utf8',
+    }),
+  )
+  const dimmer = JSON.parse(
+    execFileSync(fixtureBinary, ['convert', String(soilAdc), String(lightAdc + 50)], {
+      encoding: 'utf8',
+    }),
+  )
+  assert.ok(brighter.lightLux > converted.lightLux)
+  assert.ok(dimmer.lightLux < converted.lightLux)
 })

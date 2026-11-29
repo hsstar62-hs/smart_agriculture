@@ -7,6 +7,12 @@
 #include <cstring>
 
 constexpr std::size_t kMeasurementCount = 4;
+constexpr int kEsp32AdcMaximum = 4095;
+constexpr float kEsp32AdcReferenceVolts = 3.3f;
+constexpr float kPhotoresistorFixedResistanceOhms = 10000.0f;
+constexpr float kPhotoresistorRl10Ohms = 50000.0f;
+constexpr float kPhotoresistorGamma = 0.7f;
+constexpr float kMaximumEstimatedLightLux = 100000.0f;
 
 struct SensorSample {
   float airTemperatureC;
@@ -22,13 +28,28 @@ struct Measurement {
 };
 
 inline float soilMoisturePercentFromAdc(int adc) {
-  const int bounded = adc < 0 ? 0 : (adc > 4095 ? 4095 : adc);
-  return static_cast<float>(bounded) * 100.0f / 4095.0f;
+  const int bounded = adc < 0 ? 0 : (adc > kEsp32AdcMaximum ? kEsp32AdcMaximum : adc);
+  return static_cast<float>(bounded) * 100.0f / static_cast<float>(kEsp32AdcMaximum);
 }
 
 inline float estimatedLightLuxFromAdc(int adc) {
-  const int bounded = adc < 0 ? 0 : (adc > 4095 ? 4095 : adc);
-  return static_cast<float>(bounded) * 50000.0f / 4095.0f;
+  const int bounded = adc < 0 ? 0 : (adc > kEsp32AdcMaximum ? kEsp32AdcMaximum : adc);
+  if (bounded == 0) return kMaximumEstimatedLightLux;
+  if (bounded == kEsp32AdcMaximum) return 0.0f;
+
+  const float voltage = static_cast<float>(bounded) * kEsp32AdcReferenceVolts /
+                        static_cast<float>(kEsp32AdcMaximum);
+  const float resistance =
+      kPhotoresistorFixedResistanceOhms * voltage / (kEsp32AdcReferenceVolts - voltage);
+  if (!std::isfinite(resistance) || resistance <= 0.0f) return kMaximumEstimatedLightLux;
+
+  const float numerator =
+      kPhotoresistorRl10Ohms * std::pow(10.0f, kPhotoresistorGamma);
+  const float estimate = std::pow(numerator / resistance, 1.0f / kPhotoresistorGamma);
+  if (!std::isfinite(estimate)) return kMaximumEstimatedLightLux;
+  return estimate < 0.0f
+             ? 0.0f
+             : (estimate > kMaximumEstimatedLightLux ? kMaximumEstimatedLightLux : estimate);
 }
 
 inline bool makeMeasurements(const SensorSample& sample, Measurement measurements[kMeasurementCount]) {

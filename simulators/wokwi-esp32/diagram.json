@@ -22,7 +22,7 @@
       "id": "soil",
       "top": 105.6,
       "left": 187.2,
-      "attrs": { "value": "50" }
+      "attrs": { "value": "430" }
     },
     {
       "type": "wokwi-photoresistor-sensor",
