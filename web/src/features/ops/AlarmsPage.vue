@@ -27,7 +27,7 @@
     <div class="ops-list-toolbar">
       <div class="ops-list-heading">
         <h2>告警处置</h2>
-        <span>{{ alarms.length }} / {{ snapshot.alarms.length }} 条</span>
+          <span>筛选结果 {{ alarms.length }} / {{ snapshot.alarms.length }} 条</span>
       </div>
       <div class="ops-list-filters">
         <label class="ops-filter-field">
@@ -53,20 +53,43 @@
     <div v-if="alarms.length === 0" class="ops-empty-state" role="status">没有匹配的告警</div>
     <AlarmList
       v-else
-      :alarms="alarms"
+      :alarms="visibleAlarms"
       mode="ops"
       :device-names="deviceNames"
       :on-alarm-action="handleAlarmAction"
+      :on-alarm-delete="handleAlarmDelete"
+      :total-count="alarms.length"
       title="告警记录"
     />
+    <nav v-if="alarms.length > pageSize" aria-label="告警分页" class="alarm-pagination">
+      <span>每页 {{ pageSize }} 条 · 第 {{ page }} / {{ pageCount }} 页</span>
+      <div>
+        <button
+          aria-label="上一页告警"
+          :disabled="page <= 1"
+          type="button"
+          @click="page -= 1"
+        >
+          上一页
+        </button>
+        <button
+          aria-label="下一页告警"
+          :disabled="page >= pageCount"
+          type="button"
+          @click="page += 1"
+        >
+          下一页
+        </button>
+      </div>
+    </nav>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, inject, ref } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
 import AlarmList from '../../components/AlarmList.vue'
 import AsyncState from '../../components/AsyncState.vue'
-import { acknowledgeAlarm, resolveAlarm } from '@/features/dashboard/api'
+import { acknowledgeAlarm, deleteResolvedAlarm, resolveAlarm } from '@/features/dashboard/api'
 import {
   filterAlarms,
   type AlarmSeverityFilter,
@@ -93,6 +116,18 @@ const alarms = computed(() =>
     severity: severity.value,
   }),
 )
+const pageSize = 7
+const page = ref(1)
+const pageCount = computed(() => Math.max(1, Math.ceil(alarms.value.length / pageSize)))
+const visibleAlarms = computed(() =>
+  alarms.value.slice((page.value - 1) * pageSize, page.value * pageSize),
+)
+watch([status, severity, () => workspace.greenhouseId.value], () => {
+  page.value = 1
+})
+watch(pageCount, (count) => {
+  if (page.value > count) page.value = count
+})
 const deviceNames = computed(() =>
   Object.fromEntries(
     (snapshot.value?.devices ?? []).map((device) => [device.id, `${device.name} · ${device.code}`]),
@@ -102,6 +137,12 @@ const deviceNames = computed(() =>
 async function handleAlarmAction(alarm: Alarm) {
   if (alarm.status === 'open') await acknowledgeAlarm(alarm.id)
   else if (alarm.status === 'acknowledged') await resolveAlarm(alarm.id)
+  refresh()
+}
+
+async function handleAlarmDelete(alarm: Alarm) {
+  if (alarm.status !== 'resolved') return
+  await deleteResolvedAlarm(alarm.id)
   refresh()
 }
 </script>

@@ -173,6 +173,10 @@ export interface Database {
         Args: { p_alarm_id: string }
         Returns: undefined
       }
+      delete_resolved_alarm: {
+        Args: { p_alarm_id: string }
+        Returns: undefined
+      }
       save_demo_greenhouse_layout: {
         Args: { p_greenhouse_id: string; p_layout: Record<string, unknown> }
         Returns: undefined

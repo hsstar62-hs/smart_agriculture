@@ -222,7 +222,7 @@ async function fetchDashboardSnapshot(
 }
 
 async function runAlarmAction(
-  rpcName: 'acknowledge_alarm' | 'resolve_alarm',
+  rpcName: 'acknowledge_alarm' | 'resolve_alarm' | 'delete_resolved_alarm',
   alarmId: string,
 ): Promise<void> {
   const { error } = await supabase.rpc(rpcName, { p_alarm_id: alarmId })
@@ -236,4 +236,8 @@ export function acknowledgeAlarm(alarmId: string): Promise<void> {
 
 export function resolveAlarm(alarmId: string): Promise<void> {
   return runAlarmAction('resolve_alarm', alarmId)
+}
+
+export function deleteResolvedAlarm(alarmId: string): Promise<void> {
+  return runAlarmAction('delete_resolved_alarm', alarmId)
 }

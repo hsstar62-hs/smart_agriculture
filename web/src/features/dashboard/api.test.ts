@@ -16,6 +16,7 @@ vi.mock('../../lib/supabase/client', () => ({
 
 import {
   acknowledgeAlarm,
+  deleteResolvedAlarm,
   invalidateDashboardCache,
   listGreenhouses,
   loadDashboard,
@@ -354,10 +355,36 @@ describe('dashboard data API', () => {
     expect(mockState.calls.some(({ method }) => method === 'update')).toBe(false)
   })
 
+  it('deletes resolved alarms through the operator RPC and invalidates cached snapshots', async () => {
+    setResult('greenhouses', greenhouse)
+    setResult('devices', [device])
+    setResult('alarms', [alarm])
+    setResult('sensor_readings', [])
+    const sinceIso = '2000-01-01T00:00:00.000Z'
+    await loadDashboard(greenhouse.id, sinceIso)
+    mockState.results.alarms = { data: [], error: null }
+
+    await deleteResolvedAlarm('alarm-1')
+    const refreshed = await loadDashboard(greenhouse.id, sinceIso)
+
+    expect(mockState.rpc).toHaveBeenCalledWith('delete_resolved_alarm', {
+      p_alarm_id: 'alarm-1',
+    })
+    expect(refreshed.alarms).toEqual([])
+    expect(mockState.from).toHaveBeenCalledTimes(8)
+  })
+
   it('rejects with the original RPC error', async () => {
     const error = new Error('invalid alarm transition')
     mockState.rpc.mockResolvedValueOnce({ data: null, error })
 
     await expect(acknowledgeAlarm('alarm-1')).rejects.toBe(error)
+  })
+
+  it('surfaces the original resolved-alarm deletion error', async () => {
+    const error = new Error('alarm must be resolved before deletion')
+    mockState.rpc.mockResolvedValueOnce({ data: null, error })
+
+    await expect(deleteResolvedAlarm('alarm-1')).rejects.toBe(error)
   })
 })

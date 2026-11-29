@@ -55,6 +55,16 @@
           />
           {{ pendingId === alarm.id ? '处理中' : actionLabel(alarm) }}
         </button>
+        <button
+          v-if="mode === 'ops' && alarm.status === 'resolved' && onAlarmDelete"
+          :aria-label="`删除已处理告警：${alarm.title}`"
+          class="alarm-action alarm-delete"
+          :disabled="pendingId === alarm.id"
+          type="button"
+          @click="handleDelete(alarm)"
+        >
+          {{ pendingId === alarm.id ? '删除中' : '删除' }}
+        </button>
       </article>
     </div>
   </section>
@@ -71,6 +81,7 @@ const props = withDefaults(
     alarms: Alarm[]
     mode: 'demo' | 'ops'
     onAlarmAction?: (alarm: Alarm) => Promise<void>
+    onAlarmDelete?: (alarm: Alarm) => Promise<void>
     deviceNames?: Record<string, string>
     title?: string
     compact?: boolean
@@ -80,6 +91,7 @@ const props = withDefaults(
   {
     compact: false,
     onAlarmAction: undefined,
+    onAlarmDelete: undefined,
     deviceNames: undefined,
     title: undefined,
     totalCount: undefined,
@@ -125,7 +137,8 @@ function formatOpenedAt(value: string) {
   })
 }
 
-function formatActionError(error: unknown): string {
+function formatActionError(error: unknown, action = '操作'): string {
+  const prefix = `告警${action}失败`
   if (typeof error === 'object' && error !== null) {
     const fields = error as Record<string, unknown>
     const message =
@@ -139,13 +152,13 @@ function formatActionError(error: unknown): string {
     const code = typeof fields.code === 'string' ? fields.code.trim() : ''
     const reason = [message, details, hint].filter(Boolean).join('；')
 
-    if (reason) return `告警操作失败：${reason}${code ? `（错误码 ${code}）` : ''}`
-    if (code) return `告警操作失败（错误码 ${code}）`
+    if (reason) return `${prefix}：${reason}${code ? `（错误码 ${code}）` : ''}`
+    if (code) return `${prefix}（错误码 ${code}）`
   }
 
-  if (error instanceof Error && error.message) return `告警操作失败：${error.message}`
+  if (error instanceof Error && error.message) return `${prefix}：${error.message}`
 
-  return '告警操作失败：请检查权限或告警状态后重试'
+  return `${prefix}：请检查权限或告警状态后重试`
 }
 
 async function handleAction(alarm: Alarm) {
@@ -158,6 +171,25 @@ async function handleAction(alarm: Alarm) {
     errors.value = {
       ...errors.value,
       [alarm.id]: formatActionError(error),
+    }
+  } finally {
+    pendingId.value = null
+  }
+}
+
+async function handleDelete(alarm: Alarm) {
+  if (!props.onAlarmDelete) return
+  const confirmed = window.confirm(`确定删除已处理告警“${alarm.title}”吗？此操作无法撤销。`)
+  if (!confirmed) return
+
+  pendingId.value = alarm.id
+  errors.value = { ...errors.value, [alarm.id]: '' }
+  try {
+    await props.onAlarmDelete(alarm)
+  } catch (error) {
+    errors.value = {
+      ...errors.value,
+      [alarm.id]: formatActionError(error, '删除'),
     }
   } finally {
     pendingId.value = null

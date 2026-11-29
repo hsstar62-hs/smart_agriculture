@@ -18,6 +18,51 @@ describe('AlarmList', () => {
     expect(onAlarmAction).toHaveBeenCalledWith(alarm)
   })
 
+  it('asks for confirmation before exposing resolved-alarm deletion and never offers it for active alarms', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    const onAlarmDelete = vi.fn(async () => undefined)
+    const wrapper = mount(AlarmList, {
+      props: {
+        alarms: [
+          createAlarm({ id: 'resolved', status: 'resolved' }),
+          createAlarm({ id: 'open', status: 'open' }),
+        ],
+        mode: 'ops',
+        onAlarmDelete,
+      },
+    })
+
+    expect(wrapper.findAll('.alarm-delete')).toHaveLength(1)
+    expect(wrapper.get('.alarm-delete').text()).toContain('删除')
+    await wrapper.get('.alarm-delete').trigger('click')
+    expect(confirm).toHaveBeenCalledOnce()
+    expect(onAlarmDelete).not.toHaveBeenCalled()
+
+    confirm.mockReturnValue(true)
+    await wrapper.get('.alarm-delete').trigger('click')
+    expect(onAlarmDelete).toHaveBeenCalledWith(expect.objectContaining({ id: 'resolved' }))
+    confirm.mockRestore()
+  })
+
+  it('shows a clear inline error if resolved-alarm deletion fails', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const wrapper = mount(AlarmList, {
+      props: {
+        alarms: [createAlarm({ id: 'resolved', status: 'resolved' })],
+        mode: 'ops',
+        onAlarmDelete: async () => {
+          throw new Error('operator access required')
+        },
+      },
+    })
+
+    await wrapper.get('.alarm-delete').trigger('click')
+
+    expect(wrapper.get('[role="alert"]').text()).toContain('operator access required')
+    expect(wrapper.get('[role="alert"]').text()).toContain('删除')
+    vi.restoreAllMocks()
+  })
+
   it('reports an empty alarm list without inventing an incident', () => {
     const wrapper = mount(AlarmList, { props: { alarms: [], mode: 'demo' } })
     expect(wrapper.text()).toContain('暂无告警记录')

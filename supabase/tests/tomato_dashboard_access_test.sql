@@ -1,6 +1,6 @@
 begin;
 select
-  plan (43);
+  plan (54);
 insert into public.greenhouses (id, code, name, province, city, crop, responsible_person)
   values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'TEST-OPS-REAL', 'Operations Access Test Greenhouse', 'Test', 'Test', 'Tomato', 'Test Fixture');
 insert into public.devices (id, greenhouse_id, code, name, device_type, protocol, hardware_model, status)
@@ -203,6 +203,12 @@ select
   ok (not coalesce(has_function_privilege('anon', to_regprocedure('public.resolve_alarm(uuid)')::oid, 'EXECUTE'), false),
     'anon cannot execute resolve_alarm');
 select
+  ok (to_regprocedure('public.delete_resolved_alarm(uuid)') is not null,
+    'the resolved-alarm deletion RPC exists');
+select
+  ok (not coalesce(has_function_privilege('anon', to_regprocedure('public.delete_resolved_alarm(uuid)')::oid, 'EXECUTE'), false),
+    'anon cannot execute delete_resolved_alarm');
+select
   ok (not exists (
       select
         1
@@ -227,11 +233,26 @@ select
       and privilege.privilege_type = 'EXECUTE'),
     'PUBLIC has no implicit execute grant on resolve_alarm');
 select
+  ok (not exists (
+      select
+        1
+      from
+        pg_proc as procedure_info
+      cross join lateral aclexplode(coalesce(procedure_info.proacl, acldefault('f', procedure_info.proowner))) as privilege
+    where
+      procedure_info.oid = to_regprocedure('public.delete_resolved_alarm(uuid)')
+      and privilege.grantee = 0
+      and privilege.privilege_type = 'EXECUTE'),
+    'PUBLIC has no implicit execute grant on delete_resolved_alarm');
+select
   ok (coalesce(has_function_privilege('authenticated', to_regprocedure('public.acknowledge_alarm(uuid)')::oid, 'EXECUTE'), false),
     'authenticated can execute acknowledge_alarm');
 select
   ok (coalesce(has_function_privilege('authenticated', to_regprocedure('public.resolve_alarm(uuid)')::oid, 'EXECUTE'), false),
     'authenticated can execute resolve_alarm');
+select
+  ok (coalesce(has_function_privilege('authenticated', to_regprocedure('public.delete_resolved_alarm(uuid)')::oid, 'EXECUTE'), false),
+    'authenticated can execute delete_resolved_alarm');
 select
   ok (coalesce((
       select
@@ -250,16 +271,37 @@ select
       where
         procedure_info.oid = to_regprocedure('public.resolve_alarm(uuid)')), false),
     'resolve_alarm is definer-scoped with a fixed trusted search path');
+select
+  ok (coalesce((
+      select
+        procedure_info.prosecdef
+        and procedure_info.proconfig @> array['search_path=pg_catalog']
+      from pg_proc as procedure_info
+      where procedure_info.oid = to_regprocedure('public.delete_resolved_alarm(uuid)')), false),
+    'delete_resolved_alarm is definer-scoped with a fixed trusted search path');
+select
+  ok (not has_table_privilege('authenticated', 'public.alarms', 'DELETE'),
+    'authenticated has no direct alarm DELETE privilege');
+reset role;
+set local role anon;
+select
+  throws_ok ($$ select public.delete_resolved_alarm('33333333-3333-4333-8333-333333333333'::uuid) $$,
+    '42501', 'permission denied for function delete_resolved_alarm', 'anon cannot delete an alarm');
 reset role;
 select
   set_config('request.jwt.claims', '{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated"}', true);
 set local role authenticated;
 select
   throws_ok ($$ select public.acknowledge_alarm('33333333-3333-4333-8333-333333333333'::uuid) $$, '42501', 'operator access required', 'a non-operator cannot acknowledge an alarm');
+select
+  throws_ok ($$ select public.delete_resolved_alarm('33333333-3333-4333-8333-333333333333'::uuid) $$, '42501', 'operator access required', 'a non-operator cannot delete an alarm');
 reset role;
 select
   set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}', true);
 set local role authenticated;
+select
+  throws_ok ($$ select public.delete_resolved_alarm('33333333-3333-4333-8333-333333333333'::uuid) $$,
+    'P0001', 'alarm must be resolved before deletion', 'an open alarm cannot be deleted');
 select
   throws_ok ($$ select public.resolve_alarm('33333333-3333-4333-8333-333333333333'::uuid) $$, 'P0001', 'alarm must be acknowledged before resolution', 'an open alarm cannot be resolved directly');
 select
@@ -303,6 +345,15 @@ select
         id = '33333333-3333-4333-8333-333333333333'), 'resolution records its time');
 select
   throws_ok ($$ select public.resolve_alarm('33333333-3333-4333-8333-333333333333'::uuid) $$, 'P0001', 'alarm must be acknowledged before resolution', 'a resolved alarm cannot be resolved twice');
+select
+  lives_ok ($$ select public.delete_resolved_alarm('33333333-3333-4333-8333-333333333333'::uuid) $$,
+    'the operator can delete a resolved alarm');
+select
+  is ((
+      select count(*)::integer
+      from public.alarms
+      where id = '33333333-3333-4333-8333-333333333333'), 0,
+    'resolved alarm deletion removes only the selected record');
 select
   throws_ok ($$ update
       public.alarms
