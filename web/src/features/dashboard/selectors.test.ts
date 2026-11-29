@@ -58,6 +58,28 @@ describe('dashboard selectors', () => {
     ])
   })
 
+  it('coalesces valid readings with the same exact timestamp into a median point', () => {
+    expect(
+      toTrendSeries(
+        [
+          reading('air_temperature', 22, '2026-11-12T09:00:00Z'),
+          reading('air_temperature', 80, '2026-11-12T09:00:00Z'),
+          reading('air_temperature', 99, '2026-11-12T09:00:00Z', 'invalid'),
+          reading('air_humidity', 60, '2026-11-12T09:00:00Z'),
+        ],
+        'air_temperature',
+      ),
+    ).toEqual([
+      {
+        recordedAt: '2026-11-12T09:00:00Z',
+        value: 51,
+        sampleCount: 2,
+        min: 22,
+        max: 80,
+      },
+    ])
+  })
+
   it('aggregates readings into five-minute medians and preserves the raw range', () => {
     const points = toTrendSeries(
       [

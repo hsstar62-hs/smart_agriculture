@@ -33,13 +33,24 @@ export function toTrendSeries(
     .sort((a, b) => Date.parse(a.recorded_at) - Date.parse(b.recorded_at))
 
   if (aggregationMinutes <= 0) {
-    return validReadings.map(({ recorded_at, value }) => ({
-      recordedAt: recorded_at,
-      value,
-      sampleCount: 1,
-      min: value,
-      max: value,
-    }))
+    const samplesByTimestamp = new Map<number, { recordedAt: string; values: number[] }>()
+    for (const { recorded_at, value } of validReadings) {
+      const timestamp = Date.parse(recorded_at)
+      const samples = samplesByTimestamp.get(timestamp) ?? { recordedAt: recorded_at, values: [] }
+      samples.values.push(value)
+      samplesByTimestamp.set(timestamp, samples)
+    }
+
+    return [...samplesByTimestamp.values()].map(({ recordedAt, values }) => {
+      const sortedValues = values.toSorted((a, b) => a - b)
+      return {
+        recordedAt,
+        value: median(sortedValues),
+        sampleCount: sortedValues.length,
+        min: sortedValues[0]!,
+        max: sortedValues.at(-1)!,
+      }
+    })
   }
 
   const bucketWidthMs = aggregationMinutes * 60_000
@@ -53,20 +64,22 @@ export function toTrendSeries(
 
   return [...buckets.entries()].map(([bucketStart, values]) => {
     const sortedValues = values.toSorted((a, b) => a - b)
-    const middle = Math.floor(sortedValues.length / 2)
-    const median =
-      sortedValues.length % 2 === 0
-        ? (sortedValues[middle - 1]! + sortedValues[middle]!) / 2
-        : sortedValues[middle]!
 
     return {
       recordedAt: new Date(bucketStart).toISOString(),
-      value: median,
+      value: median(sortedValues),
       sampleCount: values.length,
       min: sortedValues[0]!,
       max: sortedValues.at(-1)!,
     }
   })
+}
+
+function median(sortedValues: number[]) {
+  const middle = Math.floor(sortedValues.length / 2)
+  return sortedValues.length % 2 === 0
+    ? (sortedValues[middle - 1]! + sortedValues[middle]!) / 2
+    : sortedValues[middle]!
 }
 
 export function mergeTrendReadings(

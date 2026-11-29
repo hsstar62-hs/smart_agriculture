@@ -254,6 +254,7 @@ function buildOption(): EChartsCoreOption {
     },
     series: [
       {
+        id: 'environment-trend',
         type: 'line',
         data: series.value.map(({ recordedAt, value, sampleCount, min, max }) => [
           Date.parse(recordedAt),
@@ -297,7 +298,7 @@ function updateChart() {
   }
   if (!chartElement.value) return
   if (!chart) chart = init(chartElement.value)
-  chart.setOption(buildOption(), { notMerge: true })
+  chart.setOption(buildOption(), { notMerge: false, replaceMerge: ['series'] })
 }
 
 function resizeChart() {

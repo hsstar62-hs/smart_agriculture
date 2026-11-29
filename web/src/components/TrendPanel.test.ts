@@ -99,6 +99,49 @@ describe('TrendPanel', () => {
     wrapper.unmount()
   })
 
+  it('updates live readings on the existing chart instance without a loading flash', async () => {
+    const first = createSensorReading({
+      id: 'first-reading',
+      value: 22.1,
+      recorded_at: '2026-11-12T09:00:00Z',
+    })
+    const wrapper = mount(TrendPanel, {
+      props: {
+        metric: 'air_temperature',
+        rangeHours: 24,
+        readings: [first],
+      },
+    })
+    await flushPromises()
+    const chartElement = wrapper.get('.trend-chart').element
+    const initialOptionUpdates = chartMocks.setOption.mock.calls.length
+
+    await wrapper.setProps({
+      readings: [
+        first,
+        createSensorReading({
+          id: 'second-reading',
+          value: 22.8,
+          recorded_at: '2026-11-12T09:05:00Z',
+        }),
+      ],
+    })
+    await flushPromises()
+
+    expect(echarts.init).toHaveBeenCalledOnce()
+    expect(chartMocks.dispose).not.toHaveBeenCalled()
+    expect(wrapper.get('.trend-chart').element).toBe(chartElement)
+    expect(wrapper.find('.chart-empty').exists()).toBe(false)
+    expect(chartMocks.setOption.mock.calls.length).toBeGreaterThan(initialOptionUpdates)
+    expect(chartMocks.setOption.mock.calls.at(-1)?.[1]).toEqual({
+      notMerge: false,
+      replaceMerge: ['series'],
+    })
+
+    wrapper.unmount()
+    expect(chartMocks.dispose).toHaveBeenCalledOnce()
+  })
+
   it('renders a five-minute median as one plain line and explains the raw sample spread', async () => {
     const wrapper = mount(TrendPanel, {
       props: {
