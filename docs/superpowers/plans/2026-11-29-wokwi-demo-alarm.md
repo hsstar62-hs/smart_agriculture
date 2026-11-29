@@ -56,7 +56,7 @@
 - [x] Run the focused repository test and confirm expected failures.
 - [x] Implement service-role table operations using existing tables, exact demo greenhouse filters, and marked-alarm filters only.
 - [x] Re-run repository tests and verify they pass.
-- [ ] Commit Task 2 changes as `feat(simulator): sync demo device state and threshold alarms`.
+- [x] Commit Task 2 changes as `feat(simulator): sync demo device state and threshold alarms`.
 
 ### Task 3: Integration and operational notes
 
@@ -64,7 +64,7 @@
 - Modify: `services/wokwi-ingest/README.md`
 - Test: `services/wokwi-ingest/src/main.test.ts` (only if new repository workflow needs an ingest-level assertion)
 
-- [ ] Document that the MQTT sensor payload is simulated and that alarm/status side effects are restricted to the demo greenhouse.
-- [ ] Run `npm --prefix services/wokwi-ingest test` and `npm --prefix services/wokwi-ingest run build`.
-- [ ] Confirm the diff contains no schema migration, credentials, or production-device filters.
-- [ ] Commit Task 3 changes as `docs(simulator): explain demo anomaly and alarm behavior`.
+- [x] Document that the MQTT sensor payload is simulated and that alarm/status side effects are restricted to the demo greenhouse.
+- [x] Run `npm --prefix services/wokwi-ingest test` and `npm --prefix services/wokwi-ingest run build`.
+- [x] Confirm the diff contains no schema migration, credentials, or production-device filters.
+- [x] Commit Task 3 changes as `docs(simulator): explain demo anomaly and alarm behavior`.
