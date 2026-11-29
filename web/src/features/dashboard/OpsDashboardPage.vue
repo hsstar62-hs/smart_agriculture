@@ -98,8 +98,7 @@
           </ElCol>
           <ElCol :xl="10" :lg="9" :md="24" :xs="24" class="ops-dashboard-column">
             <TrendPanel
-              :animated="true"
-              :area-fill="true"
+              :aggregation-minutes="5"
               :metric="metric"
               :range-hours="rangeHours"
               :readings="trendReadings"
@@ -239,7 +238,7 @@ import AlarmList from '../../components/AlarmList.vue'
 import DeviceTable from '../../components/DeviceTable.vue'
 import MetricGrid from '../../components/MetricGrid.vue'
 import TrendPanel from '../../components/TrendPanel.vue'
-import { selectLatestReadings } from '@/features/dashboard/selectors'
+import { mergeTrendReadings, selectLatestReadings } from '@/features/dashboard/selectors'
 import { acknowledgeAlarm, loadTrendReadings, resolveAlarm } from '@/features/dashboard/api'
 import { getMqttDisplayState, mqttDisplayStateDetails } from '@/features/ops/mqttHealth'
 import type { Alarm, Device, Metric, SensorReading, TimeRangeHours } from '@/features/dashboard/types'
@@ -267,11 +266,11 @@ const metric = ref<Metric>('air_temperature')
 const { snapshot, error, isLoading, refresh: refreshDashboard } = useDashboardVue(
   () => workspace.greenhouseId.value,
   rangeHours,
+  { pollIntervalMs: 10_000 },
 )
 const trendReadings = ref<SensorReading[]>([])
 const trendIsLoading = ref(false)
 const trendError = ref<string | null>(null)
-const trendRefreshToken = ref(0)
 
 watch(
   () => [
@@ -280,7 +279,6 @@ watch(
     snapshot.value?.fetchedAt ?? '',
     metric.value,
     rangeHours.value,
-    trendRefreshToken.value,
   ] as const,
   ([greenhouseId, deviceKey, , selectedMetric, selectedRange], previous, onCleanup) => {
     if (!greenhouseId || !snapshot.value || !deviceKey) {
@@ -295,14 +293,17 @@ watch(
       previous[3] !== selectedMetric || previous[4] !== selectedRange
     if (selectionChanged) trendReadings.value = []
     trendError.value = null
-    trendIsLoading.value = true
+    trendIsLoading.value = selectionChanged
 
     const controller = new AbortController()
     onCleanup(() => controller.abort())
     const untilIso = new Date().toISOString()
-    const sinceIso = new Date(
-      Date.parse(untilIso) - selectedRange * 60 * 60 * 1000,
-    ).toISOString()
+    const rangeStartMs = Date.parse(untilIso) - selectedRange * 60 * 60 * 1000
+    const latestExisting = trendReadings.value.at(-1)
+    const incrementalStartMs = latestExisting
+      ? Math.max(rangeStartMs, Date.parse(latestExisting.recorded_at) - 5 * 60_000)
+      : rangeStartMs
+    const sinceIso = new Date(selectionChanged ? rangeStartMs : incrementalStartMs).toISOString()
     void loadTrendReadings(
       deviceKey.split(','),
       selectedMetric,
@@ -310,7 +311,13 @@ watch(
       { signal: controller.signal, untilIso },
     )
       .then((readings) => {
-        if (!controller.signal.aborted) trendReadings.value = readings
+        if (!controller.signal.aborted) {
+          trendReadings.value = mergeTrendReadings(
+            selectionChanged ? [] : trendReadings.value,
+            readings,
+            new Date(rangeStartMs).toISOString(),
+          )
+        }
       })
       .catch((loadError: unknown) => {
         if (!controller.signal.aborted) {
@@ -383,7 +390,6 @@ function formatTimestamp(value: string) {
 }
 
 function refresh() {
-  trendRefreshToken.value += 1
   refreshDashboard()
 }
 

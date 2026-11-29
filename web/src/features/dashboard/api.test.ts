@@ -194,7 +194,7 @@ describe('dashboard data API', () => {
     expect(findCall('alarms', 'limit')?.args).toEqual([100])
     expect(findCall('sensor_readings', 'in')?.args).toEqual(['device_id', [device.id]])
     expect(findCall('sensor_readings', 'gte')?.args).toEqual(['recorded_at', sinceIso])
-    expect(findCall('sensor_readings', 'order')?.args).toEqual(['recorded_at', { ascending: true }])
+    expect(findCall('sensor_readings', 'order')?.args).toEqual(['recorded_at', { ascending: false }])
     expect(findCall('sensor_readings', 'limit')?.args).toEqual([500])
   })
 

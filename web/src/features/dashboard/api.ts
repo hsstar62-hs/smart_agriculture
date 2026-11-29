@@ -202,7 +202,7 @@ async function fetchDashboardSnapshot(
         devices.map((device) => device.id),
       )
       .gte('recorded_at', sinceIso)
-      .order('recorded_at', { ascending: true })
+      .order('recorded_at', { ascending: false })
       .limit(500)
     const readingsResult = await (options.signal
       ? readingsQuery.abortSignal(options.signal)

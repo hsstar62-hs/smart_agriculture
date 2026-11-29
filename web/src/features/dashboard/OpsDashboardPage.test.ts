@@ -140,6 +140,43 @@ describe('OpsDashboardPage', () => {
     wrapper.unmount()
   })
 
+  it('loads the full trend window once, then requests only an overlapping recent tail', async () => {
+    vi.useFakeTimers()
+    const initialTimestamp = Date.now() - 10_000
+    const initialReading = createSensorReading({
+      id: 'initial-trend-reading',
+      recorded_at: new Date(initialTimestamp).toISOString(),
+    })
+    const nextReading = createSensorReading({
+      id: 'next-trend-reading',
+      recorded_at: new Date(Date.now() + 10_000).toISOString(),
+    })
+    apiMocks.loadDashboard
+      .mockResolvedValueOnce(createDashboardSnapshot({ fetchedAt: new Date().toISOString() }))
+      .mockResolvedValueOnce(
+        createDashboardSnapshot({ fetchedAt: new Date(Date.now() + 10_000).toISOString() }),
+      )
+    apiMocks.loadTrendReadings
+      .mockResolvedValueOnce([initialReading])
+      .mockResolvedValueOnce([nextReading])
+
+    const { wrapper } = await renderPage()
+    await vi.advanceTimersByTimeAsync(10_000)
+    await flushPromises()
+
+    expect(apiMocks.loadTrendReadings).toHaveBeenCalledTimes(2)
+    expect(Date.parse(apiMocks.loadTrendReadings.mock.calls[0]?.[2] ?? '')).toBeLessThan(
+      initialTimestamp - 5 * 60_000,
+    )
+    expect(Date.parse(apiMocks.loadTrendReadings.mock.calls[1]?.[2] ?? '')).toBe(
+      initialTimestamp - 5 * 60_000,
+    )
+    expect(wrapper.get('.trend-panel').text()).toContain('5 分钟窗口中位数')
+
+    wrapper.unmount()
+    vi.useRealTimers()
+  })
+
   it('derives the connected-device online rate and shows real gateway and MQTT timestamps', async () => {
     const { wrapper } = await renderPage()
 

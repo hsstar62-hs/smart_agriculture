@@ -1453,6 +1453,10 @@
   color: var(--ops-red) !important;
 }
 
+.ops-shell .trend-refresh-error {
+  color: var(--ops-red);
+}
+
 .ops-shell .severity-mark {
   color: var(--ops-amber);
   background: var(--ops-amber-soft);

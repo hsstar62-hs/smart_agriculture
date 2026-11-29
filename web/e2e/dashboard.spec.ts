@@ -1035,7 +1035,7 @@ test('overview trend chart follows theme changes after readings arrive from an e
   await page.setViewportSize({ width: 1440, height: 960 })
   await installAuthenticatedOpsFixture(page, { emptyReadings: true })
   await page.goto('/ops')
-  await expect(page.locator('.chart-empty')).toHaveText('暂无趋势数据')
+  await expect(page.locator('.chart-empty')).toHaveText('暂无实际趋势读数')
 
   await page.getByRole('button', { name: '外观设置', exact: true }).click()
   await page.getByRole('button', { name: '选择主题配色 夜间墨绿' }).click()

@@ -24,6 +24,52 @@ describe('AlarmList', () => {
     expect(wrapper.find('.alarm-row').exists()).toBe(false)
   })
 
+  it('shows the Supabase error message and code when an alarm action is rejected', async () => {
+    const wrapper = mount(AlarmList, {
+      props: {
+        alarms: [createAlarm()],
+        mode: 'ops',
+        onAlarmAction: async () => {
+          throw {
+            message: 'operator role required',
+            code: '42501',
+            details: 'User is not allowlisted',
+          }
+        },
+      },
+    })
+
+    await wrapper.get('button').trigger('click')
+
+    expect(wrapper.get('[role="alert"]').text()).toContain('operator role required')
+    expect(wrapper.get('[role="alert"]').text()).toContain('42501')
+    expect(wrapper.get('[role="alert"]').text()).toContain('User is not allowlisted')
+  })
+
+  it('keeps error codes and details when Supabase returns an Error subclass', async () => {
+    const supabaseError = Object.assign(new Error('operator access required'), {
+      code: '42501',
+      details: 'User is not allowlisted',
+      hint: 'Contact the administrator',
+    })
+    const wrapper = mount(AlarmList, {
+      props: {
+        alarms: [createAlarm()],
+        mode: 'ops',
+        onAlarmAction: async () => {
+          throw supabaseError
+        },
+      },
+    })
+
+    await wrapper.get('button').trigger('click')
+
+    expect(wrapper.get('[role="alert"]').text()).toContain('operator access required')
+    expect(wrapper.get('[role="alert"]').text()).toContain('42501')
+    expect(wrapper.get('[role="alert"]').text()).toContain('User is not allowlisted')
+    expect(wrapper.get('[role="alert"]').text()).toContain('Contact the administrator')
+  })
+
   it('shows the registered device and a direct link when the compact operations view provides them', () => {
     const wrapper = mount(AlarmList, {
       props: {

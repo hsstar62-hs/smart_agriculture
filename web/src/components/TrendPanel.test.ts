@@ -99,6 +99,50 @@ describe('TrendPanel', () => {
     wrapper.unmount()
   })
 
+  it('renders a five-minute median as one plain line and explains the raw sample spread', async () => {
+    const wrapper = mount(TrendPanel, {
+      props: {
+        metric: 'air_temperature',
+        rangeHours: 24,
+        aggregationMinutes: 5,
+        readings: [
+          createSensorReading({ id: 'a', value: 23, recorded_at: '2026-11-12T09:00:00Z' }),
+          createSensorReading({ id: 'b', value: 24, recorded_at: '2026-11-12T09:01:00Z' }),
+          createSensorReading({ id: 'c', value: 80, recorded_at: '2026-11-12T09:02:00Z' }),
+          createSensorReading({ id: 'd', value: 25, recorded_at: '2026-11-12T09:04:00Z' }),
+          createSensorReading({ id: 'e', value: 26, recorded_at: '2026-11-12T09:06:00Z' }),
+          createSensorReading({ id: 'f', value: 28, recorded_at: '2026-11-12T09:07:00Z' }),
+        ],
+      },
+    })
+    await flushPromises()
+
+    const option = vi.mocked(chartMocks.setOption).mock.calls.at(-1)?.[0] as {
+      animation: boolean
+      tooltip: { formatter: (params: unknown) => string }
+      series: Array<{
+        data: number[][]
+        showSymbol: boolean
+        smooth: boolean
+        areaStyle?: unknown
+        lineStyle: { width: number }
+      }>
+    }
+    const line = option.series[0]!
+    expect(line.data).toEqual([
+      [Date.parse('2026-11-12T09:00:00.000Z'), 24.5, 4, 23, 80],
+      [Date.parse('2026-11-12T09:05:00.000Z'), 27, 2, 26, 28],
+    ])
+    expect(line.showSymbol).toBe(false)
+    expect(line.smooth).toBe(false)
+    expect(line.areaStyle).toBeUndefined()
+    expect(option.animation).toBe(false)
+    expect(option.tooltip.formatter([{ data: line.data[0] }])).toContain('4 条实测')
+    expect(option.tooltip.formatter([{ data: line.data[0] }])).toContain('23–80 °C')
+    expect(wrapper.get('.section-caption').text()).toContain('5 分钟窗口中位数')
+    wrapper.unmount()
+  })
+
   it('uses denser time ticks that scale with the selected range', async () => {
     const sixHourStartedAt = Date.now()
     const sixHourWrapper = mount(TrendPanel, {
@@ -164,6 +208,22 @@ describe('TrendPanel', () => {
     })
     expect(failed.text()).toContain('趋势数据加载失败')
     failed.unmount()
+  })
+
+  it('keeps the last successful line visible when a tail refresh fails', () => {
+    const wrapper = mount(TrendPanel, {
+      props: {
+        metric: 'air_temperature',
+        rangeHours: 24,
+        readings: [createSensorReading({ value: 22.1 })],
+        error: '网络中断',
+      },
+    })
+
+    expect(wrapper.find('.trend-chart').exists()).toBe(true)
+    expect(wrapper.get('.trend-refresh-error').text()).toContain('网络中断')
+    expect(wrapper.get('.section-caption').text()).toContain('保留上次曲线')
+    wrapper.unmount()
   })
 
   it('shows an empty trend without initializing a chart', () => {

@@ -125,6 +125,29 @@ function formatOpenedAt(value: string) {
   })
 }
 
+function formatActionError(error: unknown): string {
+  if (typeof error === 'object' && error !== null) {
+    const fields = error as Record<string, unknown>
+    const message =
+      error instanceof Error
+        ? error.message.trim()
+        : typeof fields.message === 'string'
+          ? fields.message.trim()
+          : ''
+    const details = typeof fields.details === 'string' ? fields.details.trim() : ''
+    const hint = typeof fields.hint === 'string' ? fields.hint.trim() : ''
+    const code = typeof fields.code === 'string' ? fields.code.trim() : ''
+    const reason = [message, details, hint].filter(Boolean).join('；')
+
+    if (reason) return `告警操作失败：${reason}${code ? `（错误码 ${code}）` : ''}`
+    if (code) return `告警操作失败（错误码 ${code}）`
+  }
+
+  if (error instanceof Error && error.message) return `告警操作失败：${error.message}`
+
+  return '告警操作失败：请检查权限或告警状态后重试'
+}
+
 async function handleAction(alarm: Alarm) {
   if (!props.onAlarmAction) return
   pendingId.value = alarm.id
@@ -134,7 +157,7 @@ async function handleAction(alarm: Alarm) {
   } catch (error) {
     errors.value = {
       ...errors.value,
-      [alarm.id]: error instanceof Error ? error.message : '告警操作失败',
+      [alarm.id]: formatActionError(error),
     }
   } finally {
     pendingId.value = null
