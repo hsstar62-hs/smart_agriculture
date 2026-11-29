@@ -52,10 +52,11 @@
 - `createWokwiTelemetryRepository(client).ingest(message): Promise<number>` continues to own the ingestion transaction workflow and returns four accepted readings.
 - Supabase client uses its server-only service role; demo greenhouse lookup must constrain code and `is_demo` before any writes.
 
-- [ ] Add failing repository tests for simulated-online status sync, one labeled alarm on threshold crossing, no duplicate alarm on replay, resolution on recovery, and write-error propagation.
-- [ ] Run the focused repository test and confirm expected failures.
-- [ ] Implement service-role table operations using existing tables, exact demo greenhouse filters, and marked-alarm filters only.
-- [ ] Re-run repository tests and verify they pass.
+- [x] Add failing repository tests for simulated-online status sync, one labeled alarm on threshold crossing, no duplicate alarm on replay, resolution on recovery, and write-error propagation.
+- [x] Run the focused repository test and confirm expected failures.
+- [x] Implement service-role table operations using existing tables, exact demo greenhouse filters, and marked-alarm filters only.
+- [x] Re-run repository tests and verify they pass.
+- [ ] Commit Task 2 changes as `feat(simulator): sync demo device state and threshold alarms`.
 
 ### Task 3: Integration and operational notes
 
@@ -66,3 +67,4 @@
 - [ ] Document that the MQTT sensor payload is simulated and that alarm/status side effects are restricted to the demo greenhouse.
 - [ ] Run `npm --prefix services/wokwi-ingest test` and `npm --prefix services/wokwi-ingest run build`.
 - [ ] Confirm the diff contains no schema migration, credentials, or production-device filters.
+- [ ] Commit Task 3 changes as `docs(simulator): explain demo anomaly and alarm behavior`.
