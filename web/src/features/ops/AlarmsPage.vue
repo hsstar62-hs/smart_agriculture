@@ -27,7 +27,7 @@
     <div class="ops-list-toolbar">
       <div class="ops-list-heading">
         <h2>告警处置</h2>
-          <span>筛选结果 {{ alarms.length }} / {{ snapshot.alarms.length }} 条</span>
+        <span>筛选结果 {{ alarms.length }} / {{ snapshot.alarms.length }} 条</span>
       </div>
       <div class="ops-list-filters">
         <label class="ops-filter-field">
