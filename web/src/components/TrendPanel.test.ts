@@ -37,6 +37,8 @@ describe('TrendPanel', () => {
     await flushPromises()
 
     expect(wrapper.get('[role="img"]').attributes('aria-label')).toBe('空气温度趋势图')
+    expect(wrapper.get('#trend-accessible-summary').text()).toContain('1 条有效读数')
+    expect(wrapper.get('#trend-accessible-summary').text()).not.toContain('99')
     expect(echarts.init).toHaveBeenCalledOnce()
     expect(chartMocks.setOption).toHaveBeenCalled()
     const option = vi.mocked(chartMocks.setOption).mock.calls.at(-1)?.[0] as {
@@ -60,7 +62,7 @@ describe('TrendPanel', () => {
     expect(option.animation).toBe(false)
     expect(option.series[0]?.data.map(([, value]) => value)).toEqual([22.1])
     expect(option.series[0]?.showSymbol).toBe(true)
-    expect(option.series[0]?.smooth).toBe(true)
+    expect(option.series[0]?.smooth).toBe(false)
     expect(option.tooltip.trigger).toBe('axis')
     const gradient = option.series[0]?.areaStyle?.color
     expect(gradient?.type).toBe('linear')
@@ -97,11 +99,78 @@ describe('TrendPanel', () => {
     wrapper.unmount()
   })
 
+  it('uses denser time ticks that scale with the selected range', async () => {
+    const sixHourStartedAt = Date.now()
+    const sixHourWrapper = mount(TrendPanel, {
+      props: {
+        metric: 'air_temperature',
+        rangeHours: 6,
+        readings: [createSensorReading({ value: 22.1 })],
+      },
+    })
+    await flushPromises()
+
+    const sixHourOption = vi.mocked(chartMocks.setOption).mock.calls.at(-1)?.[0] as {
+      xAxis: {
+        maxInterval: number
+        min: number
+        max: number
+        axisLabel: { interval: number; hideOverlap: boolean }
+      }
+    }
+    expect(sixHourOption.xAxis.maxInterval).toBe(30 * 60 * 1000)
+    expect(sixHourOption.xAxis.axisLabel).toMatchObject({ interval: 1, hideOverlap: true })
+    expect(sixHourOption.xAxis.max - sixHourOption.xAxis.min).toBe(6 * 60 * 60 * 1000)
+    expect(sixHourOption.xAxis.min).toBeGreaterThanOrEqual(sixHourStartedAt - 6 * 60 * 60 * 1000)
+    sixHourWrapper.unmount()
+
+    const dayStartedAt = Date.now()
+    const dayWrapper = mount(TrendPanel, {
+      props: {
+        metric: 'air_temperature',
+        rangeHours: 24,
+        readings: [createSensorReading({ value: 22.1 })],
+      },
+    })
+    await flushPromises()
+    const dayOption = vi.mocked(chartMocks.setOption).mock.calls.at(-1)?.[0] as {
+      xAxis: { maxInterval: number; min: number; max: number }
+    }
+    expect(dayOption.xAxis.maxInterval).toBe(2 * 60 * 60 * 1000)
+    expect(dayOption.xAxis.max - dayOption.xAxis.min).toBe(24 * 60 * 60 * 1000)
+    expect(dayOption.xAxis.min).toBeGreaterThanOrEqual(dayStartedAt - 24 * 60 * 60 * 1000)
+    dayWrapper.unmount()
+  })
+
+  it('shows trend loading and failure states without claiming missing data', () => {
+    const loading = mount(TrendPanel, {
+      props: {
+        metric: 'air_temperature',
+        rangeHours: 24,
+        readings: [],
+        isLoading: true,
+      },
+    })
+    expect(loading.text()).toContain('正在加载实际读数')
+    loading.unmount()
+
+    const failed = mount(TrendPanel, {
+      props: {
+        metric: 'air_temperature',
+        rangeHours: 24,
+        readings: [],
+        error: '趋势数据加载失败',
+      },
+    })
+    expect(failed.text()).toContain('趋势数据加载失败')
+    failed.unmount()
+  })
+
   it('shows an empty trend without initializing a chart', () => {
     const wrapper = mount(TrendPanel, {
       props: { metric: 'air_temperature', rangeHours: 24, readings: [] },
     })
-    expect(wrapper.text()).toContain('暂无趋势数据')
+    expect(wrapper.text()).toContain('暂无实际趋势读数')
     expect(echarts.init).not.toHaveBeenCalled()
   })
 })

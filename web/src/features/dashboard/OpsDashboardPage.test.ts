@@ -8,6 +8,7 @@ import { opsMqttKey, opsWorkspaceKey } from '../ops/opsVueKeys'
 
 const apiMocks = vi.hoisted(() => ({
   loadDashboard: vi.fn(),
+  loadTrendReadings: vi.fn(),
   acknowledgeAlarm: vi.fn(),
   resolveAlarm: vi.fn(),
 }))
@@ -81,6 +82,9 @@ beforeEach(() => {
       ],
     }),
   )
+  apiMocks.loadTrendReadings.mockResolvedValue([
+    createSensorReading({ metric: 'air_temperature', value: 24.6 }),
+  ])
 })
 
 describe('OpsDashboardPage', () => {
@@ -108,6 +112,28 @@ describe('OpsDashboardPage', () => {
     expect(wrapper.get('[aria-label="网关与 MQTT 状态"]').text()).toContain('未连接')
     expect(apiMocks.loadDashboard).toHaveBeenCalledWith(
       'greenhouse-1',
+      expect.any(String),
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    )
+    expect(apiMocks.loadTrendReadings).toHaveBeenCalledWith(
+      ['gateway-1', 'device-1', 'device-2', 'device-3', 'device-4'],
+      'air_temperature',
+      expect.any(String),
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    )
+    wrapper.unmount()
+  })
+
+  it('reloads actual trend readings for the selected metric and time range', async () => {
+    const { wrapper } = await renderPage()
+
+    await wrapper.get('#trend-metric').setValue('air_humidity')
+    await wrapper.get('button[aria-pressed="false"]').trigger('click')
+    await flushPromises()
+
+    expect(apiMocks.loadTrendReadings).toHaveBeenLastCalledWith(
+      ['gateway-1', 'device-1', 'device-2', 'device-3', 'device-4'],
+      'air_humidity',
       expect.any(String),
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     )

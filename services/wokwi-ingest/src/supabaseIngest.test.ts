@@ -224,17 +224,27 @@ test('creates one explicitly simulated threshold alarm and updates it on replay'
   assert.equal(database.alarms[0]?.actual_value, 37.2)
 })
 
-test('resolves a recovered simulated alarm without changing unrelated alerts', async () => {
+test('keeps simulated alarms pending after readings recover until an operator resolves them', async () => {
   const simulated = activeTemperatureAlarm()
+  const acknowledged = {
+    ...activeTemperatureAlarm(),
+    id: 'simulated-alarm-acknowledged',
+    status: 'acknowledged' as const,
+    acknowledged_at: recordedAt,
+    acknowledged_by: '值守员',
+  }
   const unrelated = { ...activeTemperatureAlarm(), id: 'real-alarm', details: '实测设备温度超过阈值。' }
-  const { client, database } = fakeSupabase({ alarms: [simulated, unrelated] })
+  const { client, database } = fakeSupabase({ alarms: [simulated, acknowledged, unrelated] })
   await createWokwiTelemetryRepository(client, {
     now: () => new Date('2026-11-27T12:34:00Z'),
   }).ingest(messageWith({ air_temperature: 24 }))
 
-  assert.equal(database.alarms.find(({ id }) => id === simulated.id)?.status, 'resolved')
-  assert.equal(database.alarms.find(({ id }) => id === simulated.id)?.resolved_at, '2026-11-27T12:34:00.000Z')
+  assert.equal(database.alarms.find(({ id }) => id === simulated.id)?.status, 'open')
+  assert.equal(database.alarms.find(({ id }) => id === simulated.id)?.resolved_at, null)
+  assert.equal(database.alarms.find(({ id }) => id === acknowledged.id)?.status, 'acknowledged')
+  assert.equal(database.alarms.find(({ id }) => id === acknowledged.id)?.resolved_at, null)
   assert.equal(database.alarms.find(({ id }) => id === unrelated.id)?.status, 'open')
+  assert.equal(database.queries.some(({ table, operation }) => table === 'alarms' && operation === 'update'), false)
   assert.equal(database.queries.find(({ table, operation }) => table === 'alarms' && operation === 'select')?.filters.some(
     ([op, field, value]) => op === 'like' && field === 'details' && value === `${ALARM_MARKER}%`,
   ), true)

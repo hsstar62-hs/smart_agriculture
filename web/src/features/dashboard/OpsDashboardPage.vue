@@ -102,7 +102,9 @@
               :area-fill="true"
               :metric="metric"
               :range-hours="rangeHours"
-              :readings="snapshot.readings"
+              :readings="trendReadings"
+              :is-loading="trendIsLoading"
+              :error="trendError"
               @metric-change="metric = $event"
               @range-change="rangeHours = $event"
             />
@@ -227,7 +229,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, ref } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
 import { ArrowRight, Refresh } from '@element-plus/icons-vue'
 import { ElCol, ElRow } from 'element-plus'
 import 'element-plus/theme-chalk/el-col.css'
@@ -238,9 +240,9 @@ import DeviceTable from '../../components/DeviceTable.vue'
 import MetricGrid from '../../components/MetricGrid.vue'
 import TrendPanel from '../../components/TrendPanel.vue'
 import { selectLatestReadings } from '@/features/dashboard/selectors'
-import { acknowledgeAlarm, resolveAlarm } from '@/features/dashboard/api'
+import { acknowledgeAlarm, loadTrendReadings, resolveAlarm } from '@/features/dashboard/api'
 import { getMqttDisplayState, mqttDisplayStateDetails } from '@/features/ops/mqttHealth'
-import type { Alarm, Device, Metric, TimeRangeHours } from '@/features/dashboard/types'
+import type { Alarm, Device, Metric, SensorReading, TimeRangeHours } from '@/features/dashboard/types'
 import { opsMqttKey, opsWorkspaceKey } from '../ops/opsVueKeys'
 import { useDashboardVue } from './useDashboardVue'
 import '@/features/dashboard/styles.css'
@@ -262,9 +264,64 @@ const mqtt = requireMqtt()
 
 const rangeHours = ref<TimeRangeHours>(24)
 const metric = ref<Metric>('air_temperature')
-const { snapshot, error, isLoading, refresh } = useDashboardVue(
+const { snapshot, error, isLoading, refresh: refreshDashboard } = useDashboardVue(
   () => workspace.greenhouseId.value,
   rangeHours,
+)
+const trendReadings = ref<SensorReading[]>([])
+const trendIsLoading = ref(false)
+const trendError = ref<string | null>(null)
+const trendRefreshToken = ref(0)
+
+watch(
+  () => [
+    workspace.greenhouseId.value,
+    snapshot.value?.devices.map(({ id }) => id).join(',') ?? '',
+    snapshot.value?.fetchedAt ?? '',
+    metric.value,
+    rangeHours.value,
+    trendRefreshToken.value,
+  ] as const,
+  ([greenhouseId, deviceKey, , selectedMetric, selectedRange], previous, onCleanup) => {
+    if (!greenhouseId || !snapshot.value || !deviceKey) {
+      trendReadings.value = []
+      trendError.value = null
+      trendIsLoading.value = false
+      return
+    }
+
+    const selectionChanged =
+      !previous || previous[0] !== greenhouseId || previous[1] !== deviceKey ||
+      previous[3] !== selectedMetric || previous[4] !== selectedRange
+    if (selectionChanged) trendReadings.value = []
+    trendError.value = null
+    trendIsLoading.value = true
+
+    const controller = new AbortController()
+    onCleanup(() => controller.abort())
+    const untilIso = new Date().toISOString()
+    const sinceIso = new Date(
+      Date.parse(untilIso) - selectedRange * 60 * 60 * 1000,
+    ).toISOString()
+    void loadTrendReadings(
+      deviceKey.split(','),
+      selectedMetric,
+      sinceIso,
+      { signal: controller.signal, untilIso },
+    )
+      .then((readings) => {
+        if (!controller.signal.aborted) trendReadings.value = readings
+      })
+      .catch((loadError: unknown) => {
+        if (!controller.signal.aborted) {
+          trendError.value = loadError instanceof Error ? loadError.message : '趋势数据加载失败'
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) trendIsLoading.value = false
+      })
+  },
+  { immediate: true },
 )
 const latest = computed(() => selectLatestReadings(snapshot.value?.readings ?? []))
 const newestReadingAt = computed(() => {
@@ -323,6 +380,11 @@ function formatTimestamp(value: string) {
     minute: '2-digit',
     hourCycle: 'h23',
   }).format(new Date(value))
+}
+
+function refresh() {
+  trendRefreshToken.value += 1
+  refreshDashboard()
 }
 
 async function handleAlarmAction(alarm: Alarm) {

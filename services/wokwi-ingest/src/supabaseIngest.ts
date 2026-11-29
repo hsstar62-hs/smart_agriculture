@@ -125,14 +125,9 @@ async function synchronizeDemoStatusAndAlarms(
       }
       const current = matchingAlarms[0]
       if (current) {
-        const { error } = await client.from('alarms').update(values).eq('id', current.id)
-        if (error) throw error
-        for (const duplicate of matchingAlarms.slice(1)) {
-          const { error: duplicateError } = await client.from('alarms').update({
-            status: 'resolved',
-            resolved_at: receivedAt,
-          }).eq('id', duplicate.id)
-          if (duplicateError) throw duplicateError
+        for (const alarm of matchingAlarms) {
+          const { error } = await client.from('alarms').update(values).eq('id', alarm.id)
+          if (error) throw error
         }
       } else {
         const { error } = await client.from('alarms').insert({
@@ -145,16 +140,6 @@ async function synchronizeDemoStatusAndAlarms(
         })
         if (error) throw error
       }
-      continue
-    }
-
-    for (const alarm of matchingAlarms) {
-      const resolvedAt = new Date(Math.max(now().getTime(), Date.parse(alarm.opened_at))).toISOString()
-      const { error } = await client.from('alarms').update({
-        status: 'resolved',
-        resolved_at: resolvedAt,
-      }).eq('id', alarm.id)
-      if (error) throw error
     }
   }
 }

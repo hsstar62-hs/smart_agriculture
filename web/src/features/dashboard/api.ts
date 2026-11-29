@@ -5,6 +5,7 @@ import type {
   Device,
   Greenhouse,
   GreenhouseSummary,
+  Metric,
   SensorReading,
 } from './types'
 
@@ -48,6 +49,70 @@ export interface DashboardLoadOptions {
   signal?: AbortSignal
   includeReadings?: boolean
   forceRefresh?: boolean
+}
+
+export interface TrendLoadOptions {
+  signal?: AbortSignal
+  untilIso?: string
+}
+
+const trendPageSize = 1000
+const trendPageConcurrency = 3
+
+export async function loadTrendReadings(
+  deviceIds: string[],
+  metric: Metric,
+  sinceIso: string,
+  options: TrendLoadOptions = {},
+): Promise<SensorReading[]> {
+  if (deviceIds.length === 0) return []
+  const untilIso = options.untilIso ?? new Date().toISOString()
+
+  const fetchPage = async (from: number, includeCount: boolean) => {
+    const query = supabase
+      .from('sensor_readings')
+      .select('*', includeCount ? { count: 'exact' } : undefined)
+      .in('device_id', deviceIds)
+      .eq('metric', metric)
+      .gte('recorded_at', sinceIso)
+      .lte('recorded_at', untilIso)
+      .order('recorded_at', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, from + trendPageSize - 1)
+    const result = await (options.signal ? query.abortSignal(options.signal) : query)
+    if (result.error) throw result.error
+    return {
+      readings: (result.data as SensorReading[] | null) ?? [],
+      count: result.count,
+    }
+  }
+
+  const firstPage = await fetchPage(0, true)
+  const readings = [...firstPage.readings]
+  let nextOffset = trendPageSize
+
+  if (typeof firstPage.count === 'number') {
+    while (nextOffset < firstPage.count) {
+      const offsets = Array.from(
+        { length: Math.min(trendPageConcurrency, Math.ceil((firstPage.count - nextOffset) / trendPageSize)) },
+        (_, index) => nextOffset + index * trendPageSize,
+      )
+      const pages = await Promise.all(offsets.map((offset) => fetchPage(offset, false)))
+      readings.push(...pages.flatMap(({ readings: page }) => page))
+      nextOffset += offsets.length * trendPageSize
+    }
+    return readings
+  }
+
+  let pageLength = firstPage.readings.length
+  while (pageLength === trendPageSize) {
+    const page = await fetchPage(nextOffset, false)
+    readings.push(...page.readings)
+    pageLength = page.readings.length
+    nextOffset += trendPageSize
+  }
+
+  return readings
 }
 
 export function loadDashboard(

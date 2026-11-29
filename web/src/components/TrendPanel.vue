@@ -3,7 +3,7 @@
     <div class="section-heading trend-heading-row">
       <div>
         <h2 id="trend-heading">环境趋势</h2>
-        <p class="section-caption">按采集时间排序 · 无效读数不参与绘图</p>
+        <p class="section-caption">{{ dataCaption }}</p>
       </div>
       <div class="trend-controls">
         <label class="visually-hidden" for="trend-metric">趋势指标</label>
@@ -32,7 +32,9 @@
       class="trend-figure"
       role="img"
     >
-      <div v-if="series.length === 0" class="chart-empty">暂无趋势数据</div>
+      <div v-if="isLoading" aria-live="polite" class="chart-empty">正在加载实际读数</div>
+      <div v-else-if="error" aria-live="assertive" class="chart-empty">{{ error }}</div>
+      <div v-else-if="series.length === 0" class="chart-empty">暂无实际趋势读数</div>
       <div v-else ref="chartElement" aria-hidden="true" class="trend-chart" />
       <figcaption id="trend-accessible-summary" class="visually-hidden">
         {{ summaryText }}
@@ -57,9 +59,11 @@ const props = withDefaults(defineProps<{
   readings: SensorReading[]
   metric: Metric
   rangeHours: TimeRangeHours
+  isLoading?: boolean
+  error?: string | null
   animated?: boolean
   areaFill?: boolean
-}>(), { animated: false, areaFill: false })
+}>(), { isLoading: false, error: null, animated: false, areaFill: false })
 
 const emit = defineEmits<{
   'metric-change': [metric: Metric]
@@ -111,6 +115,13 @@ let resizeObserver: ResizeObserver | null = null
 let themeObserver: MutationObserver | null = null
 
 const selected = computed(() => metricOptions.find((option) => option.value === props.metric)!)
+const dataCaption = computed(() =>
+  props.isLoading
+    ? `近 ${props.rangeHours} 小时 · 正在读取数据库实测数据`
+    : props.error
+      ? `近 ${props.rangeHours} 小时 · 趋势数据暂不可用`
+      : `近 ${props.rangeHours} 小时 · ${series.value.length} 条有效实测 · 不插值`,
+)
 
 function formatTime(value: string | number) {
   const date = new Date(value)
@@ -123,10 +134,17 @@ function formatTime(value: string | number) {
 
 const summaryText = computed(() =>
   series.value.length === 0
-    ? '暂无趋势数据'
-    : series.value
-        .map(({ recordedAt, value }) => `${formatTime(recordedAt)} ${value} ${selected.value.unit}`)
-        .join('，'),
+    ? `近 ${props.rangeHours} 小时暂无有效趋势读数。`
+    : [
+        `${selected.value.label}近 ${props.rangeHours} 小时共 ${series.value.length} 条有效读数。`,
+        `首条 ${formatTime(series.value[0]!.recordedAt)} ${series.value[0]!.value} ${selected.value.unit}。`,
+        series.value.length > 1
+          ? `最新 ${formatTime(series.value.at(-1)!.recordedAt)} ${series.value.at(-1)!.value} ${selected.value.unit}。`
+          : '',
+        '仅显示实际读数，不插值。',
+      ]
+        .filter(Boolean)
+        .join(' '),
 )
 
 function cssColor(variable: string, fallback: string) {
@@ -175,11 +193,16 @@ function buildOption(): EChartsCoreOption {
     },
     xAxis: {
       type: 'time',
+      min: Date.now() - props.rangeHours * 60 * 60 * 1000,
+      max: Date.now(),
+      maxInterval: (props.rangeHours === 6 ? 30 * 60 : 2 * 60 * 60) * 1000,
       axisLine: { lineStyle: { color: cssColor('--ops-chart-axis', '#cdd5ce') } },
       axisTick: { show: false },
       axisLabel: {
         color: cssColor('--ops-chart-label', '#738078'),
         fontSize: 11,
+        interval: 1,
+        hideOverlap: true,
         formatter: (value: string | number) => formatTime(value),
       },
       splitLine: { show: false },
@@ -199,7 +222,7 @@ function buildOption(): EChartsCoreOption {
         data: series.value.map(({ recordedAt, value }) => [Date.parse(recordedAt), value]),
         showSymbol: hasOneSamplingTime,
         symbolSize: hasOneSamplingTime ? 7 : 0,
-        smooth: true,
+        smooth: false,
         lineStyle: { color, width: 2.5 },
         itemStyle: { color },
         areaStyle: props.areaFill ? {
@@ -252,8 +275,15 @@ function changeMetric(event: Event) {
   emit('metric-change', (event.target as HTMLSelectElement).value as Metric)
 }
 
-watch(() => [props.metric, props.readings] as const, updateChart, { flush: 'post' })
-watch(chartElement, observeChartElement, { flush: 'post' })
+watch(() => [props.metric, props.rangeHours, props.readings] as const, updateChart, { flush: 'post' })
+watch(
+  chartElement,
+  (element) => {
+    observeChartElement(element)
+    updateChart()
+  },
+  { flush: 'post' },
+)
 
 onMounted(() => {
   updateChart()

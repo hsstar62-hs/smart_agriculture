@@ -6,7 +6,8 @@ const mockState = vi.hoisted(() => ({
   from: vi.fn(),
   rpc: vi.fn(),
   calls: [] as Array<{ table: string; method: string; args: unknown[] }>,
-  results: {} as Record<string, { data: unknown; error: Error | null }>,
+  results: {} as Record<string, { data: unknown; error: Error | null; count?: number }>,
+  rangeResults: {} as Record<number, { data: unknown; error: Error | null; count?: number }>,
 }))
 
 vi.mock('../../lib/supabase/client', () => ({
@@ -18,10 +19,12 @@ import {
   invalidateDashboardCache,
   listGreenhouses,
   loadDashboard,
+  loadTrendReadings,
   resolveAlarm,
 } from './api'
 
 function makeQuery(table: string) {
+  let rangeStart: number | null = null
   const record =
     (method: string) =>
     (...args: unknown[]) => {
@@ -34,12 +37,22 @@ function makeQuery(table: string) {
     eq: record('eq'),
     in: record('in'),
     gte: record('gte'),
+    lte: record('lte'),
     order: record('order'),
     limit: record('limit'),
+    range: (from: number, to: number) => {
+      mockState.calls.push({ table, method: 'range', args: [from, to] })
+      rangeStart = from
+      return query
+    },
     abortSignal: record('abortSignal'),
     single: vi.fn(() => Promise.resolve(mockState.results[table])),
     then: (onFulfilled: (value: unknown) => unknown, onRejected?: (reason: unknown) => unknown) =>
-      Promise.resolve(mockState.results[table]).then(onFulfilled, onRejected),
+      Promise.resolve(
+        rangeStart === null
+          ? mockState.results[table]
+          : mockState.rangeResults[rangeStart] ?? mockState.results[table],
+      ).then(onFulfilled, onRejected),
   }
 
   return query
@@ -123,6 +136,7 @@ beforeEach(() => {
   invalidateDashboardCache()
   mockState.calls.length = 0
   mockState.results = {}
+  mockState.rangeResults = {}
   mockState.from.mockReset()
   mockState.from.mockImplementation((table: string) => makeQuery(table))
   mockState.rpc.mockReset()
@@ -182,6 +196,46 @@ describe('dashboard data API', () => {
     expect(findCall('sensor_readings', 'gte')?.args).toEqual(['recorded_at', sinceIso])
     expect(findCall('sensor_readings', 'order')?.args).toEqual(['recorded_at', { ascending: true }])
     expect(findCall('sensor_readings', 'limit')?.args).toEqual([500])
+  })
+
+  it('loads every actual trend reading with metric filters and inclusive paginated ranges', async () => {
+    const firstPage = Array.from({ length: 1000 }, (_, index) =>
+      createSensorReading({ id: `reading-${index}`, device_id: device.id }),
+    )
+    const lastReading = createSensorReading({ id: 'reading-last', device_id: device.id })
+    mockState.rangeResults = {
+      0: { data: firstPage, error: null, count: 1001 },
+      1000: { data: [lastReading], error: null, count: 1001 },
+    }
+    const signal = new AbortController().signal
+
+    const readings = await loadTrendReadings(
+      [device.id],
+      'air_temperature',
+      '2026-11-28T00:00:00.000Z',
+      { signal, untilIso: '2026-11-29T00:00:00.000Z' },
+    )
+
+    expect(readings).toHaveLength(1001)
+    expect(readings.at(-1)).toEqual(lastReading)
+    expect(mockState.calls).toContainEqual({
+      table: 'sensor_readings',
+      method: 'eq',
+      args: ['metric', 'air_temperature'],
+    })
+    expect(mockState.calls).toContainEqual({
+      table: 'sensor_readings',
+      method: 'lte',
+      args: ['recorded_at', '2026-11-29T00:00:00.000Z'],
+    })
+    expect(mockState.calls.filter(({ method }) => method === 'range').map(({ args }) => args)).toEqual([
+      [0, 999],
+      [1000, 1999],
+    ])
+    expect(mockState.calls.filter(({ method }) => method === 'abortSignal').map(({ args }) => args)).toEqual([
+      [signal],
+      [signal],
+    ])
   })
 
   it('starts greenhouse, device, and alarm requests in the same turn', async () => {
