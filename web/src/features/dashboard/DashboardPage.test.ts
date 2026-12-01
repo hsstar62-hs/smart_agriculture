@@ -59,6 +59,7 @@ describe('DemoDashboardPage', () => {
     const { wrapper } = await mountDemo()
 
     expect(wrapper.get('h1').text()).toBe('运城番茄示范温室')
+    expect(wrapper.get('a[href="/ops/login"]').text()).toBe('运维登录')
     expect(wrapper.get('[aria-label="空气温度当前值"]').text()).toContain('22.1')
     expect(wrapper.get('[aria-label="空气湿度当前值"]').text()).toContain('65')
     expect(wrapper.get('[aria-label="土壤湿度当前值"]').text()).toContain('36')

@@ -10,22 +10,54 @@ export interface AuthApi {
   signInWithPassword(credentials: {
     email: string
     password: string
+    options?: { captchaToken?: string }
+  }): Promise<{ data: { session: Session | null }; error: Error | null }>
+  signUp(credentials: {
+    email: string
+    password: string
+    options: { captchaToken: string }
+  }): Promise<{ error: Error | null }>
+  resend(credentials: {
+    type: 'signup'
+    email: string
+    options: { captchaToken: string }
+  }): Promise<{ error: Error | null }>
+  verifyOtp(credentials: {
+    email: string
+    token: string
+    type: 'signup'
   }): Promise<{ data: { session: Session | null }; error: Error | null }>
   signOut(): Promise<{ error: Error | null }>
 }
 
+export type OperatorAccessStatus = 'unknown' | 'allowed' | 'pending' | 'unavailable'
+
+export type OperatorAccessCheck = () => Promise<{
+  data: boolean | null
+  error: Error | null
+}>
+
 export interface AuthService {
   session: ComputedRef<Session | null>
   isLoading: ComputedRef<boolean>
+  operatorAccessStatus: ComputedRef<OperatorAccessStatus>
   initialize(): Promise<void>
-  signIn(email: string, password: string): Promise<void>
+  signIn(email: string, password: string, captchaToken: string): Promise<void>
+  signUp(email: string, password: string, captchaToken: string): Promise<void>
+  resendSignupCode(email: string, captchaToken: string): Promise<void>
+  verifySignupCode(email: string, code: string): Promise<void>
+  refreshOperatorAccess(): Promise<OperatorAccessStatus>
   signOut(): Promise<void>
   dispose(): void
 }
 
-export function createAuthService(auth: AuthApi = supabase.auth): AuthService {
+export function createAuthService(
+  auth: AuthApi = supabase.auth,
+  checkOperator: OperatorAccessCheck = async () => await supabase.rpc('current_user_is_operator'),
+): AuthService {
   const currentSession = ref<Session | null>(null)
   const loading = ref(true)
+  const accessStatus = ref<OperatorAccessStatus>('unknown')
   let initialization: Promise<void> | undefined
   let authRevision = 0
   let disposed = false
@@ -41,6 +73,7 @@ export function createAuthService(auth: AuthApi = supabase.auth): AuthService {
       if (disposed) return
       authRevision += 1
       currentSession.value = nextSession
+      accessStatus.value = 'unknown'
       loading.value = false
     })
     unsubscribe = () => subscription.unsubscribe()
@@ -62,16 +95,77 @@ export function createAuthService(auth: AuthApi = supabase.auth): AuthService {
     return initialization
   }
 
-  async function signIn(email: string, password: string): Promise<void> {
-    const { data, error } = await auth.signInWithPassword({ email, password })
+  async function signIn(email: string, password: string, captchaToken: string): Promise<void> {
+    authRevision += 1
+    accessStatus.value = 'unknown'
+    const { data, error } = await auth.signInWithPassword({
+      email,
+      password,
+      options: { captchaToken },
+    })
     if (error) throw error
     currentSession.value = data.session
+  }
+
+  async function signUp(email: string, password: string, captchaToken: string): Promise<void> {
+    const { error } = await auth.signUp({
+      email,
+      password,
+      options: { captchaToken },
+    })
+    if (error) throw error
+  }
+
+  async function resendSignupCode(email: string, captchaToken: string): Promise<void> {
+    const { error } = await auth.resend({
+      type: 'signup',
+      email,
+      options: { captchaToken },
+    })
+    if (error) throw error
+  }
+
+  async function verifySignupCode(email: string, code: string): Promise<void> {
+    const { data, error } = await auth.verifyOtp({
+      email,
+      token: code,
+      type: 'signup',
+    })
+    if (error) throw error
+    if (data.session) currentSession.value = data.session
+  }
+
+  async function refreshOperatorAccess(): Promise<OperatorAccessStatus> {
+    const session = currentSession.value
+    if (!session) {
+      accessStatus.value = 'unknown'
+      return 'unknown'
+    }
+
+    const revisionAtRequest = authRevision
+    try {
+      const { data, error } = await checkOperator()
+      if (disposed || revisionAtRequest !== authRevision) return accessStatus.value
+      const status: OperatorAccessStatus = error || typeof data !== 'boolean'
+        ? 'unavailable'
+        : data
+          ? 'allowed'
+          : 'pending'
+      accessStatus.value = status
+      return status
+    } catch {
+      if (disposed || revisionAtRequest !== authRevision) return accessStatus.value
+      accessStatus.value = 'unavailable'
+      return 'unavailable'
+    }
   }
 
   async function signOut(): Promise<void> {
     const { error } = await auth.signOut()
     if (error) throw error
+    authRevision += 1
     currentSession.value = null
+    accessStatus.value = 'unknown'
   }
 
   function dispose() {
@@ -83,8 +177,13 @@ export function createAuthService(auth: AuthApi = supabase.auth): AuthService {
   return {
     session: computed(() => currentSession.value),
     isLoading: computed(() => loading.value),
+    operatorAccessStatus: computed(() => accessStatus.value),
     initialize,
     signIn,
+    signUp,
+    resendSignupCode,
+    verifySignupCode,
+    refreshOperatorAccess,
     signOut,
     dispose,
   }

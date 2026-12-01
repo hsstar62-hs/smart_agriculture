@@ -165,6 +165,10 @@ export interface Database {
     }
     Views: Record<never, never>
     Functions: {
+      current_user_is_operator: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       acknowledge_alarm: {
         Args: { p_alarm_id: string }
         Returns: undefined

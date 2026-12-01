@@ -1,6 +1,7 @@
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { createAuthService, type AuthApi } from './vueAuthService'
+import type { Database } from '../dashboard/types'
 
 type AuthCallback = (event: AuthChangeEvent, session: Session | null) => void
 
@@ -18,6 +19,9 @@ function createAuthMock() {
     }),
     getSession: vi.fn().mockResolvedValue({ data: { session: null }, error: null }),
     signInWithPassword: vi.fn().mockResolvedValue({ data: { session: null }, error: null }),
+    signUp: vi.fn().mockResolvedValue({ error: null }),
+    resend: vi.fn().mockResolvedValue({ error: null }),
+    verifyOtp: vi.fn().mockResolvedValue({ data: { session: null }, error: null }),
     signOut: vi.fn().mockResolvedValue({ error: null }),
   } satisfies AuthApi
 
@@ -30,6 +34,11 @@ function createAuthMock() {
 
 describe('createAuthService', () => {
   beforeEach(() => vi.clearAllMocks())
+
+  it('types the operator status RPC as a boolean result', () => {
+    expectTypeOf<Database['public']['Functions']['current_user_is_operator']['Returns']>()
+      .toEqualTypeOf<boolean>()
+  })
 
   it('restores the session returned by Supabase', async () => {
     const session = createSession('restored')
@@ -90,17 +99,107 @@ describe('createAuthService', () => {
     auth.signInWithPassword.mockResolvedValueOnce({ data: { session }, error: null })
     const service = createAuthService(auth)
 
-    await service.signIn('operator@example.com', 'secret')
+    await service.signIn('operator@example.com', 'secret', 'turnstile-token')
 
     expect(auth.signInWithPassword).toHaveBeenCalledWith({
       email: 'operator@example.com',
       password: 'secret',
+      options: { captchaToken: 'turnstile-token' },
     })
     expect(service.session.value).toMatchObject({ user: { id: 'signed-in' } })
 
     const error = new Error('invalid login credentials')
     auth.signInWithPassword.mockResolvedValueOnce({ data: { session: null }, error })
-    await expect(service.signIn('operator@example.com', 'bad')).rejects.toBe(error)
+    await expect(service.signIn('operator@example.com', 'bad', 'turnstile-token')).rejects.toBe(error)
+  })
+
+  it('sends the Turnstile token with email signup and signup-code resend', async () => {
+    const { auth } = createAuthMock()
+    const service = createAuthService(auth)
+
+    await service.signUp('new@example.com', 'long-password', 'signup-captcha')
+    await service.resendSignupCode('new@example.com', 'resend-captcha')
+
+    expect(auth.signUp).toHaveBeenCalledWith({
+      email: 'new@example.com',
+      password: 'long-password',
+      options: { captchaToken: 'signup-captcha' },
+    })
+    expect(auth.resend).toHaveBeenCalledWith({
+      type: 'signup',
+      email: 'new@example.com',
+      options: { captchaToken: 'resend-captcha' },
+    })
+  })
+
+  it('verifies the email signup code through Supabase Auth', async () => {
+    const { auth } = createAuthMock()
+    const service = createAuthService(auth)
+
+    await service.verifySignupCode('new@example.com', '001204')
+
+    expect(auth.verifyOtp).toHaveBeenCalledWith({
+      email: 'new@example.com',
+      token: '001204',
+      type: 'signup',
+    })
+  })
+
+  it('maps the current-user allowlist result to allowed or pending', async () => {
+    const { auth } = createAuthMock()
+    const checkOperator = vi.fn().mockResolvedValue({ data: true, error: null })
+    const service = createAuthService(auth, checkOperator)
+    auth.getSession.mockResolvedValueOnce({ data: { session: createSession('operator') }, error: null })
+    await service.initialize()
+
+    await expect(service.refreshOperatorAccess()).resolves.toBe('allowed')
+    expect(service.operatorAccessStatus.value).toBe('allowed')
+
+    checkOperator.mockResolvedValueOnce({ data: false, error: null })
+    await expect(service.refreshOperatorAccess()).resolves.toBe('pending')
+    expect(service.operatorAccessStatus.value).toBe('pending')
+    expect(checkOperator).toHaveBeenCalledTimes(2)
+  })
+
+  it('fails closed when the operator status RPC is unavailable', async () => {
+    const { auth } = createAuthMock()
+    const checkOperator = vi.fn().mockResolvedValue({ data: null, error: new Error('RPC unavailable') })
+    const service = createAuthService(auth, checkOperator)
+    auth.getSession.mockResolvedValueOnce({ data: { session: createSession('operator') }, error: null })
+    await service.initialize()
+    await expect(service.refreshOperatorAccess()).resolves.toBe('unavailable')
+    expect(service.operatorAccessStatus.value).toBe('unavailable')
+  })
+
+  it('resets the cached operator decision when the session changes', async () => {
+    const { auth, emit } = createAuthMock()
+    const service = createAuthService(auth, vi.fn().mockResolvedValue({ data: true, error: null }))
+    auth.getSession.mockResolvedValueOnce({ data: { session: createSession('first') }, error: null })
+    await service.initialize()
+    await service.refreshOperatorAccess()
+
+    emit('SIGNED_IN', createSession('second'))
+
+    expect(service.operatorAccessStatus.value).toBe('unknown')
+  })
+
+  it('does not apply a stale allowlist response after the user signs out', async () => {
+    const { auth } = createAuthMock()
+    let resolveOperator!: (value: { data: boolean; error: null }) => void
+    const checkOperator = vi.fn(() => new Promise<{ data: boolean; error: null }>((resolve) => {
+      resolveOperator = resolve
+    }))
+    const service = createAuthService(auth, checkOperator)
+    auth.getSession.mockResolvedValueOnce({ data: { session: createSession('operator') }, error: null })
+    await service.initialize()
+
+    const check = service.refreshOperatorAccess()
+    await service.signOut()
+    resolveOperator({ data: true, error: null })
+    await check
+
+    expect(service.session.value).toBeNull()
+    expect(service.operatorAccessStatus.value).toBe('unknown')
   })
 
   it('clears the session after successful sign-out and unsubscribes on dispose', async () => {

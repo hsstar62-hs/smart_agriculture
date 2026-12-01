@@ -24,8 +24,13 @@ function createAuth() {
   const auth: AuthService = {
     session: computed(() => session.value),
     isLoading: computed(() => false),
+    operatorAccessStatus: computed(() => 'allowed'),
     initialize: vi.fn(async () => undefined),
     signIn: vi.fn(async () => undefined),
+    signUp: vi.fn(async () => undefined),
+    resendSignupCode: vi.fn(async () => undefined),
+    verifySignupCode: vi.fn(async () => undefined),
+    refreshOperatorAccess: vi.fn(async () => 'allowed' as const),
     signOut: vi.fn(async () => {
       session.value = null
     }),
