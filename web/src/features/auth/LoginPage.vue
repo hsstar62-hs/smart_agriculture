@@ -159,9 +159,9 @@
                   v-model="signupCode"
                   autocomplete="one-time-code"
                   inputmode="numeric"
-                  maxlength="6"
+                  maxlength="8"
                   name="signup-code"
-                  placeholder="输入 6 位验证码"
+                  placeholder="输入 8 位验证码"
                   required
                   spellcheck="false"
                   type="text"
@@ -254,7 +254,7 @@ const description = computed(() =>
     ? '登录以继续访问运维空间'
     : mode.value === 'signup'
       ? '验证邮箱后提交申请，运维权限由管理员人工授权'
-      : '输入邮件中的 6 位验证码，完成邮箱验证',
+      : '输入邮件中的 8 位验证码，完成邮箱验证',
 )
 const submitLabel = computed(() =>
   mode.value === 'login'
@@ -285,7 +285,7 @@ function consumeCaptcha(): string | null {
 
 function sanitizeSignupCode(event: Event) {
   const input = event.target as HTMLInputElement
-  signupCode.value = input.value.replace(/\D/g, '').slice(0, 6)
+  signupCode.value = input.value.replace(/\D/g, '').slice(0, 8)
 }
 
 function getFriendlyAuthError(error: unknown, fallback: string): string {
@@ -322,8 +322,8 @@ async function handleSubmit() {
   noticeMessage.value = ''
 
   if (mode.value === 'otp') {
-    if (!/^\d{6}$/.test(signupCode.value)) {
-      errorMessage.value = '请输入完整的 6 位邮箱验证码。'
+    if (!/^\d{8}$/.test(signupCode.value)) {
+      errorMessage.value = '请输入完整的 8 位邮箱验证码。'
       return
     }
     isSubmitting.value = true

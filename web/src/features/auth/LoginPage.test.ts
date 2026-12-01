@@ -158,7 +158,7 @@ describe('LoginPage', () => {
     wrapper.unmount()
   })
 
-  it('requests a six-digit email code, preserves leading zeroes, and shows manual-approval status', async () => {
+  it('requests an eight-digit email code, preserves leading zeroes, and shows manual-approval status', async () => {
     const { auth, router, wrapper } = await mountLogin()
     await wrapper.get('button[aria-label="申请运维账号"]').trigger('click')
     await wrapper.get('input[name="email"]').setValue('new@example.com')
@@ -173,17 +173,18 @@ describe('LoginPage', () => {
     expect(wrapper.text()).toContain('验证码已发送至 new@example.com')
     const code = wrapper.get('input[name="signup-code"]')
     expect(code.attributes('inputmode')).toBe('numeric')
-    await code.setValue('000042')
+    expect(code.attributes('maxlength')).toBe('8')
+    await code.setValue('00000042')
     await wrapper.get('form').trigger('submit')
     await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/ops/access-pending'))
 
-    expect(auth.verifySignupCode).toHaveBeenCalledWith('new@example.com', '000042')
+    expect(auth.verifySignupCode).toHaveBeenCalledWith('new@example.com', '00000042')
     expect(wrapper.get('h1').text()).toBe('邮箱已验证，等待授权')
     expect(wrapper.text()).toContain('管理员审核并授权后')
     wrapper.unmount()
   })
 
-  it('filters OTP entry to six digits and requires a fresh challenge to resend', async () => {
+  it('filters OTP entry to eight digits and requires a fresh challenge to resend', async () => {
     const { auth, wrapper } = await mountLogin()
     await wrapper.get('button[aria-label="申请运维账号"]').trigger('click')
     await wrapper.get('input[name="email"]').setValue('new@example.com')
@@ -194,8 +195,8 @@ describe('LoginPage', () => {
     await flushPromises()
 
     const code = wrapper.get('input[name="signup-code"]')
-    await code.setValue('abc0000429')
-    expect((code.element as HTMLInputElement).value).toBe('000042')
+    await code.setValue('abc000000429')
+    expect((code.element as HTMLInputElement).value).toBe('00000042')
     await wrapper.get('button[aria-label="重新发送验证码"]').trigger('click')
     expect(auth.resendSignupCode).not.toHaveBeenCalled()
     await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
@@ -219,13 +220,14 @@ describe('LoginPage', () => {
     await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
-    await wrapper.get('input[name="signup-code"]').setValue('123456')
+    await wrapper.get('input[name="signup-code"]').setValue('12345678')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
     expect(router.currentRoute.value.fullPath).toBe('/ops/login')
     expect(wrapper.get('h1').text()).toBe('验证邮箱')
     expect(wrapper.get('[role="alert"]').text()).toContain('验证码无效或已过期')
+    expect(auth.verifySignupCode).toHaveBeenCalledWith('new@example.com', '12345678')
     wrapper.unmount()
   })
 
