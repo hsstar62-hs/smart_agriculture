@@ -1,7 +1,7 @@
 # RackNerd Simulated Telemetry Design
 
 Date: 2026-12-02
-Status: Design approved; awaiting written-spec review
+Status: Approved by user on 2026-12-02
 
 ## Goal
 
@@ -37,7 +37,7 @@ MQTT is only the transport. The publisher generates values; the broker does not 
 - Each batch contains air temperature, air humidity, soil moisture, and light intensity for `SIM-ESP32-01` in the demo greenhouse. Every stored row must use `ingest_source = 'simulated'`; no physical STM32, ZigBee, gateway, or other device may be modified.
 - The public HiveMQ broker is unauthenticated and shared. It is acceptable only for non-sensitive demo data. Do not send real sensor data, credentials, or personal data through it. The fixed demo topic and RPC validation are not a production trust boundary.
 - Stop any local Wokwi publisher before enabling the RackNerd publisher, to avoid duplicate publishers claiming the same simulated device and topic.
-- RackNerd may make outbound connections to HiveMQ TCP 1883 and Supabase HTTPS 443. No inbound MQTT, database, Node, or web port is required or permitted by this design.
+- RackNerd may make outbound connections to HiveMQ TCP 1883 and Supabase HTTPS 443. The two new services open no listeners; preserve the existing website's loopback-only `127.0.0.1:8080` listener and add no public inbound port.
 - Install Node.js 22 or a later compatible LTS runtime after checking the official installation source. Keep the new services in a dedicated directory, run them as a dedicated non-login system account, and do not reuse the website account or its files.
 - The high-privilege Supabase server key belongs only in a server-side environment file owned by `root:tomato-iot`, mode `0640`. Never put it in Git, the browser bundle, MQTT firmware, command arguments, logs, screenshots, or chat.
 - Preserve `canopyos-web.service`, `cloudflared.service`, sing-box, DNS, the existing tunnel, `443`, firewall/NAT/routing, and current website files. Do not add a public DNS record or listener.
