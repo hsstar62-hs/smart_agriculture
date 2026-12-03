@@ -91,6 +91,8 @@ function makeAlarm(
     resolved_at: null,
     created_at: simulatedAt,
     source: 'simulated',
+    deleted_at: null,
+    deleted_by: null,
   }
 }
 

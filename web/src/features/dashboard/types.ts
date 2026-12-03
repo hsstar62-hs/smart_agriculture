@@ -6,6 +6,7 @@ export type DeviceStatus = 'online' | 'offline' | 'maintenance'
 export type DeviceStatusSource = 'inventory' | 'mqtt' | 'simulated'
 export type AlarmSeverity = 'info' | 'warning' | 'critical'
 export type AlarmStatus = 'open' | 'acknowledged' | 'resolved'
+export type AlarmSource = 'rule' | 'simulated'
 export type ActuatorType = 'irrigation_valve' | 'water_pump' | 'vent_drive' | 'circulation_fan'
 export type GreenhouseZoneType = 'rear_aisle' | 'bed' | 'workway' | 'vent_reserve' | 'service_area'
 export type PlacementStatus = 'unplaced' | 'proposed' | 'simulated' | 'field_confirmed'
@@ -130,6 +131,9 @@ export interface Alarm {
   acknowledged_by: string | null
   resolved_at: string | null
   created_at: string
+  source: AlarmSource
+  deleted_at: string | null
+  deleted_by: string | null
 }
 
 export type GreenhouseSummary = Pick<
@@ -169,6 +173,24 @@ export interface Database {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      current_user_is_operator_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      list_operator_applications: {
+        Args: Record<PropertyKey, never>
+        Returns: Array<{
+          user_id: string
+          email: string
+          created_at: string
+          status: string
+          reviewed_at: string | null
+        }>
+      }
+      review_operator_application: {
+        Args: { p_user_id: string; p_decision: string }
+        Returns: undefined
+      }
       acknowledge_alarm: {
         Args: { p_alarm_id: string }
         Returns: undefined
@@ -178,6 +200,18 @@ export interface Database {
         Returns: undefined
       }
       delete_resolved_alarm: {
+        Args: { p_alarm_id: string }
+        Returns: undefined
+      }
+      create_simulated_alarm: {
+        Args: { p_greenhouse_id: string }
+        Returns: string
+      }
+      soft_delete_simulated_alarm: {
+        Args: { p_alarm_id: string }
+        Returns: string
+      }
+      restore_simulated_alarm: {
         Args: { p_alarm_id: string }
         Returns: undefined
       }

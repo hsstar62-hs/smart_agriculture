@@ -13,7 +13,7 @@ const dashboardRequestTimeoutMs = 15_000
 const defaultDashboardPollIntervalMs = 60_000
 const dashboardTimeoutMessage = '温室监测数据请求超时，请检查网络后重试。'
 
-export interface DashboardVueOptions extends Pick<DashboardLoadOptions, 'includeReadings'> {
+export interface DashboardVueOptions extends Pick<DashboardLoadOptions, 'includeReadings' | 'includeAlarms'> {
   pollIntervalMs?: number
 }
 
@@ -37,10 +37,14 @@ export function useDashboardVue(
   const isLoading = ref(true)
   const refreshToken = ref(0)
   const pollIntervalMs = loadOptions.pollIntervalMs ?? defaultDashboardPollIntervalMs
-  const dashboardLoadOptions: Pick<DashboardLoadOptions, 'includeReadings'> =
-    loadOptions.includeReadings === undefined
+  const dashboardLoadOptions: Pick<DashboardLoadOptions, 'includeReadings' | 'includeAlarms'> = {
+    ...(loadOptions.includeReadings === undefined
       ? {}
-      : { includeReadings: loadOptions.includeReadings }
+      : { includeReadings: loadOptions.includeReadings }),
+    ...(loadOptions.includeAlarms === undefined
+      ? {}
+      : { includeAlarms: loadOptions.includeAlarms }),
+  }
   let currentKey = ''
 
   const stop = watch(

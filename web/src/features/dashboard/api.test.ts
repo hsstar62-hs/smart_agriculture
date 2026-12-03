@@ -6,8 +6,8 @@ const mockState = vi.hoisted(() => ({
   from: vi.fn(),
   rpc: vi.fn(),
   calls: [] as Array<{ table: string; method: string; args: unknown[] }>,
-  results: {} as Record<string, { data: unknown; error: Error | null; count?: number }>,
-  rangeResults: {} as Record<number, { data: unknown; error: Error | null; count?: number }>,
+  results: {} as Record<string, { data: unknown; error: Error | null; count?: number | null }>,
+  rangeResults: {} as Record<number, { data: unknown; error: Error | null; count?: number | null }>,
 }))
 
 vi.mock('../../lib/supabase/client', () => ({
@@ -17,11 +17,16 @@ vi.mock('../../lib/supabase/client', () => ({
 import {
   acknowledgeAlarm,
   deleteResolvedAlarm,
+  createSimulatedAlarm,
+  isCurrentUserOperatorAdmin,
   invalidateDashboardCache,
   listGreenhouses,
+  loadAlarmPage,
   loadDashboard,
   loadTrendReadings,
   resolveAlarm,
+  restoreSimulatedAlarm,
+  softDeleteSimulatedAlarm,
 } from './api'
 
 function makeQuery(table: string) {
@@ -46,6 +51,7 @@ function makeQuery(table: string) {
       rangeStart = from
       return query
     },
+    is: record('is'),
     abortSignal: record('abortSignal'),
     single: vi.fn(() => Promise.resolve(mockState.results[table])),
     then: (onFulfilled: (value: unknown) => unknown, onRejected?: (reason: unknown) => unknown) =>
@@ -123,6 +129,9 @@ const alarm: Alarm = {
   acknowledged_by: null,
   resolved_at: null,
   created_at: '2026-11-12T08:00:00Z',
+  source: 'rule',
+  deleted_at: null,
+  deleted_by: null,
 }
 
 function setResult(table: string, data: unknown, error: Error | null = null) {
@@ -268,6 +277,20 @@ describe('dashboard data API', () => {
     expect(mockState.from).not.toHaveBeenCalledWith('sensor_readings')
   })
 
+  it('can omit the alarm preview for pages that load a separately paginated alarm list', async () => {
+    setResult('greenhouses', greenhouse)
+    setResult('devices', [device])
+    setResult('sensor_readings', [])
+
+    const snapshot = await loadDashboard(greenhouse.id, '2026-11-11T10:00:00.000Z', {
+      includeAlarms: false,
+      includeReadings: false,
+    })
+
+    expect(snapshot.alarms).toEqual([])
+    expect(mockState.from).not.toHaveBeenCalledWith('alarms')
+  })
+
   it('reuses a recently loaded snapshot when another ops route requests the same range', async () => {
     setResult('greenhouses', greenhouse)
     setResult('devices', [device])
@@ -386,5 +409,91 @@ describe('dashboard data API', () => {
     mockState.rpc.mockResolvedValueOnce({ data: null, error })
 
     await expect(deleteResolvedAlarm('alarm-1')).rejects.toBe(error)
+  })
+
+  it('loads seven active alarms with exact count, page range, and optional filters', async () => {
+    setResult('alarms', [alarm])
+    mockState.results.alarms.count = 15
+
+    await expect(loadAlarmPage(greenhouse.id, { page: 2, status: 'open', severity: 'warning' })).resolves.toEqual({
+      rows: [alarm],
+      total: 15,
+    })
+
+    expect(findCall('alarms', 'select')?.args).toEqual(['*', { count: 'exact' }])
+    expect(mockState.calls.filter(({ table, method }) => table === 'alarms' && method === 'eq').map(({ args }) => args)).toEqual([
+      ['greenhouse_id', greenhouse.id],
+      ['status', 'open'],
+      ['severity', 'warning'],
+    ])
+    expect(findCall('alarms', 'is')?.args).toEqual(['deleted_at', null])
+    expect(findCall('alarms', 'order')?.args).toEqual(['opened_at', { ascending: false }])
+    expect(findCall('alarms', 'range')?.args).toEqual([7, 13])
+  })
+
+  it('loads alarm pages without applying absent filters', async () => {
+    setResult('alarms', [])
+    mockState.results.alarms.count = 0
+
+    await expect(loadAlarmPage(greenhouse.id, { page: 1 })).resolves.toEqual({ rows: [], total: 0 })
+
+    expect(mockState.calls.filter(({ table, method }) => table === 'alarms' && method === 'eq').map(({ args }) => args)).toEqual([
+      ['greenhouse_id', greenhouse.id],
+    ])
+    expect(findCall('alarms', 'range')?.args).toEqual([0, 6])
+  })
+
+  it('rejects with the original paginated alarm query error', async () => {
+    const error = new Error('alarm query unavailable')
+    setResult('alarms', null, error)
+
+    await expect(loadAlarmPage(greenhouse.id, { page: 1 })).rejects.toBe(error)
+  })
+
+  it('uses the narrow simulated alarm lifecycle RPCs and returns their payloads', async () => {
+    mockState.rpc
+      .mockResolvedValueOnce({ data: 'alarm-created', error: null })
+      .mockResolvedValueOnce({ data: '2026-12-02T10:00:00.000Z', error: null })
+      .mockResolvedValueOnce({ data: null, error: null })
+
+    await expect(createSimulatedAlarm(greenhouse.id)).resolves.toBe('alarm-created')
+    await expect(softDeleteSimulatedAlarm('alarm-delete')).resolves.toBe('2026-12-02T10:00:00.000Z')
+    await expect(restoreSimulatedAlarm('alarm-restore')).resolves.toBeUndefined()
+
+    expect(mockState.rpc).toHaveBeenNthCalledWith(1, 'create_simulated_alarm', {
+      p_greenhouse_id: greenhouse.id,
+    })
+    expect(mockState.rpc).toHaveBeenNthCalledWith(2, 'soft_delete_simulated_alarm', {
+      p_alarm_id: 'alarm-delete',
+    })
+    expect(mockState.rpc).toHaveBeenNthCalledWith(3, 'restore_simulated_alarm', {
+      p_alarm_id: 'alarm-restore',
+    })
+    expect(mockState.calls.some(({ method }) => method === 'update' || method === 'delete')).toBe(false)
+  })
+
+  it('returns the administrator RPC result and propagates authorization lookup failures', async () => {
+    mockState.rpc.mockResolvedValueOnce({ data: true, error: null })
+    await expect(isCurrentUserOperatorAdmin()).resolves.toBe(true)
+    expect(mockState.rpc).toHaveBeenCalledWith('current_user_is_operator_admin')
+
+    const error = new Error('administrator check unavailable')
+    mockState.rpc.mockResolvedValueOnce({ data: null, error })
+    await expect(isCurrentUserOperatorAdmin()).rejects.toBe(error)
+  })
+
+  it('invalidates a cached dashboard snapshot after simulated alarm writes', async () => {
+    setResult('greenhouses', greenhouse)
+    setResult('devices', [device])
+    setResult('alarms', [alarm])
+    setResult('sensor_readings', [])
+    const sinceIso = '2001-01-01T00:00:00.000Z'
+
+    await loadDashboard(greenhouse.id, sinceIso)
+    mockState.rpc.mockResolvedValueOnce({ data: 'alarm-created', error: null })
+    await createSimulatedAlarm(greenhouse.id)
+    await loadDashboard(greenhouse.id, sinceIso)
+
+    expect(mockState.from).toHaveBeenCalledTimes(8)
   })
 })

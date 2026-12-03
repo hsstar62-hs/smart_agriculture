@@ -177,6 +177,62 @@ describe('OpsDashboardPage', () => {
     vi.useRealTimers()
   })
 
+  it('links soil moisture to a simulated pump with hysteresis and an observation state', async () => {
+    const snapshot = (soilMoisture: number) =>
+      createDashboardSnapshot({
+        devices: [
+          createDevice(),
+          createDevice({
+            id: 'sim-pump',
+            code: 'SIM-PUMP-01',
+            name: '灌溉水泵模拟设备',
+            device_type: 'actuator',
+            actuator_type: 'water_pump',
+            status_source: 'simulated',
+          }),
+        ],
+        readings: [createSensorReading({ metric: 'soil_moisture', value: soilMoisture, unit: '%' })],
+      })
+    let soilMoisture = 34.8
+    apiMocks.loadDashboard.mockImplementation(() => Promise.resolve(snapshot(soilMoisture)))
+
+    const { wrapper } = await renderPage()
+    const pumpPanel = wrapper.get('[aria-label="土壤水分与水泵联动"]')
+    expect(pumpPanel.find('.ops-pump-state').classes()).toContain('is-running')
+    expect(pumpPanel.text()).toContain('水泵运行')
+    expect(pumpPanel.text()).toContain('土壤水分 34.8%')
+
+    soilMoisture = 37.2
+    await wrapper.get('[aria-label="立即刷新数据"]').trigger('click')
+    await flushPromises()
+    expect(pumpPanel.find('.ops-pump-state').classes()).toContain('is-running')
+    expect(pumpPanel.text()).toContain('保持当前泵机状态并观察')
+
+    soilMoisture = 40.2
+    await wrapper.get('[aria-label="立即刷新数据"]').trigger('click')
+    await flushPromises()
+    expect(pumpPanel.find('.ops-pump-state').classes()).toContain('is-standby')
+    expect(pumpPanel.text()).toContain('水泵待机')
+
+    wrapper.unmount()
+  })
+
+  it('shows an unknown pump state when the demo greenhouse has no simulated pump', async () => {
+    apiMocks.loadDashboard.mockResolvedValue(
+      createDashboardSnapshot({
+        devices: [createDevice()],
+        readings: [createSensorReading({ metric: 'soil_moisture', value: 30, unit: '%' })],
+      }),
+    )
+
+    const { wrapper } = await renderPage()
+    const pumpPanel = wrapper.get('[aria-label="土壤水分与水泵联动"]')
+    expect(pumpPanel.find('.ops-pump-state').classes()).toContain('is-unknown')
+    expect(pumpPanel.text()).toContain('水泵状态未知')
+
+    wrapper.unmount()
+  })
+
   it('derives the connected-device online rate and shows real gateway and MQTT timestamps', async () => {
     const { wrapper } = await renderPage()
 

@@ -28,6 +28,7 @@
             <span class="alarm-status" :class="`alarm-status-${alarm.status}`">{{
               statusLabels[alarm.status]
             }}</span>
+            <span v-if="alarm.source === 'simulated'" class="alarm-source">模拟生成</span>
           </div>
           <p>{{ alarm.details }}</p>
           <p v-if="deviceNames" class="alarm-device-name">
@@ -41,30 +42,36 @@
             {{ errors[alarm.id] }}
           </p>
         </div>
-        <button
-          v-if="mode === 'ops' && actionLabel(alarm) && onAlarmAction"
-          class="alarm-action"
-          :disabled="pendingId === alarm.id"
-          type="button"
-          @click="handleAction(alarm)"
+        <div
+          v-if="(mode === 'ops' && actionLabel(alarm) && onAlarmAction) || canDeleteAlarm(alarm)"
+          class="alarm-row-actions"
         >
-          <component
-            :is="alarm.status === 'open' ? Check : CircleCheck"
-            aria-hidden="true"
-            class="dashboard-icon dashboard-icon-small"
-          />
-          {{ pendingId === alarm.id ? '处理中' : actionLabel(alarm) }}
-        </button>
-        <button
-          v-if="mode === 'ops' && alarm.status === 'resolved' && onAlarmDelete"
-          :aria-label="`删除已处理告警：${alarm.title}`"
-          class="alarm-action alarm-delete"
-          :disabled="pendingId === alarm.id"
-          type="button"
-          @click="handleDelete(alarm)"
-        >
-          {{ pendingId === alarm.id ? '删除中' : '删除' }}
-        </button>
+          <button
+            v-if="mode === 'ops' && actionLabel(alarm) && onAlarmAction"
+            class="alarm-action"
+            :disabled="pendingId === alarm.id"
+            type="button"
+            @click="handleAction(alarm)"
+          >
+            <component
+              :is="alarm.status === 'open' ? Check : CircleCheck"
+              aria-hidden="true"
+              class="dashboard-icon dashboard-icon-small"
+            />
+            {{ pendingId === alarm.id ? '处理中' : actionLabel(alarm) }}
+          </button>
+          <button
+            v-if="canDeleteAlarm(alarm)"
+            class="alarm-action alarm-delete"
+            :aria-label="`删除模拟告警 ${alarm.id}`"
+            :title="`删除模拟告警：${alarm.title}`"
+            :disabled="pendingId === alarm.id"
+            type="button"
+            @click="handleDelete(alarm)"
+          >
+            {{ pendingId === alarm.id ? '删除中' : '删除' }}
+          </button>
+        </div>
       </article>
     </div>
   </section>
@@ -82,6 +89,7 @@ const props = withDefaults(
     mode: 'demo' | 'ops'
     onAlarmAction?: (alarm: Alarm) => Promise<void>
     onAlarmDelete?: (alarm: Alarm) => Promise<void>
+    allowSimulatedDeletion?: boolean
     deviceNames?: Record<string, string>
     title?: string
     compact?: boolean
@@ -92,6 +100,7 @@ const props = withDefaults(
     compact: false,
     onAlarmAction: undefined,
     onAlarmDelete: undefined,
+    allowSimulatedDeletion: false,
     deviceNames: undefined,
     title: undefined,
     totalCount: undefined,
@@ -177,11 +186,20 @@ async function handleAction(alarm: Alarm) {
   }
 }
 
-async function handleDelete(alarm: Alarm) {
-  if (!props.onAlarmDelete) return
-  const confirmed = window.confirm(`确定删除已处理告警“${alarm.title}”吗？此操作无法撤销。`)
-  if (!confirmed) return
+function canDeleteAlarm(alarm: Alarm): boolean {
+  return Boolean(
+    props.allowSimulatedDeletion &&
+      props.onAlarmDelete &&
+      props.mode === 'ops' &&
+      alarm.status === 'resolved' &&
+      alarm.source === 'simulated',
+  )
+}
 
+async function handleDelete(alarm: Alarm) {
+  if (!canDeleteAlarm(alarm) || !props.onAlarmDelete) return
+  const confirmed = window.confirm(`确定删除模拟告警“${alarm.title}”吗？删除后可在 5 分钟内撤销。`)
+  if (!confirmed) return
   pendingId.value = alarm.id
   errors.value = { ...errors.value, [alarm.id]: '' }
   try {

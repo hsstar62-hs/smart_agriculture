@@ -24,11 +24,13 @@ describe('AlarmList', () => {
     const wrapper = mount(AlarmList, {
       props: {
         alarms: [
-          createAlarm({ id: 'resolved', status: 'resolved' }),
+          createAlarm({ id: 'resolved', status: 'resolved', source: 'simulated' }),
+          createAlarm({ id: 'resolved-rule', status: 'resolved', source: 'rule' }),
           createAlarm({ id: 'open', status: 'open' }),
         ],
         mode: 'ops',
         onAlarmDelete,
+        allowSimulatedDeletion: true,
       },
     })
 
@@ -48,11 +50,12 @@ describe('AlarmList', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     const wrapper = mount(AlarmList, {
       props: {
-        alarms: [createAlarm({ id: 'resolved', status: 'resolved' })],
+        alarms: [createAlarm({ id: 'resolved', status: 'resolved', source: 'simulated' })],
         mode: 'ops',
         onAlarmDelete: async () => {
           throw new Error('operator access required')
         },
+        allowSimulatedDeletion: true,
       },
     })
 
@@ -132,5 +135,37 @@ describe('AlarmList', () => {
 
     expect(wrapper.text()).toContain('空气温湿度节点 · STM32-T01')
     expect(wrapper.get('a[href="/ops/alarms"]').text()).toContain('查看全部告警')
+  })
+
+  it('marks simulated alarms and exposes deletion only for resolved simulated rows', () => {
+    const wrapper = mount(AlarmList, {
+      props: {
+        alarms: [
+          createAlarm({ id: 'simulated-resolved', status: 'resolved', source: 'simulated' }),
+          createAlarm({ id: 'rule-resolved', status: 'resolved', source: 'rule' }),
+          createAlarm({ id: 'simulated-open', status: 'open', source: 'simulated' }),
+        ],
+        mode: 'ops',
+        allowSimulatedDeletion: true,
+        onAlarmDelete: vi.fn(async () => undefined),
+      },
+    })
+
+    expect(wrapper.text()).toContain('模拟生成')
+    expect(wrapper.findAll('.alarm-delete')).toHaveLength(1)
+    expect(wrapper.find('.alarm-delete').attributes('aria-label')).toContain('删除模拟告警')
+  })
+
+  it('keeps the resolved simulated delete action hidden without administrator permission', () => {
+    const wrapper = mount(AlarmList, {
+      props: {
+        alarms: [createAlarm({ status: 'resolved', source: 'simulated' })],
+        mode: 'ops',
+        allowSimulatedDeletion: false,
+        onAlarmDelete: vi.fn(async () => undefined),
+      },
+    })
+
+    expect(wrapper.find('.alarm-delete').exists()).toBe(false)
   })
 })

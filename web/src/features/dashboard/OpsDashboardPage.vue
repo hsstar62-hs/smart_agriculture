@@ -86,6 +86,30 @@
                 mode="ops"
                 :readings="snapshot.readings"
               />
+              <section aria-label="土壤水分与水泵联动" class="ops-pump-linkage">
+                <div class="ops-pump-linkage-heading">
+                  <strong class="ops-pump-linkage-title">自动灌溉模拟</strong>
+                  <span
+                    class="ops-pump-state"
+                    :class="`is-${pumpStatus.state}`"
+                    role="status"
+                  >
+                    <span aria-hidden="true" class="ops-pump-state-dot" />
+                    {{ pumpStateLabel }}
+                  </span>
+                </div>
+                <p class="ops-pump-linkage-detail">
+                  土壤水分
+                  <strong class="ops-pump-moisture-value">{{ soilMoistureLabel }}</strong>
+                  <span>低于 35% 启动，高于 40% 停止</span>
+                </p>
+                <p
+                  v-if="pumpStatus.isObserving"
+                  class="ops-pump-linkage-detail ops-pump-observation"
+                >
+                  处于 35%–40% 滞回区，保持当前泵机状态并观察
+                </p>
+              </section>
               <section aria-label="运行数据来源" class="ops-data-provenance">
                 <strong>模拟数据</strong>
                 <span>尚未接入真实硬件</span>
@@ -242,6 +266,7 @@ import { mergeTrendReadings, selectLatestReadings } from '@/features/dashboard/s
 import { acknowledgeAlarm, loadTrendReadings, resolveAlarm } from '@/features/dashboard/api'
 import { getMqttDisplayState, mqttDisplayStateDetails } from '@/features/ops/mqttHealth'
 import type { Alarm, Device, Metric, SensorReading, TimeRangeHours } from '@/features/dashboard/types'
+import { derivePumpStatus, type PumpOperationalState } from '@/features/greenhouse/pumpControl'
 import { opsMqttKey, opsWorkspaceKey } from '../ops/opsVueKeys'
 import { useDashboardVue } from './useDashboardVue'
 import '@/features/dashboard/styles.css'
@@ -331,6 +356,45 @@ watch(
   { immediate: true },
 )
 const latest = computed(() => selectLatestReadings(snapshot.value?.readings ?? []))
+const pumpState = ref<PumpOperationalState | null>(null)
+const pumpStatus = ref(derivePumpStatus(null, null))
+const hasSimulatedPump = computed(() =>
+  snapshot.value?.greenhouse.is_demo === true &&
+  snapshot.value.devices.some(
+    (device) =>
+      device.device_type === 'actuator' &&
+      device.actuator_type === 'water_pump' &&
+      device.status_source === 'simulated',
+  ),
+)
+const soilMoistureLabel = computed(() => {
+  const value = latest.value.soil_moisture?.value
+  return typeof value === 'number' && Number.isFinite(value) ? `${value}%` : '暂无读数'
+})
+const pumpStateLabel = computed(() => {
+  if (pumpStatus.value.state === 'running') return '水泵运行'
+  if (pumpStatus.value.state === 'standby') return '水泵待机'
+  return '水泵状态未知'
+})
+watch(
+  [
+    () => workspace.greenhouseId.value,
+    () => latest.value.soil_moisture?.value ?? null,
+    hasSimulatedPump,
+  ],
+  ([greenhouseId, soilMoisture, pumpAvailable], [previousGreenhouseId]) => {
+    if (greenhouseId !== previousGreenhouseId) pumpState.value = null
+    if (!pumpAvailable) {
+      pumpStatus.value = { state: 'unknown', isObserving: false }
+      pumpState.value = null
+      return
+    }
+    const nextStatus = derivePumpStatus(soilMoisture, pumpState.value)
+    pumpStatus.value = nextStatus
+    pumpState.value = nextStatus.state === 'unknown' ? null : nextStatus.state
+  },
+  { immediate: true },
+)
 const newestReadingAt = computed(() => {
   const timestamps = Object.values(latest.value)
     .map((reading) => reading?.recorded_at)
