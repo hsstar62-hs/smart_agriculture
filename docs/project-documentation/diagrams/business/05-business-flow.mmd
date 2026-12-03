@@ -1,0 +1,14 @@
+flowchart TB
+ input["MQTT 遥测输入"] --> check["主题 / 版本 / 单位 / 质量校验"]
+ check -->|"合法"| rpc["接入 RPC 再校验与事务写入"]
+ check -->|"非法"| reject["拒绝并记录原因"]
+ rpc --> storage[("读数与设备来源状态")]
+ storage --> query["网页按温室与时间读取"]
+ query --> show["指标 / 趋势 / 状态 / 陈旧提示"]
+ manual["管理员按需生成随机模拟告警"] --> alarmRpc["模拟告警 RPC：限演示温室"]
+ alarmRpc --> alarmDB[("告警记录")]
+ alarmDB --> handle["运维确认或解决"]
+ handle --> review["管理员受限删除 / 同人五分钟撤销"]
+ note["边界：接入 RPC 不自动生成阈值告警"]
+ classDef note fill:#FFF3DC,stroke:#C28C32,color:#493712;
+ class note note;

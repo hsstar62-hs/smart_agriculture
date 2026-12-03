@@ -1,0 +1,20 @@
+{
+  "theme": "base",
+  "securityLevel": "strict",
+  "themeVariables": {
+    "fontFamily": "Noto Sans CJK SC, sans-serif",
+    "fontSize": "16px",
+    "primaryColor": "#E8F2FA",
+    "primaryTextColor": "#18354A",
+    "primaryBorderColor": "#3579A5",
+    "lineColor": "#52758A",
+    "secondaryColor": "#E6F4EE",
+    "tertiaryColor": "#FFF3DC",
+    "background": "#FFFFFF"
+  },
+  "flowchart": {
+    "htmlLabels": false,
+    "curve": "linear",
+    "useMaxWidth": true
+  }
+}

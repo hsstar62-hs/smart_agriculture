@@ -28,6 +28,7 @@
             <span class="alarm-status" :class="`alarm-status-${alarm.status}`">{{
               statusLabels[alarm.status]
             }}</span>
+            <span v-if="alarm.source === 'simulated'" class="alarm-source">模拟生成</span>
           </div>
           <p>{{ alarm.details }}</p>
           <p v-if="deviceNames" class="alarm-device-name">
@@ -41,20 +42,36 @@
             {{ errors[alarm.id] }}
           </p>
         </div>
-        <button
-          v-if="mode === 'ops' && actionLabel(alarm) && onAlarmAction"
-          class="alarm-action"
-          :disabled="pendingId === alarm.id"
-          type="button"
-          @click="handleAction(alarm)"
+        <div
+          v-if="(mode === 'ops' && actionLabel(alarm) && onAlarmAction) || canDeleteAlarm(alarm)"
+          class="alarm-row-actions"
         >
-          <component
-            :is="alarm.status === 'open' ? Check : CircleCheck"
-            aria-hidden="true"
-            class="dashboard-icon dashboard-icon-small"
-          />
-          {{ pendingId === alarm.id ? '处理中' : actionLabel(alarm) }}
-        </button>
+          <button
+            v-if="mode === 'ops' && actionLabel(alarm) && onAlarmAction"
+            class="alarm-action"
+            :disabled="pendingId === alarm.id"
+            type="button"
+            @click="handleAction(alarm)"
+          >
+            <component
+              :is="alarm.status === 'open' ? Check : CircleCheck"
+              aria-hidden="true"
+              class="dashboard-icon dashboard-icon-small"
+            />
+            {{ pendingId === alarm.id ? '处理中' : actionLabel(alarm) }}
+          </button>
+          <button
+            v-if="canDeleteAlarm(alarm)"
+            class="alarm-delete"
+            :aria-label="`删除模拟告警 ${alarm.id}`"
+            :title="`删除模拟告警 ${alarm.id}`"
+            :disabled="pendingId === alarm.id"
+            type="button"
+            @click="handleDelete(alarm)"
+          >
+            <Delete aria-hidden="true" class="dashboard-icon dashboard-icon-small" />
+          </button>
+        </div>
       </article>
     </div>
   </section>
@@ -62,7 +79,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Check, CircleCheck } from '@element-plus/icons-vue'
+import { Check, CircleCheck, Delete } from '@element-plus/icons-vue'
 import { RouterLink } from 'vue-router'
 import type { Alarm } from '@/features/dashboard/types'
 
@@ -71,6 +88,8 @@ const props = withDefaults(
     alarms: Alarm[]
     mode: 'demo' | 'ops'
     onAlarmAction?: (alarm: Alarm) => Promise<void>
+    onAlarmDelete?: (alarm: Alarm) => Promise<void>
+    allowSimulatedDeletion?: boolean
     deviceNames?: Record<string, string>
     title?: string
     compact?: boolean
@@ -80,6 +99,8 @@ const props = withDefaults(
   {
     compact: false,
     onAlarmAction: undefined,
+    onAlarmDelete: undefined,
+    allowSimulatedDeletion: false,
     deviceNames: undefined,
     title: undefined,
     totalCount: undefined,
@@ -135,6 +156,32 @@ async function handleAction(alarm: Alarm) {
     errors.value = {
       ...errors.value,
       [alarm.id]: error instanceof Error ? error.message : '告警操作失败',
+    }
+  } finally {
+    pendingId.value = null
+  }
+}
+
+function canDeleteAlarm(alarm: Alarm): boolean {
+  return Boolean(
+    props.allowSimulatedDeletion &&
+      props.onAlarmDelete &&
+      props.mode === 'ops' &&
+      alarm.status === 'resolved' &&
+      alarm.source === 'simulated',
+  )
+}
+
+async function handleDelete(alarm: Alarm) {
+  if (!props.onAlarmDelete) return
+  pendingId.value = alarm.id
+  errors.value = { ...errors.value, [alarm.id]: '' }
+  try {
+    await props.onAlarmDelete(alarm)
+  } catch (error) {
+    errors.value = {
+      ...errors.value,
+      [alarm.id]: error instanceof Error ? error.message : '模拟告警删除失败',
     }
   } finally {
     pendingId.value = null

@@ -1217,6 +1217,118 @@
   gap: 8px;
 }
 
+.ops-alarm-toolbar-actions {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.ops-alarm-generate {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 13px;
+  border: 1px solid var(--ops-green);
+  border-radius: 6px;
+  color: var(--ops-surface);
+  background: var(--ops-green);
+  font: inherit;
+  font-size: max(var(--ops-min-font-size, 0px), calc(12px * var(--ops-text-scale, 1)));
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ops-alarm-generate:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--ops-green) 88%, #000);
+  background: color-mix(in srgb, var(--ops-green) 88%, #000);
+}
+
+.ops-alarm-generate:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.ops-alarm-undo,
+.alarm-page-error {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--ops-border-strong);
+  border-radius: 6px;
+  color: var(--ops-text);
+  background: var(--ops-surface);
+  font-size: max(var(--ops-min-font-size, 0px), calc(12px * var(--ops-text-scale, 1)));
+}
+
+.ops-alarm-undo {
+  border-color: color-mix(in srgb, var(--ops-amber) 42%, var(--ops-border));
+  color: var(--ops-amber);
+  background: var(--ops-amber-soft);
+}
+
+.ops-alarm-undo button,
+.alarm-page-error button {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  color: inherit;
+  background: var(--ops-surface);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ops-alarm-undo button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.alarm-page-error {
+  border-color: color-mix(in srgb, var(--ops-red) 38%, var(--ops-border));
+  color: var(--ops-red);
+}
+
+.ops-alarm-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 14px;
+  color: var(--ops-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(12px * var(--ops-text-scale, 1)));
+}
+
+.ops-alarm-pagination button {
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--ops-border-strong);
+  border-radius: 5px;
+  color: var(--ops-text);
+  background: var(--ops-surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ops-alarm-pagination button:hover:not(:disabled) {
+  border-color: var(--ops-green);
+  color: var(--ops-green);
+}
+
+.ops-alarm-pagination button:disabled {
+  color: var(--ops-muted);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 .ops-search-field,
 .ops-filter-field {
   display: flex;
@@ -1447,6 +1559,50 @@
 .ops-shell .alarm-action:hover {
   border-color: var(--ops-green);
   background: var(--ops-green-soft);
+}
+
+.ops-shell .alarm-row-actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 7px;
+}
+
+.ops-shell .alarm-delete {
+  display: inline-grid;
+  width: 34px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid var(--ops-border-strong);
+  border-radius: 5px;
+  color: var(--ops-red);
+  background: var(--ops-surface);
+  cursor: pointer;
+}
+
+.ops-shell .alarm-delete:hover:not(:disabled) {
+  border-color: var(--ops-red);
+  background: var(--ops-red-soft);
+}
+
+.ops-shell .alarm-delete:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.ops-shell .alarm-source {
+  color: var(--ops-green);
+  font-size: max(var(--ops-min-font-size, 0px), calc(10px * var(--ops-text-scale, 1)));
+  white-space: nowrap;
+}
+
+.ops-shell .alarm-title-line {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.ops-shell .alarm-title-line h3 {
+  flex: 1 1 16ch;
 }
 
 .ops-shell .alarm-error {
@@ -1942,6 +2098,26 @@
     padding: 18px 16px 36px;
   }
 
+  .ops-alarm-toolbar-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .ops-alarm-toolbar-actions .ops-list-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ops-alarm-generate {
+    width: 100%;
+  }
+
+  .ops-shell .alarm-row-actions {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+  }
+
   .ops-list-toolbar {
     align-items: stretch;
     flex-direction: column;
@@ -1962,6 +2138,15 @@
 }
 
 @media (max-width: 560px) {
+  .ops-alarm-pagination {
+    justify-content: space-between;
+  }
+
+  .ops-alarm-undo,
+  .alarm-page-error {
+    align-items: flex-start;
+  }
+
   .ops-site-strip {
     display: grid;
     gap: 10px;

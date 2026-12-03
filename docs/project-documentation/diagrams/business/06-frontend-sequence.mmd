@@ -1,0 +1,25 @@
+sequenceDiagram
+ actor U as 运维人员
+ participant V as Vue 页面与路由
+ participant A as Supabase Auth
+ participant R as Supabase 表接口与 RPC
+ participant D as PostgreSQL 权限与数据
+ U->>V: 打开 /ops
+ V->>A: getSession
+ A-->>V: 当前会话
+ V->>R: current_user_is_operator
+ R->>D: 查询私有运维名单
+ D-->>V: 是否允许
+ V->>R: 查询温室、设备、读数与告警
+ R->>D: RLS 过滤可见数据
+ D-->>V: 监测快照
+ V-->>U: 指标、来源、时间、趋势
+ loop 每 60 秒或手动刷新
+  V->>R: 重新查询当前窗口
+  R-->>V: 新快照或错误
+ end
+ U->>V: 确认或解决告警
+ V->>R: acknowledge_alarm / resolve_alarm
+ R->>D: 再次鉴权并检查状态后更新
+ D-->>V: 成功或拒绝
+ V->>R: 失效缓存并重新查询

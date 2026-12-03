@@ -1,0 +1,13 @@
+flowchart TB
+ start["每 10 秒尝试采样"] --> net{"Wi-Fi 和 MQTT 可用？"}
+ net -->|"否"| retry["按间隔重连；跳过当轮"]
+ net -->|"是"| sample["读取 DHT22 与两个 ADC"]
+ sample --> valid{"DHT 状态和数值有效？"}
+ valid -->|"否"| skip["日志说明；不发布"]
+ valid -->|"是"| time{"NTP UTC 时间就绪？"}
+ time -->|"否"| skip
+ time -->|"是"| encode["ADC 线性估算 / 四指标 / 消息编号 / JSON"]
+ encode --> send["QoS 0 发布；不 retain"]
+ send --> result["串口记录结果；等待下个周期"]
+ retry --> result
+ skip --> result

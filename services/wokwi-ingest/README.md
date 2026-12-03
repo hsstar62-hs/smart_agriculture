@@ -11,6 +11,21 @@ wokwi-demo/yc-tomato/SIM-TOMATO-01/devices/SIM-ESP32-01/telemetry
 
 The public broker is shared and unauthenticated. This is a demo-only link: do not publish real greenhouse data, credentials, or personal information. Supabase maps accepted messages only to the unplaced `SIM-ESP32-01` node in the demo `YC-TOMATO-01` greenhouse. Readings and device presence remain marked `simulated`; no STM32 node or gateway is changed.
 
+## Optional simulated publisher
+
+The receiver does not generate data by itself. The opt-in publisher below sends a deterministic, gently varying greenhouse profile to the same fixed topic. Its tomato-temperature curve is about 18°C overnight and 24–25°C in mid-afternoon, with higher relative humidity overnight; it is disabled by default, has no Supabase write credentials, and publishes only when the broker connection is online. It does not replay samples skipped while offline.
+
+After building the service, create a dedicated config that contains no Supabase credentials. Set `WOKWI_SIMULATOR_PUBLISHER_ENABLED=true` only when you explicitly intend to run this demo publisher, then start it separately:
+
+```bash
+cp services/wokwi-ingest/.env.simulator.example services/wokwi-ingest/.env.simulator
+chmod 600 services/wokwi-ingest/.env.simulator
+# Set WOKWI_SIMULATOR_PUBLISHER_ENABLED=true in .env.simulator.
+npm --prefix services/wokwi-ingest run start:simulator
+```
+
+Do not run the publisher during tests or as part of this implementation. The normal receiver can continue to consume Wokwi traffic independently.
+
 ## Cloud-first rollout
 
 Do not start the cloud receiver until the linked Supabase project has been reviewed and the two Wokwi migrations have been applied. The migration history, pending migration set, and 30-day simulated-data cleanup boundary must be checked first. If remote migration history cannot be read, stop here and retry later; do not push migrations blindly.

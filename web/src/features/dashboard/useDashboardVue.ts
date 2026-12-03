@@ -25,7 +25,7 @@ function normalizeError(error: unknown): Error {
 export function useDashboardVue(
   greenhouseId: MaybeRefOrGetter<string>,
   rangeHours: Ref<TimeRangeHours>,
-  loadOptions: Pick<DashboardLoadOptions, 'includeReadings'> = {},
+  loadOptions: Pick<DashboardLoadOptions, 'includeReadings' | 'includeAlarms'> = {},
 ): DashboardVueState {
   const snapshot = ref<DashboardSnapshot | null>(null)
   const error = ref<Error | null>(null)

@@ -1,0 +1,103 @@
+{
+  "renderedAt": "2026-12-03T04:54:13.744Z",
+  "renderer": "Mermaid CLI 12.2.0 + system Google Chrome",
+  "result": "13 CLI invocations exited 0; hashes captured after successful rendering",
+  "initialAttempt": "Unsupported -w option; corrected to --size and reran all diagrams",
+  "diagrams": [
+    {
+      "file": "diagrams/architecture/01-system-architecture.mmd",
+      "success": true,
+      "sourceSha256": "7d8bab37ae9aabb0b1d1f0b937dda2855094e2f4c09cdbce6aadc98758288512",
+      "svgSha256": "dd8bf3bc66189df70ce43ec09a854b5ddae9c86d298201ca2af44e14e04717f8",
+      "svgBytes": 26339
+    },
+    {
+      "file": "diagrams/architecture/02-function-modules.mmd",
+      "success": true,
+      "sourceSha256": "9d2ea2a33cfb4c6d313afdca914b37384fe2c4099c3fbc67be2386c7640b8b32",
+      "svgSha256": "6ec5cc52035eec041ad8278323376c2354bb739d5334e88c63be8c0d94e53a00",
+      "svgBytes": 21839
+    },
+    {
+      "file": "diagrams/business/05-business-flow.mmd",
+      "success": true,
+      "sourceSha256": "7f91afa89f425191cdbbaf2e7a63ad55c8b444f9ac80e675ea26f2d1701e1900",
+      "svgSha256": "6de5e455bac3cc3ac8e05365afb373db90c0b7fd6b82f9199a417fdab91df7e8",
+      "svgBytes": 23739
+    },
+    {
+      "file": "diagrams/business/06-frontend-sequence.mmd",
+      "success": true,
+      "sourceSha256": "3abef32def5106a481d137aea4ac359a4df20a5ea49fbf9bcd77b625027dc871",
+      "svgSha256": "4513127fbea7333d50a54aa8b939d3d77648fc0cb440ade4f351b4bf3c16ffde",
+      "svgBytes": 33958
+    },
+    {
+      "file": "diagrams/business/08-ai-status.mmd",
+      "success": true,
+      "sourceSha256": "c83a624234e13ad57ce8b4a8b1fc3c3428dfba17d05dd23fa614649641ee3695",
+      "svgSha256": "9933a6c824285852b1fb2354599be4c6dbb9f415260efbc931ff80f88f2f4395",
+      "svgBytes": 19848
+    },
+    {
+      "file": "diagrams/business/10-lifecycle.mmd",
+      "success": true,
+      "sourceSha256": "681615afa4d76b005a7a068020157db4953c4de28edfe3b6995fa4d8e98197c7",
+      "svgSha256": "fc6d138d1aec06f973ab58f7cc642a713305af3e7eeda7c3738b4a19859daaef",
+      "svgBytes": 19447
+    },
+    {
+      "file": "diagrams/business/11-alarm-lifecycle.mmd",
+      "success": true,
+      "sourceSha256": "7a2ab8eff128642816e5174ddef7c1b9de6bc7498c37903a12545df40025d4f5",
+      "svgSha256": "f75facc01f829000b1bde1ed597a8bb853fe82cddfe3380649df551b97c9ea9b",
+      "svgBytes": 28153
+    },
+    {
+      "file": "diagrams/business/12-pump-state.mmd",
+      "success": true,
+      "sourceSha256": "f0846f7c4fad75b27dfd32be4920a6587a732f16b595d3dfc93a8c8014f88d93",
+      "svgSha256": "453692e13900df0c24efd5e968dcc8b13d4e64a909134e43f567a6f52699d263",
+      "svgBytes": 30015,
+      "rerenderedAfterReview": true
+    },
+    {
+      "file": "diagrams/database/07-core-er.mmd",
+      "success": true,
+      "sourceSha256": "55779cd2ae34c06111bd32929fc14c4147c0428896da4ea24232ee6cf4989bbc",
+      "svgSha256": "f4792db64e10785d73850a5d20407504fc17f98fc8fbad4937665d4c085e82b1",
+      "svgBytes": 132503,
+      "rerenderedAfterReview": true
+    },
+    {
+      "file": "diagrams/database/13-auth-er.mmd",
+      "success": true,
+      "sourceSha256": "595c86f27ba723b8d22fe39b84fa97007d6d5bec1cc17044165e464718289c30",
+      "svgSha256": "819bec90c7afeef555dfb6aa89a83bd181c4f11b0b6e388e7216918882ef3941",
+      "svgBytes": 52580
+    },
+    {
+      "file": "diagrams/deployment/09-deployment.mmd",
+      "success": true,
+      "sourceSha256": "dc66f504b11d3147600b9012a6767a77ade8ae5fd02350bd228db09f9164c893",
+      "svgSha256": "2799588162b9e62a801fb4ffbb8902cbf1c9043018013cab8fc0e5a51ada20e8",
+      "svgBytes": 30211
+    },
+    {
+      "file": "diagrams/hardware/03-hardware-topology.mmd",
+      "success": true,
+      "sourceSha256": "2ea3e48b04d419fabc55be0ee0f96515981d6b83e6f5a7dc92297d1900d0e200",
+      "svgSha256": "6e42c5a663ee74783b8760bb634c22623fee6d3bb1f6bbdb1ecf4cef6aebc0e6",
+      "svgBytes": 26184
+    },
+    {
+      "file": "diagrams/hardware/04-sensor-collection.mmd",
+      "success": true,
+      "sourceSha256": "8a585003e91ae50258de1c84ed120b256b135efaffa00e51cdbb72c3d4080e0e",
+      "svgSha256": "9eadec3eceec5d291e0d8a97a324538b1ec6b3ed3a3783926e9159a84117c0e5",
+      "svgBytes": 26637
+    }
+  ],
+  "finalReviewedAt": "2026-12-03T04:58:17.937Z",
+  "visualInspection": "13 PNG diagrams rendered for layout review; pump first-state branch clarified and placement PK/FK annotation completed, both regenerated."
+}

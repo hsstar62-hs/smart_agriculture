@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Session } from '@supabase/supabase-js'
 import { createGreenhouseSummary } from '@/test/factories'
 import { authServiceKey } from '../auth/authServiceKey'
-import type { AuthService } from '../auth/vueAuthService'
+import type { AuthService, OperatorAdminStatus } from '../auth/vueAuthService'
 
 const apiMocks = vi.hoisted(() => ({ listGreenhouses: vi.fn(), loadMqttHealth: vi.fn() }))
 vi.mock('@/features/dashboard/api', () => ({ listGreenhouses: apiMocks.listGreenhouses }))
@@ -19,36 +19,45 @@ import OpsLayout from './OpsLayout.vue'
 const greenhouse = createGreenhouseSummary()
 const Page = defineComponent({ template: '<div>路由页面内容</div>' })
 
-function createAuth() {
+function createAuth(initialAdminStatus: OperatorAdminStatus = 'denied') {
   const session = ref<Session | null>({ user: { email: 'ops@example.test' } } as Session)
+  const adminAccessStatus = ref<OperatorAdminStatus>(initialAdminStatus)
   const auth: AuthService = {
     session: computed(() => session.value),
     isLoading: computed(() => false),
+    operatorAccessStatus: computed(() => 'allowed'),
+    operatorAdminStatus: computed(() => adminAccessStatus.value),
     initialize: vi.fn(async () => undefined),
     signIn: vi.fn(async () => undefined),
+    signUp: vi.fn(async () => undefined),
+    resendSignupCode: vi.fn(async () => undefined),
+    verifySignupCode: vi.fn(async () => undefined),
+    refreshOperatorAccess: vi.fn(async () => 'allowed' as const),
+    refreshOperatorAdminAccess: vi.fn(async () => adminAccessStatus.value),
     signOut: vi.fn(async () => {
       session.value = null
     }),
     dispose: vi.fn(),
   }
-  return { auth, session }
+  return { auth, session, adminAccessStatus }
 }
 
-async function renderOps(path = '/ops/devices') {
-  const { auth, session } = createAuth()
+async function renderOps(path = '/ops/devices', adminStatus: OperatorAdminStatus = 'denied') {
+  const { auth, session } = createAuth(adminStatus)
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
       { path: '/ops/login', component: Page },
       {
         path: '/ops',
-        component: OpsLayout,
+        component: Page,
         children: [
           { path: '', component: Page },
           { path: 'greenhouse', component: Page },
           { path: 'devices', component: Page },
           { path: 'alarms', component: Page },
           { path: 'integrations/mqtt', component: Page },
+          { path: 'account-review', component: Page },
         ],
       },
     ],
@@ -88,6 +97,20 @@ describe('OpsLayout', () => {
 
     expect(labels).toEqual(['总览', '设备管理', '告警', 'MQTT 接入', '温室空间'])
     wrapper.unmount()
+  })
+
+  it('shows account review navigation only after administrator status is confirmed', async () => {
+    const regularOperator = await renderOps()
+    expect(regularOperator.auth.refreshOperatorAdminAccess).toHaveBeenCalledOnce()
+    expect(regularOperator.wrapper.find('[aria-label="账号审核"]').exists()).toBe(false)
+    regularOperator.wrapper.unmount()
+
+    const administrator = await renderOps('/ops/account-review', 'allowed')
+    expect(administrator.wrapper.get('[aria-label="账号审核"]').attributes('href')).toBe(
+      '/ops/account-review',
+    )
+    expect(administrator.wrapper.get('.ops-current-title').text()).toBe('账号审核')
+    administrator.wrapper.unmount()
   })
 
   it('lets desktop users collapse the sidebar without losing navigation labels', async () => {

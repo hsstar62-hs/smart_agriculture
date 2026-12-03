@@ -1,0 +1,19 @@
+erDiagram
+ auth_users["用户 auth.users（托管）"] {
+  uuid id PK
+ }
+ operator_admin_allowlist["管理员名单 private.operator_admin_allowlist"] {
+  uuid user_id PK,FK
+  timestamptz created_at
+ }
+ operator_access_reviews["审核历史 private.operator_access_reviews"] {
+  bigint review_id PK
+  uuid user_id FK
+  text status
+  uuid reviewed_by "无声明外键"
+ }
+ operator_allowlist["运维名单 private.operator_allowlist（无声明外键）"] {
+  uuid user_id PK
+ }
+ auth_users ||--o| operator_admin_allowlist : "用户外键"
+ auth_users ||--o{ operator_access_reviews : "申请用户外键"

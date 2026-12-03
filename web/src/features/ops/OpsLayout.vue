@@ -38,7 +38,7 @@
         </RouterLink>
         <p class="ops-nav-caption ops-nav-caption-secondary">接入与空间</p>
         <RouterLink
-          v-for="item in navigation.slice(3)"
+          v-for="item in secondaryNavigation"
           :key="item.to"
           :aria-label="item.label"
           :title="sidebarCollapsed ? item.label : undefined"
@@ -336,8 +336,12 @@ const auth = injectRequiredAuth()
 const route = useRoute()
 const router = useRouter()
 watch(auth.session, (session) => {
-  if (!session) void router.replace('/ops/login')
-})
+  if (!session) {
+    void router.replace('/ops/login')
+    return
+  }
+  void auth.refreshOperatorAdminAccess()
+}, { immediate: true })
 const workspace = useOpsWorkspaceVue()
 const mqttPollingEnabled = computed(() => route.path !== '/ops/greenhouse')
 const mqtt = useMqttHealthVue(mqttPollingEnabled)
@@ -345,13 +349,25 @@ const appearance = useOpsAppearanceVue()
 provide(opsWorkspaceKey, workspace)
 provide(opsMqttKey, mqtt)
 
-const navigation = [
+type NavigationItem = { to: string; label: string; icon: typeof Odometer; exact?: boolean }
+
+const navigation: NavigationItem[] = [
   { to: '/ops', label: '总览', icon: Odometer, exact: true },
   { to: '/ops/devices', label: '设备管理', icon: Cpu },
   { to: '/ops/alarms', label: '告警', icon: Warning },
   { to: '/ops/integrations/mqtt', label: 'MQTT 接入', icon: Connection },
   { to: '/ops/greenhouse', label: '温室空间', icon: Crop },
 ]
+const accountReviewNavigation: NavigationItem = {
+  to: '/ops/account-review',
+  label: '账号审核',
+  icon: User,
+}
+const visibleNavigation = computed(() => [
+  ...navigation,
+  ...(auth.operatorAdminStatus.value === 'allowed' ? [accountReviewNavigation] : []),
+])
+const secondaryNavigation = computed(() => visibleNavigation.value.slice(3))
 const mobileOpen = ref(false)
 const sidebarCollapsed = ref(false)
 const appearanceOpen = ref(false)
@@ -372,7 +388,7 @@ const connectionDetails = computed(() =>
 )
 const currentTitle = computed(
   () =>
-    navigation.find((item) =>
+    visibleNavigation.value.find((item) =>
       item.exact ? route.path === item.to : route.path.startsWith(item.to),
     )?.label ?? '运维工作台',
 )
@@ -391,7 +407,7 @@ onBeforeUnmount(() => {
   if (themeSwitchTimer !== undefined) window.clearTimeout(themeSwitchTimer)
 })
 
-function isActive(item: (typeof navigation)[number]) {
+function isActive(item: NavigationItem) {
   return item.exact ? route.path === item.to : route.path.startsWith(item.to)
 }
 

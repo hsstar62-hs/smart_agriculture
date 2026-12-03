@@ -1,0 +1,12 @@
+flowchart TB
+ a["场景与需求：番茄温室资料"] --> b["选型与方案：specs / plans"]
+ b --> c["数据设计：迁移 / RLS / RPC"]
+ c --> d["软件开发：Vue 与 Node 接入"]
+ d --> e["模拟接入：ESP32 Wokwi / 发布器"]
+ e --> f["联调与核验：单测 / fixture / 类型构建"]
+ f --> g["工作区集成：仍有未提交变更"]
+ g --> h["部署验收：版本 / 迁移 / 服务器待确认"]
+ h --> i["现场与 AI：规划中"]
+ i --> j["持续维护：问题表 / 文档 / 验收证据"]
+ classDef pending fill:#FFF3DC,stroke:#C28C32,color:#493712;
+ class h,i pending;

@@ -1,0 +1,25 @@
+{
+  "checkedAt": "2026-12-03T04:58:44.042Z",
+  "success": true,
+  "requiredDocuments": 14,
+  "markdownFiles": 19,
+  "localLinks": 331,
+  "imageReferences": 14,
+  "tables": 40,
+  "mermaidSources": 13,
+  "svgFiles": 13,
+  "svgXmlValid": true,
+  "baselineFiles": 382,
+  "unchangedBaselineFiles": 382,
+  "newNonignoredFilesOutsideDocumentation": [],
+  "trackedPathsAbsentFromWorkspace": [
+    "web/tsconfig.app.json",
+    "web/tsconfig.node.json"
+  ],
+  "limitations": [
+    "Ignored/private files are excluded from the hash baseline.",
+    "External web links and production services are not probed.",
+    "Markdown checks cover local links, headings, fences and table widths, not every Markdown extension."
+  ],
+  "errors": []
+}

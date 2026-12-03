@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f3f6f1" />
+    <title>温室自动化运维演示</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --field: #f3f6f1;
+        --surface: #fff;
+        --surface-soft: #f8faf7;
+        --forest: #183b2b;
+        --crop: #39845a;
+        --alert: #d95d4f;
+        --amber: #a86c15;
+        --blue: #417985;
+        --ink: #24352b;
+        --muted: #64736a;
+        --subtle: #5f6d63;
+        --line: #dce4dd;
+        --line-strong: #cbd7cd;
+        --shadow: 0 8px 24px rgb(35 55 42 / 5%);
+        --font: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      html { min-width: 320px; background: var(--field); scrollbar-color: #b6c7ba transparent; }
+      body { min-width: 320px; min-height: 100vh; margin: 0; color: var(--ink); background: var(--field); font: 14px/1.5 var(--font); }
+      button, input, select { font: inherit; }
+      button { color: inherit; }
+      button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #39845a; outline-offset: 2px; }
+      ::selection { color: #fff; background: #286345; }
+
+      .shell { min-height: 100vh; }
+      .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 3; display: flex; width: 216px; flex-direction: column; border-right: 1px solid var(--line); background: #f8faf8; }
+      .brand { display: flex; min-height: 76px; align-items: center; gap: 11px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+      .brand-mark { display: grid; width: 36px; height: 36px; flex: none; place-items: center; border-radius: 9px; color: white; background: var(--crop); }
+      .brand-mark svg { width: 19px; height: 19px; }
+      .brand-name { display: grid; color: var(--forest); font-size: 14px; font-weight: 700; line-height: 1.35; }
+      .brand-name small { color: var(--muted); font-size: 11px; font-weight: 450; }
+      .nav-label { margin: 21px 18px 7px; color: var(--muted); font-size: 12px; }
+      .nav { display: grid; gap: 4px; padding: 0 10px; }
+      .nav-item { display: flex; min-height: 42px; align-items: center; gap: 11px; padding: 0 12px; border: 0; border-radius: 7px; color: #53635a; background: transparent; text-align: left; }
+      .nav-item svg { width: 17px; height: 17px; flex: none; }
+      .nav-item.active { color: #286345; background: #e8f2eb; font-weight: 650; }
+      .nav-item:not(.active) { cursor: pointer; text-decoration: none; }
+      .sidebar-bottom { display: grid; gap: 10px; margin-top: auto; padding: 16px 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+      .site-status { display: flex; align-items: center; gap: 8px; }
+      .dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--crop); }
+
+      .workspace { min-height: 100vh; margin-left: 216px; }
+      .topbar { position: sticky; top: 0; z-index: 2; display: flex; min-height: 66px; align-items: center; justify-content: space-between; gap: 16px; padding: 0 26px; border-bottom: 1px solid var(--line); background: rgb(255 255 255 / 96%); }
+      .crumb { display: grid; color: var(--muted); font-size: 12px; line-height: 1.35; }
+      .crumb strong { color: var(--ink); font-size: 15px; font-weight: 650; }
+      .top-actions { display: flex; align-items: center; gap: 10px; }
+      .select-wrap { display: grid; gap: 2px; color: var(--muted); font-size: 12px; }
+      select, .input { min-height: 36px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--ink); background: white; }
+      .connection-pill { display: inline-flex; min-height: 34px; align-items: center; gap: 7px; padding: 0 11px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: var(--surface-soft); font-size: 12px; white-space: nowrap; }
+      .connection-pill .dot { width: 7px; height: 7px; background: var(--crop); }
+      .connection-pill.offline .dot { background: #a8b2aa; }
+      .notice { display: flex; min-height: 38px; align-items: center; gap: 9px; padding: 0 25px; border-bottom: 1px solid #e5e9e3; color: #71591f; background: #f7f5ec; font-size: 13px; }
+      .notice svg { width: 15px; height: 15px; flex: none; }
+
+      main { width: min(100%, 1680px); margin: 0 auto; padding: 23px 26px 40px; }
+      .page-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+      h1 { margin: 0; color: var(--forest); font-size: 26px; font-weight: 690; line-height: 1.25; }
+      .page-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+      .heading-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+      .button { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 6px; color: #405249; background: white; cursor: pointer; transition: border-color 140ms ease, background-color 140ms ease; }
+      .button:hover { border-color: #91ad98; background: #f7faf7; }
+      .button:disabled { cursor: not-allowed; opacity: .55; }
+      .button.primary { border-color: var(--forest); color: white; background: var(--forest); }
+      .button.primary:hover { background: #24523c; }
+      .button svg { width: 15px; height: 15px; }
+      .button.small { min-height: 30px; padding: 0 9px; font-size: 12px; }
+      .button.danger { color: #a34338; }
+      .button.danger:hover { border-color: #d9a39c; background: #fff8f7; }
+
+      .status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-bottom: 14px; }
+      .status-chip { display: inline-flex; min-height: 26px; align-items: center; gap: 7px; padding: 0 9px; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); background: white; font-size: 12px; }
+      .status-chip .dot { width: 7px; height: 7px; }
+      .status-chip.green { color: #286345; border-color: #cfe0d2; background: #f4f9f5; }
+      .status-chip.amber { color: #805616; border-color: #eadbb8; background: #fff9ea; }
+      .status-chip.red { color: #a34338; border-color: #efd1cc; background: #fff6f4; }
+      .status-chip.blue { color: #346b77; border-color: #d0e0e1; background: #f3f8f8; }
+
+      .metric-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 15px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow); }
+      .metric { position: relative; display: grid; min-width: 0; gap: 3px; padding: 15px 18px 14px; }
+      .metric + .metric { border-left: 1px solid var(--line); }
+      .metric-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 13px; }
+      .metric-label svg { width: 16px; height: 16px; color: #718d78; }
+      .metric-value { color: #28382e; font-size: 27px; font-weight: 690; line-height: 1.28; font-variant-numeric: tabular-nums; }
+      .metric-value small { margin-left: 4px; color: var(--muted); font-size: 13px; font-weight: 450; }
+      .metric-foot { color: var(--muted); font-size: 12px; }
+      .metric-foot .trend { margin-right: 5px; color: var(--crop); font-weight: 650; }
+      .metric-foot .trend.alert { color: var(--amber); }
+
+      .primary-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(305px, .9fr); gap: 14px; align-items: stretch; }
+      .panel { min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow); }
+      .panel-head { display: flex; min-height: 58px; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #e8ede8; }
+      .panel-title { margin: 0; color: #2c3b32; font-size: 16px; font-weight: 660; line-height: 1.35; }
+      .panel-caption { margin-top: 2px; color: var(--muted); font-size: 12px; }
+      .panel-content { padding: 15px 16px; }
+      .chart-wrap { height: 238px; }
+      .chart-wrap svg { display: block; width: 100%; height: 100%; overflow: visible; }
+      .chart-grid { stroke: #e4e9e4; stroke-dasharray: 3 5; stroke-width: 1; }
+      .chart-axis { fill: #7b887f; font: 11px var(--font); }
+      .chart-line { fill: none; stroke: #c6634f; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.6; }
+      .chart-fill { fill: url(#areaFill); }
+      .chart-mark { fill: white; stroke: #c6634f; stroke-width: 2; }
+      .chart-legend { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; }
+      .chart-legend::before { width: 18px; height: 2px; background: #c6634f; content: ""; }
+      .chart-readout { color: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+      .automation { display: flex; flex-direction: column; }
+      .automation .panel-content { display: grid; gap: 15px; }
+      .link-flow { display: grid; grid-template-columns: 1fr 30px 1fr; align-items: center; gap: 9px; }
+      .flow-node { display: grid; min-width: 0; gap: 4px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-soft); }
+      .flow-node small { color: var(--muted); font-size: 11px; }
+      .flow-node strong { color: var(--ink); font-size: 13px; font-weight: 650; }
+      .flow-node strong.state-on { color: #286345; }
+      .flow-node strong.state-off { color: #66736b; }
+      .flow-arrow { display: grid; place-items: center; color: #73907b; }
+      .flow-arrow svg { width: 21px; height: 21px; }
+      .threshold { display: grid; gap: 6px; }
+      .threshold-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12px; }
+      .threshold-line output { color: var(--forest); font-weight: 650; font-variant-numeric: tabular-nums; }
+      input[type="range"] { width: 100%; accent-color: var(--crop); }
+      .range-ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+      .automation-rule { padding: 10px 11px; border: 1px solid #e2e9e2; border-radius: 6px; color: #52635a; background: #f8faf7; font-size: 12px; }
+      .automation-rule strong { color: var(--forest); }
+      .automation-events { display: grid; gap: 7px; }
+      .event-heading { color: var(--muted); font-size: 12px; }
+      .event-list { display: grid; gap: 6px; max-height: 72px; overflow: auto; }
+      .event { display: flex; justify-content: space-between; gap: 8px; color: #53635a; font-size: 12px; }
+      .event time { color: var(--subtle); white-space: nowrap; }
+
+      .lower-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(315px, 1fr); gap: 14px; margin-top: 14px; align-items: start; }
+      .alerts-toolbar { display: flex; align-items: center; gap: 7px; }
+      .alerts-toolbar select { min-height: 31px; font-size: 12px; }
+      .alert-count { margin-left: 6px; color: var(--muted); font-size: 12px; font-weight: 450; }
+      .table-scroll { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; text-align: left; }
+      th { height: 36px; padding: 0 13px; color: var(--muted); background: #fafbf9; font-size: 12px; font-weight: 560; white-space: nowrap; }
+      td { height: 48px; padding: 6px 13px; border-top: 1px solid #edf0ed; color: #45564c; font-size: 12px; }
+      td:first-child { min-width: 190px; }
+      .alert-title { display: flex; align-items: center; gap: 8px; color: #304138; font-weight: 560; white-space: nowrap; }
+      .severity { display: inline-flex; min-height: 21px; align-items: center; padding: 0 7px; border-radius: 4px; font-size: 10px; font-weight: 620; }
+      .severity.warning { color: #805616; background: #fff4db; }
+      .severity.critical { color: #a34338; background: #fff0ed; }
+      .severity.info { color: #346b77; background: #eef6f6; }
+      .delete-button { display: inline-grid; width: 30px; height: 30px; place-items: center; border: 1px solid transparent; border-radius: 5px; color: #8b6b66; background: transparent; cursor: pointer; }
+      .delete-button:hover { border-color: #efd1cc; color: #a34338; background: #fff6f4; }
+      .delete-button svg { width: 15px; height: 15px; }
+      .empty-state { padding: 30px 14px; color: var(--muted); text-align: center; }
+      .pagination { display: flex; min-height: 48px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 13px; border-top: 1px solid #edf0ed; color: var(--subtle); font-size: 11px; }
+      .page-controls { display: flex; gap: 5px; }
+      .page-controls .button { min-width: 31px; min-height: 29px; padding: 0 8px; font-size: 11px; }
+
+      .mqtt-panel .panel-content { display: grid; gap: 13px; }
+      .mqtt-state { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .mqtt-state-main { display: grid; gap: 2px; }
+      .mqtt-state-main small { color: var(--muted); font-size: 11px; }
+      .mqtt-state-main strong { color: #286345; font-size: 17px; font-weight: 650; }
+      .mqtt-state-main strong.offline { color: #67746c; }
+      .mqtt-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 12px; padding: 11px 0; border-block: 1px solid #edf0ed; }
+      .fact { display: grid; gap: 2px; min-width: 0; }
+      .fact small { color: var(--subtle); font-size: 10px; }
+      .fact strong { overflow: hidden; color: #43544a; font-size: 11px; font-weight: 590; text-overflow: ellipsis; white-space: nowrap; }
+      .message-head { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 11px; }
+      .message-feed { display: grid; gap: 7px; max-height: 144px; overflow: auto; }
+      .message { display: grid; grid-template-columns: 1fr auto; gap: 1px 9px; padding: 8px 9px; border: 1px solid #e8ede8; border-radius: 5px; background: #fbfcfa; }
+      .message code { overflow: hidden; color: #3d5e49; font: 11px/1.45 var(--font); text-overflow: ellipsis; white-space: nowrap; }
+      .message time { color: var(--subtle); font-size: 10px; }
+      .message small { grid-column: 1 / -1; color: #5d6a61; font-size: 12px; }
+      .demo-footnote { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; padding: 10px 12px; border: 1px solid #e5e9e3; border-radius: 6px; color: #526159; background: #f8faf7; font-size: 12px; }
+      .demo-footnote svg { width: 15px; height: 15px; flex: none; color: #697e6d; }
+      .toast { position: fixed; right: 24px; bottom: 22px; z-index: 5; display: flex; min-height: 42px; align-items: center; gap: 10px; padding: 0 14px; border: 1px solid #cfe0d2; border-radius: 6px; color: #286345; background: white; box-shadow: 0 8px 24px rgb(35 55 42 / 12%); opacity: 0; pointer-events: none; transform: translateY(5px); transition: opacity 160ms ease-out, transform 160ms ease-out; }
+      .toast.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+      .toast button { padding: 4px 7px; border: 0; border-radius: 4px; color: #286345; background: #e8f2eb; cursor: pointer; }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+
+      @media (max-width: 1160px) {
+        .primary-grid { grid-template-columns: minmax(0, 1.35fr) minmax(280px, .9fr); }
+        .lower-grid { grid-template-columns: 1fr; }
+        .metric { padding-inline: 13px; }
+      }
+      @media (max-width: 850px) {
+        .sidebar { width: 62px; }
+        .brand { justify-content: center; padding: 0; }
+        .brand-name, .nav-label, .nav-item span, .sidebar-bottom .site-status span:last-child, .sidebar-bottom .account { display: none; }
+        .nav { padding: 0 8px; }
+        .nav-item { justify-content: center; padding: 0; }
+        .sidebar-bottom { justify-items: center; padding-inline: 7px; }
+        .workspace { margin-left: 62px; }
+        .primary-grid { grid-template-columns: 1fr; }
+        .automation { display: grid; grid-template-columns: 1fr 1fr; }
+        .automation .panel-head { grid-column: 1 / -1; }
+        .automation .panel-content { border-right: 1px solid #e8ede8; }
+      }
+      @media (max-width: 620px) {
+        .sidebar { display: none; }
+        .workspace { margin-left: 0; }
+        .topbar { min-height: 58px; padding: 0 14px; }
+        .select-wrap { display: none; }
+        .notice { align-items: flex-start; padding: 9px 14px; }
+        main { padding: 18px 13px 28px; }
+        .page-heading { align-items: flex-start; }
+        h1 { font-size: 23px; }
+        .page-subtitle { max-width: 33ch; }
+        .heading-actions { display: grid; justify-items: end; }
+        .heading-actions .button { min-height: 32px; padding-inline: 9px; font-size: 11px; white-space: nowrap; }
+        .metric-strip { grid-template-columns: 1fr 1fr; }
+        .metric { min-height: 102px; padding: 12px; }
+        .metric:nth-child(3) { border-left: 0; border-top: 1px solid var(--line); }
+        .metric:nth-child(4) { border-top: 1px solid var(--line); }
+        .metric-value { font-size: 24px; }
+        .primary-grid, .lower-grid { gap: 11px; }
+        .panel-head { padding-inline: 12px; }
+        .panel-content { padding: 12px; }
+        .chart-wrap { height: 205px; }
+        .automation { display: flex; }
+        .automation .panel-head { grid-column: auto; }
+        .automation .panel-content { border-right: 0; }
+        .alerts .panel-head { align-items: flex-start; flex-direction: column; }
+        .alerts-toolbar { width: 100%; justify-content: space-between; }
+        .alerts-toolbar .button { flex: 1; }
+        .alerts table { table-layout: fixed; }
+        .alerts th:nth-child(2), .alerts td:nth-child(2), .alerts th:nth-child(3), .alerts td:nth-child(3) { display: none; }
+        .alerts th:first-child { width: 68%; }
+        .alerts td:first-child { min-width: 0; }
+        .alerts .table-scroll { overflow-x: visible; }
+        .alert-title { overflow: hidden; text-overflow: ellipsis; }
+        td, th { padding-inline: 9px; }
+        .pagination { padding-inline: 9px; }
+        .connection-pill { min-height: 31px; padding-inline: 8px; font-size: 11px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar" aria-label="主导航">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 18.5V7.8c0-.9.7-1.6 1.6-1.6h10.8c.9 0 1.6.7 1.6 1.6v8.4c0 .9-.7 1.6-1.6 1.6H5Z"/><path d="M8 10.2h8M8 13.4h5M8 16.4h3"/></svg></span>
+          <span class="brand-name">番茄智农<small>运维工作台</small></span>
+        </div>
+        <div class="nav-label">运行监控</div>
+        <nav class="nav">
+          <a class="nav-item active" href="#overview" aria-current="page" aria-label="总览"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3.5a8.5 8.5 0 1 0 8.2 10.8"/><path d="M12 7v5l3.2 1.7"/><path d="M17.5 4.5v4m-2-2h4"/></svg><span>总览</span></a>
+          <a class="nav-item" href="#sensors" aria-label="设备管理"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2.8v2.4m6-2.4v2.4M9 18.8v2.4m6-2.4v2.4M2.8 9h2.4m-2.4 6h2.4m14.4-6h2.4m-2.4 6h2.4"/></svg><span>设备管理</span></a>
+          <a class="nav-item" href="#alerts" aria-label="告警"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3.3 21 20H3l9-16.7Z"/><path d="M12 9v4.6m0 3.1v.1"/></svg><span>告警</span></a>
+          <div class="nav-label">接入与空间</div>
+          <a class="nav-item" href="#mqtt" aria-label="MQTT 接入"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8.2 8.4 5.6 5.8a3 3 0 0 0-4.2 4.2l3.1 3.1a3 3 0 0 0 4.2 0l2.1-2.1" transform="translate(3 3)"/><path d="m15.8 15.6 2.6 2.6a3 3 0 0 0 4.2-4.2l-3.1-3.1a3 3 0 0 0-4.2 0l-2.1 2.1" transform="translate(-3 -3)"/><path d="m8.5 15.5 7-7"/></svg><span>MQTT 接入</span></a>
+          <a class="nav-item" href="#overview" aria-label="温室空间"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h16v16H4z"/><path d="M8 8h8v8H8zM2 8h2m16 8h2M8 2v2m8 16v2"/></svg><span>温室空间</span></a>
+          <a class="nav-item" href="#automation" aria-label="自动化"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.4-3.4 2.8-5.2 7-5.2s6.6 1.8 7 5.2"/></svg><span>自动化</span></a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="site-status"><i class="dot" aria-hidden="true"></i><span>运城 · 番茄温室</span></div>
+          <div class="account">本地交互演示</div>
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <header class="topbar">
+          <div class="crumb"><span>运维工作区</span><strong>自动化演示</strong></div>
+          <div class="top-actions">
+            <label class="select-wrap">温室<select aria-label="选择温室"><option>运城番茄示范温室</option></select></label>
+            <span class="connection-pill" id="topConnection"><i class="dot" aria-hidden="true"></i><span>模拟在线</span></span>
+            <button class="button" type="button" id="runToggle" aria-pressed="true"><svg id="runIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 5h3v14H8zM14 5h3v14h-3z"/></svg><span>暂停演示</span></button>
+          </div>
+        </header>
+        <div class="notice" role="note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v5m0-8v.1"/></svg>
+          浏览器本地模拟：传感器、告警、MQTT 消息和泵机状态均为演示数据，不会连接真实设备或云端。
+        </div>
+
+        <main id="overview">
+          <div class="page-heading">
+            <div><h1>温室自动化</h1><p class="page-subtitle">运城番茄示范温室　山西 · 运城　当前运行策略：土壤水分联动</p></div>
+            <div class="heading-actions">
+              <button class="button" id="generateAlert" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14m-7-7h14"/></svg>随机生成告警</button>
+            </div>
+          </div>
+
+          <div class="status-row" aria-label="当前系统状态">
+            <span class="status-chip green"><i class="dot" aria-hidden="true"></i>数据源：模拟传感器</span>
+            <span class="status-chip blue"><i class="dot" aria-hidden="true"></i>MQTT：浏览器模拟</span>
+            <span class="status-chip green" id="automationChip"><i class="dot" aria-hidden="true"></i>自动联动：已启用</span>
+            <span class="status-chip amber" id="alertAutoChip"><i class="dot" aria-hidden="true"></i>随机告警：自动生成</span>
+          </div>
+
+          <section class="metric-strip" id="sensors" aria-label="当前传感器读数">
+            <article class="metric"><div class="metric-label">空气温度<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M12 9v8"/></svg></div><div class="metric-value"><span id="temperature">23.18</span><small>°C</small></div><div class="metric-foot"><span class="trend" id="tempDelta">↗ +0.00°</span>模拟波动中</div></article>
+            <article class="metric"><div class="metric-label">空气湿度<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3s6.5 7.1 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10.1 12 3 12 3Z"/><path d="M9 15a3 3 0 0 0 3 3"/></svg></div><div class="metric-value"><span id="airHumidity">66.8</span><small>%</small></div><div class="metric-foot"><span class="trend">● 稳定</span>相对湿度</div></article>
+            <article class="metric"><div class="metric-label">土壤水分<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16M4 12h16M4 19h16M7 3v4m10 3v4M9 17v4"/></svg></div><div class="metric-value"><span id="soilMoisture">31.8</span><small>%</small></div><div class="metric-foot"><span class="trend" id="soilTrend">● 联动监测</span>启动阈值 <span id="thresholdSummary">34</span>%</div></article>
+            <article class="metric"><div class="metric-label">水泵状态<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12h3l2-5 4 10 2-5h5"/><circle cx="12" cy="12" r="9"/></svg></div><div class="metric-value"><span id="pumpMetric">运行中</span></div><div class="metric-foot"><span class="trend" id="pumpMetricFoot">● 自动浇灌</span>模拟执行器</div></article>
+          </section>
+
+          <section class="primary-grid" aria-label="趋势和自动化">
+            <article class="panel">
+              <div class="panel-head">
+                <div><h2 class="panel-title">空气温度趋势</h2><div class="panel-caption">动态采样 · 最近 30 分钟 · 模拟值</div></div>
+                <div style="display:grid;justify-items:end;gap:4px"><span class="chart-readout"><strong id="chartTemp">23.18</strong> °C</span><span class="chart-legend">空气温度</span></div>
+              </div>
+              <div class="panel-content">
+                <div class="chart-wrap"><svg id="temperatureChart" viewBox="0 0 760 238" role="img" aria-label="模拟空气温度曲线，温度会持续波动">
+                  <defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c6634f" stop-opacity=".15"/><stop offset="1" stop-color="#c6634f" stop-opacity="0"/></linearGradient></defs>
+                  <g id="chartGrid"></g><path id="chartArea" class="chart-fill"></path><path id="chartPath" class="chart-line"></path><circle id="chartPoint" class="chart-mark" r="4"></circle><g id="chartLabels"></g>
+                </svg></div>
+              </div>
+            </article>
+
+            <article class="panel automation" id="automation">
+              <div class="panel-head">
+                <div><h2 class="panel-title">土壤水分联动</h2><div class="panel-caption">条件满足时模拟启动泵机</div></div>
+                <button class="button small" id="automationToggle" type="button" aria-pressed="true">联动已开启</button>
+              </div>
+              <div class="panel-content">
+                <div class="link-flow" aria-label="土壤水分传感器控制泵机">
+                  <div class="flow-node"><small>传感器 · SOIL-01</small><strong><span id="flowSoil">31.8</span>% 水分</strong></div>
+                  <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span>
+                  <div class="flow-node"><small>执行器 · PUMP-01</small><strong class="state-on" id="pumpState">运行中 · 自动浇灌</strong></div>
+                </div>
+                <label class="threshold" for="threshold">
+                  <span class="threshold-line"><span>低于此水分时启动泵机</span><output id="thresholdValue" for="threshold">34%</output></span>
+                  <input id="threshold" type="range" min="20" max="50" step="1" value="34" />
+                  <span class="range-ends"><span>20%</span><span>停泵回差 + 5%</span><span>50%</span></span>
+                </label>
+                <div class="automation-rule"><strong>联动规则</strong>　水分 ≤ <span id="ruleThreshold">34</span>% 启动；升至 <span id="stopThreshold">39</span>% 后自动停止。状态仅在本页模拟。</div>
+                <div class="automation-events"><span class="event-heading">最近动作</span><div class="event-list" id="automationEvents" aria-live="polite"></div></div>
+              </div>
+            </article>
+          </section>
+
+          <section class="lower-grid" aria-label="告警和 MQTT 模拟">
+            <article class="panel alerts" id="alerts">
+              <div class="panel-head">
+                <div><h2 class="panel-title">告警记录 <span class="alert-count" id="alertCount">0 条</span></h2><div class="panel-caption">随机演示告警 · 删除仅影响当前页面</div></div>
+                <div class="alerts-toolbar">
+                  <label class="sr-only" for="severityFilter">告警等级筛选</label>
+                  <select id="severityFilter"><option value="all">全部等级</option><option value="critical">紧急</option><option value="warning">预警</option><option value="info">提示</option></select>
+                  <button class="button small" id="autoAlertsToggle" type="button" aria-pressed="true">暂停随机告警</button>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table>
+                  <thead><tr><th scope="col">告警内容</th><th scope="col">设备</th><th scope="col">时间</th><th scope="col">等级</th><th scope="col"><span class="sr-only">操作</span></th></tr></thead>
+                  <tbody id="alertRows"></tbody>
+                </table>
+                <div class="empty-state" id="emptyAlerts" hidden>当前没有匹配的告警记录</div>
+              </div>
+              <div class="pagination"><span id="pageSummary">显示 0 条</span><div class="page-controls"><button class="button" id="prevPage" type="button" aria-label="上一页">‹</button><span id="pageNumber" class="status-chip">1 / 1</span><button class="button" id="nextPage" type="button" aria-label="下一页">›</button></div></div>
+            </article>
+
+            <article class="panel mqtt-panel" id="mqtt">
+              <div class="panel-head"><div><h2 class="panel-title">MQTT 模拟接入</h2><div class="panel-caption">浏览器本地消息流 · 非真实 broker</div></div><span class="status-chip blue">模拟</span></div>
+              <div class="panel-content">
+                <div class="mqtt-state"><div class="mqtt-state-main"><small>模拟客户端状态</small><strong id="mqttState">模拟已连接</strong></div><button class="button small" id="mqttToggle" type="button" aria-pressed="true">断开模拟</button></div>
+                <div class="mqtt-facts"><div class="fact"><small>客户端</small><strong>web-demo-client-01</strong></div><div class="fact"><small>消息计数</small><strong id="mqttCount">0</strong></div><div class="fact"><small>订阅主题</small><strong>greenhouse/demo/#</strong></div><div class="fact"><small>最近消息</small><strong id="mqttLastTime">刚刚</strong></div></div>
+                <div class="message-head"><span>接收消息</span><span>仅用于界面演示</span></div>
+                <div class="message-feed" id="mqttFeed" aria-live="polite"></div>
+              </div>
+            </article>
+          </section>
+
+          <div class="demo-footnote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v5m0-8v.1"/></svg><span>演示约束：页面刷新会重置样例数据；告警删除不写入数据库；MQTT 消息不离开浏览器；泵机联动不会控制真实硬件。</span></div>
+        </main>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (() => {
+        const $ = (selector) => document.querySelector(selector)
+        const soilEl = $('#soilMoisture')
+        const thresholdEl = $('#threshold')
+        const rowsEl = $('#alertRows')
+        const severityFilter = $('#severityFilter')
+        const pageSize = 7
+        const now = Date.now()
+        const ago = (minutes) => new Date(now - minutes * 60_000)
+        const formatTime = (date) => new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(date)
+        const iconTrash = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16m-10 4v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>'
+        const initialAlerts = [
+          { title: '土壤水分低于联动阈值', device: 'SOIL-01', severity: 'warning', at: ago(3) },
+          { title: '空气温度短时偏高', device: 'TEMP-01', severity: 'warning', at: ago(8) },
+          { title: '泵机已按策略自动启动', device: 'PUMP-01', severity: 'info', at: ago(14) },
+          { title: 'MQTT 模拟消息延迟', device: 'GW-DEMO', severity: 'warning', at: ago(21) },
+          { title: '空气湿度接近上限', device: 'HUM-01', severity: 'warning', at: ago(29) },
+          { title: '泵机运行状态模拟恢复', device: 'PUMP-01', severity: 'info', at: ago(37) },
+          { title: '土壤水分读数波动较大', device: 'SOIL-01', severity: 'warning', at: ago(46) },
+          { title: '温度传感器读数异常', device: 'TEMP-02', severity: 'critical', at: ago(54) },
+          { title: '网关心跳间隔延长', device: 'GW-DEMO', severity: 'warning', at: ago(66) },
+          { title: '自动化规则已加载', device: 'RULE-01', severity: 'info', at: ago(79) },
+          { title: '光照强度低于建议范围', device: 'LIGHT-01', severity: 'warning', at: ago(91) },
+        ]
+        const randomTemplates = [
+          { title: '土壤水分低于建议范围', device: 'SOIL-01', severity: 'warning' },
+          { title: '空气温度短时偏高', device: 'TEMP-01', severity: 'warning' },
+          { title: '泵机模拟运行超时', device: 'PUMP-01', severity: 'critical' },
+          { title: '空气湿度读数波动', device: 'HUM-01', severity: 'info' },
+          { title: '模拟网关消息延迟', device: 'GW-DEMO', severity: 'warning' },
+          { title: '光照传感器读数异常', device: 'LIGHT-01', severity: 'critical' },
+          { title: '联动策略执行完成', device: 'RULE-01', severity: 'info' },
+        ]
+        let alerts = initialAlerts
+        let currentPage = 1
+        let moisture = 31.8
+        let temperature = 23.18
+        let previousTemp = temperature
+        let tick = 0
+        let chartValues = Array.from({ length: 42 }, (_, index) => 22.6 + Math.sin(index * 0.34) * 1.25 + Math.sin(index * 0.12) * 0.55)
+        let pumpRunning = false
+        let automationEnabled = true
+        let simulationRunning = true
+        let mqttConnected = true
+        let autoAlertsEnabled = true
+        let mqttCount = 0
+        let toastTimer
+        let undoDelete = null
+        let autoAlertTimer
+        const severityNames = { critical: '紧急', warning: '预警', info: '提示' }
+
+        const showToast = (message, undo) => {
+          const toast = $('#toast')
+          toast.replaceChildren(document.createTextNode(message))
+          if (undo) {
+            const button = document.createElement('button')
+            button.type = 'button'
+            button.textContent = '撤销'
+            button.addEventListener('click', () => { undo(); toast.classList.remove('show') }, { once: true })
+            toast.append(button)
+          }
+          toast.classList.add('show')
+          clearTimeout(toastTimer)
+          toastTimer = setTimeout(() => toast.classList.remove('show'), 3400)
+        }
+
+        const filteredAlerts = () => severityFilter.value === 'all' ? alerts : alerts.filter((item) => item.severity === severityFilter.value)
+        const renderAlerts = () => {
+          const visible = filteredAlerts()
+          const pages = Math.max(1, Math.ceil(visible.length / pageSize))
+          currentPage = Math.min(currentPage, pages)
+          const start = (currentPage - 1) * pageSize
+          const pageItems = visible.slice(start, start + pageSize)
+          $('#alertCount').textContent = `${visible.length} 条`
+          $('#pageSummary').textContent = visible.length ? `显示 ${start + 1}-${start + pageItems.length} 条，共 ${visible.length} 条` : '显示 0 条'
+          $('#pageNumber').textContent = `${currentPage} / ${pages}`
+          $('#prevPage').disabled = currentPage <= 1
+          $('#nextPage').disabled = currentPage >= pages
+          $('#emptyAlerts').hidden = visible.length > 0
+          rowsEl.hidden = visible.length === 0
+          rowsEl.replaceChildren()
+          pageItems.forEach((item) => {
+            const row = document.createElement('tr')
+            row.innerHTML = `<td><span class="alert-title">${item.title}</span></td><td>${item.device}</td><td>${formatTime(item.at)}</td><td><span class="severity ${item.severity}">${severityNames[item.severity]}</span></td><td><button class="delete-button" type="button" aria-label="删除告警：${item.title}" title="删除记录">${iconTrash}</button></td>`
+            row.querySelector('button').addEventListener('click', () => {
+              const index = alerts.indexOf(item)
+              if (index < 0) return
+              alerts.splice(index, 1)
+              currentPage = Math.min(currentPage, Math.max(1, Math.ceil(filteredAlerts().length / pageSize)))
+              renderAlerts()
+              showToast('已删除这条演示告警', () => { alerts.splice(index, 0, item); renderAlerts() })
+            })
+            rowsEl.append(row)
+          })
+        }
+
+        const addRandomAlert = (automatic = false) => {
+          const template = randomTemplates[Math.floor(Math.random() * randomTemplates.length)]
+          alerts.unshift({ ...template, at: new Date() })
+          currentPage = 1
+          renderAlerts()
+          if (!automatic) showToast('已生成一条随机演示告警')
+        }
+
+        const drawChart = () => {
+          const width = 760, height = 238, left = 38, right = 12, top = 13, bottom = 28
+          const plotW = width - left - right, plotH = height - top - bottom
+          const min = 18, max = 29
+          const x = (i) => left + (i / (chartValues.length - 1)) * plotW
+          const y = (v) => top + ((max - v) / (max - min)) * plotH
+          const points = chartValues.map((v, i) => [x(i), y(v)])
+          const line = points.map(([px, py], i) => `${i ? 'L' : 'M'}${px.toFixed(1)},${py.toFixed(1)}`).join(' ')
+          $('#chartPath').setAttribute('d', line)
+          $('#chartArea').setAttribute('d', `${line} L${points.at(-1)[0]},${top + plotH} L${points[0][0]},${top + plotH} Z`)
+          $('#chartPoint').setAttribute('cx', points.at(-1)[0])
+          $('#chartPoint').setAttribute('cy', points.at(-1)[1])
+          const grid = $('#chartGrid'), labels = $('#chartLabels')
+          grid.replaceChildren(); labels.replaceChildren()
+          ;[18, 21, 24, 27].forEach((value) => {
+            const yy = y(value)
+            const lineEl = document.createElementNS('http://www.w3.org/2000/svg', 'line')
+            lineEl.setAttribute('x1', left); lineEl.setAttribute('x2', width - right); lineEl.setAttribute('y1', yy); lineEl.setAttribute('y2', yy); lineEl.setAttribute('class', 'chart-grid'); grid.append(lineEl)
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text')
+            text.setAttribute('x', 2); text.setAttribute('y', yy + 4); text.setAttribute('class', 'chart-axis'); text.textContent = `${value}°`; labels.append(text)
+          })
+          ;['30 分前', '20 分前', '10 分前', '现在'].forEach((label, index) => {
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text')
+            text.setAttribute('x', left + (plotW * index) / 3); text.setAttribute('y', height - 5); text.setAttribute('text-anchor', index === 0 ? 'start' : index === 3 ? 'end' : 'middle'); text.setAttribute('class', 'chart-axis'); text.textContent = label; labels.append(text)
+          })
+        }
+
+        const addEvent = (message) => {
+          const list = $('#automationEvents')
+          const event = document.createElement('div')
+          event.className = 'event'
+          const text = document.createElement('span'); text.textContent = message
+          const time = document.createElement('time'); time.textContent = formatTime(new Date())
+          event.append(text, time); list.prepend(event)
+          while (list.children.length > 3) list.lastElementChild.remove()
+        }
+
+        const renderPump = (message) => {
+          const state = $('#pumpState'), metric = $('#pumpMetric'), foot = $('#pumpMetricFoot')
+          state.textContent = automationEnabled ? (pumpRunning ? '运行中 · 自动浇灌' : '待机 · 水分充足') : '待机 · 联动暂停'
+          state.className = pumpRunning ? 'state-on' : 'state-off'
+          metric.textContent = pumpRunning ? '运行中' : '待机'
+          metric.style.color = pumpRunning ? 'var(--crop)' : 'var(--muted)'
+          foot.textContent = pumpRunning ? '● 自动浇灌' : automationEnabled ? '● 等待条件' : '● 联动暂停'
+          foot.className = `metric-foot ${pumpRunning ? '' : ''}`
+          if (message) addEvent(message)
+        }
+
+        const updateAutomation = () => {
+          const trigger = Number(thresholdEl.value)
+          const stop = trigger + 5
+          $('#thresholdValue').textContent = `${trigger}%`
+          $('#thresholdSummary').textContent = trigger
+          $('#ruleThreshold').textContent = trigger
+          $('#stopThreshold').textContent = stop
+          $('#soilMoisture').textContent = moisture.toFixed(1)
+          $('#flowSoil').textContent = moisture.toFixed(1)
+          $('#soilTrend').textContent = pumpRunning ? '● 正在补水' : moisture <= trigger + 2 ? '● 接近阈值' : '● 联动监测'
+          $('#automationToggle').textContent = automationEnabled ? '联动已开启' : '开启联动'
+          $('#automationToggle').setAttribute('aria-pressed', String(automationEnabled))
+          $('#automationChip').innerHTML = `<i class="dot" aria-hidden="true"></i>自动联动：${automationEnabled ? '已启用' : '已暂停'}`
+          $('#automationChip').className = `status-chip ${automationEnabled ? 'green' : ''}`
+          if (!automationEnabled && pumpRunning) { pumpRunning = false; renderPump('自动联动已暂停，泵机进入待机') }
+          if (automationEnabled && !pumpRunning && moisture <= trigger) { pumpRunning = true; renderPump(`水分低于 ${trigger}%，泵机自动启动`) }
+          else if (automationEnabled && pumpRunning && moisture >= stop) { pumpRunning = false; renderPump(`水分达到停泵阈值 ${stop}%，泵机自动停止`) }
+          else renderPump()
+        }
+
+        const appendMessage = () => {
+          if (!mqttConnected || !simulationRunning) return
+          mqttCount += 1
+          const messages = [
+            ['greenhouse/demo/sensors/temp-01', { temperature: Number(temperature.toFixed(2)), unit: '°C' }],
+            ['greenhouse/demo/sensors/soil-01', { moisture: Number(moisture.toFixed(1)), unit: '%' }],
+            ['greenhouse/demo/actuators/pump-01/state', { state: pumpRunning ? 'running' : 'standby' }],
+          ]
+          const [topic, body] = messages[mqttCount % messages.length]
+          const card = document.createElement('div'); card.className = 'message'
+          const code = document.createElement('code'); code.textContent = topic
+          const time = document.createElement('time'); time.textContent = formatTime(new Date())
+          const small = document.createElement('small'); small.textContent = JSON.stringify(body)
+          card.append(code, time, small); $('#mqttFeed').prepend(card)
+          while ($('#mqttFeed').children.length > 4) $('#mqttFeed').lastElementChild.remove()
+          $('#mqttCount').textContent = String(mqttCount)
+          $('#mqttLastTime').textContent = formatTime(new Date())
+        }
+
+        const tickSimulation = () => {
+          if (!simulationRunning) return
+          tick += 1
+          previousTemp = temperature
+          temperature += Math.sin(tick * 0.57) * 0.34 + (Math.random() - 0.5) * 0.32
+          temperature = Math.max(20.1, Math.min(27.8, temperature))
+          $('#temperature').textContent = temperature.toFixed(2)
+          $('#chartTemp').textContent = temperature.toFixed(2)
+          const delta = temperature - previousTemp
+          $('#tempDelta').textContent = `${delta >= 0 ? '↗ +' : '↘ '}${delta.toFixed(2)}°`
+          $('#tempDelta').className = `trend${Math.abs(delta) > 0.28 ? ' alert' : ''}`
+          $('#airHumidity').textContent = (66.8 + Math.sin(tick * 0.19) * 1.6 + (Math.random() - .5) * .4).toFixed(1)
+          chartValues.push(temperature); chartValues = chartValues.slice(-42); drawChart()
+
+          if (pumpRunning) moisture = Math.min(45, moisture + 0.75 + Math.random() * .32)
+          else moisture = Math.max(25, moisture - (0.06 + Math.random() * .08))
+          updateAutomation()
+          if (tick % 2 === 0) appendMessage()
+        }
+
+        const scheduleAutoAlert = () => {
+          clearTimeout(autoAlertTimer)
+          if (!autoAlertsEnabled) return
+          autoAlertTimer = setTimeout(() => {
+            if (simulationRunning && Math.random() < .72) addRandomAlert(true)
+            scheduleAutoAlert()
+          }, 18_000 + Math.random() * 16_000)
+        }
+
+        $('#prevPage').addEventListener('click', () => { currentPage = Math.max(1, currentPage - 1); renderAlerts() })
+        document.querySelectorAll('.nav-item').forEach((item) => item.addEventListener('click', () => {
+          document.querySelectorAll('.nav-item').forEach((link) => { link.classList.remove('active'); link.removeAttribute('aria-current') })
+          item.classList.add('active'); item.setAttribute('aria-current', 'page')
+        }))
+        $('#nextPage').addEventListener('click', () => { currentPage += 1; renderAlerts() })
+        severityFilter.addEventListener('change', () => { currentPage = 1; renderAlerts() })
+        $('#generateAlert').addEventListener('click', () => addRandomAlert())
+        $('#autoAlertsToggle').addEventListener('click', (event) => {
+          autoAlertsEnabled = !autoAlertsEnabled
+          event.currentTarget.textContent = autoAlertsEnabled ? '暂停随机告警' : '开启随机告警'
+          event.currentTarget.setAttribute('aria-pressed', String(autoAlertsEnabled))
+          $('#alertAutoChip').innerHTML = `<i class="dot" aria-hidden="true"></i>随机告警：${autoAlertsEnabled ? '自动生成' : '已暂停'}`
+          $('#alertAutoChip').className = `status-chip ${autoAlertsEnabled ? 'amber' : ''}`
+          scheduleAutoAlert()
+        })
+        thresholdEl.addEventListener('input', updateAutomation)
+        $('#automationToggle').addEventListener('click', () => { automationEnabled = !automationEnabled; updateAutomation() })
+        $('#mqttToggle').addEventListener('click', (event) => {
+          mqttConnected = !mqttConnected
+          event.currentTarget.textContent = mqttConnected ? '断开模拟' : '连接模拟'
+          event.currentTarget.setAttribute('aria-pressed', String(mqttConnected))
+          $('#mqttState').textContent = mqttConnected ? '模拟已连接' : '模拟已断开'
+          $('#mqttState').classList.toggle('offline', !mqttConnected)
+          $('#topConnection').classList.toggle('offline', !mqttConnected)
+          $('#topConnection').lastElementChild.textContent = mqttConnected ? '模拟在线' : '模拟离线'
+          if (mqttConnected) appendMessage()
+        })
+        const toggleSimulation = () => {
+          simulationRunning = !simulationRunning
+          $('#runToggle span').textContent = simulationRunning ? '暂停演示' : '继续演示'
+          $('#runToggle').setAttribute('aria-pressed', String(simulationRunning))
+          $('#runIcon').innerHTML = simulationRunning ? '<path d="M8 5h3v14H8zM14 5v14h3V5z"/>' : '<path d="M8 5v14l11-7L8 5Z"/>'
+          showToast(simulationRunning ? '模拟已继续运行' : '模拟已暂停')
+        }
+        $('#runToggle').addEventListener('click', toggleSimulation)
+
+        renderAlerts()
+        drawChart()
+        updateAutomation()
+        addEvent('自动化策略已启用，开始监测土壤水分')
+        appendMessage()
+        scheduleAutoAlert()
+        setInterval(tickSimulation, 2200)
+        setInterval(appendMessage, 4100)
+      })()
+    </script>
+  </body>
+</html>

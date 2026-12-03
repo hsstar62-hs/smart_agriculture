@@ -1,0 +1,15 @@
+flowchart TB
+ input["土壤水分 + 前态 + 模拟泵台账"] --> valid{"演示温室有模拟泵且值有效？"}
+ valid -->|"否"| unknown["未知：灰色"]
+ valid -->|"是"| low{"低于 35%？"}
+ low -->|"是"| run["运行：绿色"]
+ low -->|"否"| high{"高于 40%？"}
+ high -->|"是"| off["待机：蓝色"]
+ high -->|"否：35 至 40，含边界"| previous{"已有运行或待机前态？"}
+ previous -->|"是"| hold["保留前态及颜色；提示观察"]
+ previous -->|"否"| init["首次默认待机：蓝色；提示观察"]
+ run --> memory["仅 Vue 内存状态；无设备命令"]
+ off --> memory
+ init --> memory
+ hold --> memory
+ unknown --> memory

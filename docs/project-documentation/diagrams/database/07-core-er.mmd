@@ -1,0 +1,55 @@
+erDiagram
+ greenhouses["温室 greenhouses"] {
+  uuid id PK
+  text code
+  boolean is_demo
+  boolean geometry_is_estimate
+ }
+ devices["设备 devices"] {
+  uuid id PK
+  uuid greenhouse_id FK
+  text protocol
+  uuid gateway_id FK
+  text status_source
+ }
+ sensor_readings["读数 sensor_readings"] {
+  uuid id PK
+  uuid device_id FK
+  text metric
+  timestamptz recorded_at
+  text ingest_source
+ }
+ alarms["告警 alarms"] {
+  uuid id PK
+  uuid greenhouse_id FK
+  uuid device_id FK
+  text status
+  text source
+  timestamptz deleted_at
+ }
+ greenhouse_zones["区域 greenhouse_zones"] {
+  uuid id PK
+  uuid greenhouse_id FK
+  text code
+ }
+ device_placements["点位 device_placements"] {
+  uuid device_id PK, FK
+  uuid greenhouse_id FK
+  uuid zone_id FK
+  text placement_status
+ }
+ device_sensor_channels["传感通道 device_sensor_channels"] {
+  uuid id PK
+  uuid device_id FK
+  text channel_code
+  text metric
+ }
+ greenhouses ||--o{ devices : "温室归属"
+ greenhouses ||--o{ greenhouse_zones : "区域归属"
+ greenhouses ||--o{ alarms : "温室告警"
+ devices o|--o{ devices : "可选网关"
+ devices ||--o{ sensor_readings : "遥测记录"
+ devices o|--o{ alarms : "可选告警设备"
+ devices ||--o{ device_sensor_channels : "通道定义"
+ devices ||--o| device_placements : "设备与温室复合外键"
+ greenhouse_zones o|--o{ device_placements : "区域与温室复合外键"

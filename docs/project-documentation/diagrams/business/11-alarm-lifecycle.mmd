@@ -1,0 +1,13 @@
+flowchart TB
+ create["管理员 + 演示温室"] --> gen["按需随机生成 source=simulated"]
+ gen --> opened["open：待处理"]
+ opened -->|"运维确认"| ack["acknowledged：已确认"]
+ opened -->|"运维解决"| done["resolved：已解决"]
+ ack -->|"运维解决"| done
+ done --> gate{"管理员且模拟记录？"}
+ gate -->|"是"| del["软删除：记录 deleted_at / deleted_by"]
+ gate -->|"否"| reject["拒绝删除"]
+ del --> recover{"同一管理员且五分钟内？"}
+ recover -->|"是"| restore["清除删除字段；仍为已解决"]
+ recover -->|"否"| expired["拒绝恢复；不自动物理删除"]
+ restore --> done

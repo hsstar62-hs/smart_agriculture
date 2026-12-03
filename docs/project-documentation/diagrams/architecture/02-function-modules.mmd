@@ -1,0 +1,13 @@
+flowchart TB
+ app["智慧农业软件工作区"] --> public["公开演示 /demo"]
+ app --> ops["运维 /ops"]
+ app --> preview["UI 预览 /ui-preview"]
+ ops --> dash["总览与趋势 / 泵状态模拟"]
+ ops --> devices["设备台账 / 空间三维模型"]
+ ops --> alarms["告警查询 / 确认 / 解决"]
+ ops --> admin["管理员：账号审核 / 模拟告警生命周期"]
+ ops --> mqtt["本地 MQTT 健康信息"]
+ preview --> ai["AI 与摄像头：仅静态示例"]
+ devices --> layout["布局和情景快照：前端限制本地保存"]
+ classDef partial fill:#FFF3DC,stroke:#C28C32,color:#493712;
+ class ai,layout,mqtt,dash partial;

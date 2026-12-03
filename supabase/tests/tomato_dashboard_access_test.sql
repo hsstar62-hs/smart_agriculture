@@ -1,6 +1,20 @@
 begin;
 select
-  plan (43);
+  plan (51);
+create function pg_temp.current_user_is_operator_status ()
+  returns boolean
+  language plpgsql
+  as $function$
+declare
+  operator_status boolean;
+begin
+  execute 'select public.current_user_is_operator()' into operator_status;
+  return operator_status;
+exception
+  when undefined_function then
+    return null;
+end;
+$function$;
 insert into public.greenhouses (id, code, name, province, city, crop, responsible_person)
   values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'TEST-OPS-REAL', 'Operations Access Test Greenhouse', 'Test', 'Test', 'Tomato', 'Test Fixture');
 insert into public.devices (id, greenhouse_id, code, name, device_type, protocol, hardware_model, status)
@@ -48,6 +62,37 @@ select
 select
   ok (to_regprocedure('private.is_operator()') is not null,
     'the operator authorization helper exists');
+select
+  ok (to_regprocedure('public.current_user_is_operator()') is not null,
+    'the caller-only public operator status RPC exists');
+select
+  ok (coalesce((
+      select
+        procedure_info.provolatile = 's'
+        and procedure_info.prosecdef
+        and procedure_info.proconfig @> array['search_path=pg_catalog']
+      from pg_proc as procedure_info
+      where procedure_info.oid = to_regprocedure('public.current_user_is_operator()')), false),
+    'the public operator status RPC is stable, definer-scoped, and uses a fixed trusted search path');
+select
+  ok (to_regprocedure('public.current_user_is_operator()') is not null
+    and not coalesce(has_function_privilege('anon', to_regprocedure('public.current_user_is_operator()')::oid, 'EXECUTE'), false),
+    'anon cannot execute the public operator status RPC');
+select
+  ok (to_regprocedure('public.current_user_is_operator()') is not null
+    and not exists (
+      select
+        1
+      from pg_proc as procedure_info
+      cross join lateral aclexplode(coalesce(procedure_info.proacl, acldefault('f', procedure_info.proowner))) as privilege
+      where procedure_info.oid = to_regprocedure('public.current_user_is_operator()')
+        and privilege.grantee = 0
+        and privilege.privilege_type = 'EXECUTE'),
+    'PUBLIC has no execute grant on the public operator status RPC');
+select
+  ok (coalesce(to_regprocedure('public.current_user_is_operator()') is not null
+    and has_function_privilege('authenticated', to_regprocedure('public.current_user_is_operator()')::oid, 'EXECUTE'), false),
+    'authenticated users can execute the public operator status RPC');
 select
   ok (coalesce((
       select
@@ -117,6 +162,14 @@ select
   set_config('request.jwt.claims', '{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated"}', true);
 set local role authenticated;
 select
+  set_config('request.jwt.claims', '{}', true);
+select
+  is (pg_temp.current_user_is_operator_status(), false, 'the operator status RPC returns false without an authenticated user ID');
+select
+  set_config('request.jwt.claims', '{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated"}', true);
+select
+  is (pg_temp.current_user_is_operator_status(), false, 'a signed-in non-operator receives a false operator status');
+select
   is ((
       select
         count(*)::integer
@@ -160,6 +213,8 @@ reset role;
 select
   set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}', true);
 set local role authenticated;
+select
+  is (pg_temp.current_user_is_operator_status(), true, 'the allowlisted operator receives a true operator status');
 select
   is ((
       select

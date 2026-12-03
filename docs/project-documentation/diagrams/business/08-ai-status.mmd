@@ -1,0 +1,16 @@
+flowchart TB
+ subgraph actual["已实现：AI 展示原型"]
+  data["previewData 静态示例"] --> view["PreviewWorkbench"]
+  view --> frame["示例摄像头 / 叶片画面"]
+  view --> result["模拟类别与置信度"]
+  result --> label["明确标注不执行真实推理"]
+ end
+ subgraph missing["规划中或待确认：未形成真实处理链"]
+  a["真实图像采集与来源"]
+  b["预处理与标注数据集"]
+  c["YOLOv8 权重与推理运行时"]
+  d["结果存储 / 查询接口"]
+  e["边缘设备与性能验收"]
+ end
+ classDef missing fill:#FFF3DC,stroke:#C28C32,color:#493712,stroke-dasharray:5 4;
+ class a,b,c,d,e missing;

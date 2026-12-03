@@ -4,20 +4,33 @@ import { computed, ref } from 'vue'
 import { createMemoryHistory } from 'vue-router'
 import { describe, expect, it, vi } from 'vitest'
 import { createVueRouter } from './router'
-import type { AuthService } from '../features/auth/vueAuthService'
+import type {
+  AuthService,
+  OperatorAccessStatus,
+  OperatorAdminStatus,
+} from '../features/auth/vueAuthService'
 
 function createAuthMock(initialSession: Session | null = null) {
   const session = ref(initialSession)
   const isLoading = ref(false)
+  const accessStatus = ref<OperatorAccessStatus>('unknown')
+  const adminAccessStatus = ref<OperatorAdminStatus>('unknown')
   const auth: AuthService = {
     session: computed(() => session.value),
     isLoading: computed(() => isLoading.value),
+    operatorAccessStatus: computed(() => accessStatus.value),
+    operatorAdminStatus: computed(() => adminAccessStatus.value),
     initialize: vi.fn(async () => undefined),
     signIn: vi.fn(async () => undefined),
+    signUp: vi.fn(async () => undefined),
+    resendSignupCode: vi.fn(async () => undefined),
+    verifySignupCode: vi.fn(async () => undefined),
+    refreshOperatorAccess: vi.fn(async () => accessStatus.value),
+    refreshOperatorAdminAccess: vi.fn(async () => adminAccessStatus.value),
     signOut: vi.fn(async () => undefined),
     dispose: vi.fn(),
   }
-  return { auth, session }
+  return { auth, session, accessStatus, adminAccessStatus }
 }
 
 describe('migration router', () => {
@@ -27,12 +40,14 @@ describe('migration router', () => {
     const paths = [
       '/demo',
       '/ops/login',
+      '/ops/access-pending',
       '/ui-preview',
       '/ops',
       '/ops/greenhouse',
       '/ops/devices',
       '/ops/alarms',
       '/ops/integrations/mqtt',
+      '/ops/account-review',
     ]
 
     for (const path of paths) {
@@ -40,7 +55,9 @@ describe('migration router', () => {
     }
     expect(router.resolve('/demo').meta.requiresAuth).not.toBe(true)
     expect(router.resolve('/ops/login').meta.requiresAuth).not.toBe(true)
+    expect(router.resolve('/ops/access-pending').meta.requiresAuth).toBe(true)
     expect(router.resolve('/ops/greenhouse').meta.requiresAuth).toBe(true)
+    expect(router.resolve('/ops/account-review').meta.requiresOperatorAdmin).toBe(true)
   })
 
   it('waits for session restoration before redirecting a protected route', async () => {
@@ -62,14 +79,73 @@ describe('migration router', () => {
   })
 
   it('keeps an authenticated operator on the requested Ops route', async () => {
-    const { auth } = createAuthMock({ user: { id: 'operator-1' } } as Session)
+    const { auth, accessStatus } = createAuthMock({ user: { id: 'operator-1' } } as Session)
+    accessStatus.value = 'allowed'
     const router = createVueRouter(auth, createMemoryHistory())
 
     await router.push('/ops')
     await flushPromises()
 
     expect(auth.initialize).toHaveBeenCalledOnce()
+    expect(auth.refreshOperatorAccess).toHaveBeenCalledOnce()
     expect(router.currentRoute.value.fullPath).toBe('/ops')
+  })
+
+  it.each(['pending', 'unavailable'] as const)(
+    'keeps a signed-in %s user out of the Ops shell', async (status) => {
+      const { auth, accessStatus } = createAuthMock({ user: { id: 'applicant-1' } } as Session)
+      accessStatus.value = status
+      const router = createVueRouter(auth, createMemoryHistory())
+
+      await router.push('/ops/devices')
+
+      expect(router.currentRoute.value.fullPath).toBe('/ops/access-pending')
+      expect(auth.refreshOperatorAccess).toHaveBeenCalledOnce()
+    },
+  )
+
+  it('lets a newly approved pending user enter Ops after a permission recheck', async () => {
+    const { auth, accessStatus } = createAuthMock({ user: { id: 'applicant-1' } } as Session)
+    auth.refreshOperatorAccess = vi.fn(async (): Promise<OperatorAccessStatus> => {
+      accessStatus.value = 'allowed'
+      return 'allowed'
+    })
+    const router = createVueRouter(auth, createMemoryHistory())
+
+    await router.push('/ops/access-pending')
+    await router.push('/ops')
+
+    expect(router.currentRoute.value.fullPath).toBe('/ops')
+    expect(auth.refreshOperatorAccess).toHaveBeenCalledOnce()
+  })
+
+  it.each(['denied', 'unavailable'] as const)(
+    'redirects an operator with administrator status %s away from account review',
+    async (status) => {
+      const { auth, accessStatus, adminAccessStatus } = createAuthMock({ user: { id: 'operator-1' } } as Session)
+      accessStatus.value = 'allowed'
+      adminAccessStatus.value = status
+      const router = createVueRouter(auth, createMemoryHistory())
+
+      await router.push('/ops/account-review')
+
+      expect(auth.refreshOperatorAccess).toHaveBeenCalledTimes(2)
+      expect(auth.refreshOperatorAdminAccess).toHaveBeenCalledOnce()
+      expect(router.currentRoute.value.fullPath).toBe('/ops')
+    },
+  )
+
+  it('keeps an administrator on the account review route', async () => {
+    const { auth, accessStatus, adminAccessStatus } = createAuthMock({ user: { id: 'admin-1' } } as Session)
+    accessStatus.value = 'allowed'
+    adminAccessStatus.value = 'allowed'
+    const router = createVueRouter(auth, createMemoryHistory())
+
+    await router.push('/ops/account-review')
+
+    expect(auth.refreshOperatorAccess).toHaveBeenCalledOnce()
+    expect(auth.refreshOperatorAdminAccess).toHaveBeenCalledOnce()
+    expect(router.currentRoute.value.fullPath).toBe('/ops/account-review')
   })
 
   it('does not require authentication on demo or login and redirects unknown URLs to demo', async () => {

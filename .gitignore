@@ -5,6 +5,7 @@ node_modules/
 .env.*
 !.env.example
 !**/.env.example
+!services/wokwi-ingest/.env.simulator.example
 *.local
 
 # Build outputs and local tooling state

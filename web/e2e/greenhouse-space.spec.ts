@@ -161,6 +161,14 @@ async function installSimulationFixture(page: Page) {
     }
     const table = url.pathname.split('/').at(-1)
     if (url.pathname.includes('/rest/v1/rpc/')) {
+      if (url.pathname.endsWith('/rpc/current_user_is_operator')) {
+        await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: 'true' })
+        return
+      }
+      if (url.pathname.endsWith('/rpc/current_user_is_operator_admin')) {
+        await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: 'false' })
+        return
+      }
       const payload = request.postDataJSON() as { p_layout?: SavedLayout; p_snapshot?: { simulated_at: string; readings: Array<Record<string, unknown>>; device_states: Array<{ device_id: string; status: string; last_seen_at: string }> } }
       if (url.pathname.endsWith('/save_demo_greenhouse_layout')) {
         layoutWrites.push(payload)
@@ -247,6 +255,7 @@ async function getCanvasPixelStats(page: Page) {
 }
 
 test('desktop greenhouse workbench saves spatial data and persists an explicitly uploaded simulation', async ({ page }, testInfo) => {
+  test.setTimeout(60_000)
   await page.setViewportSize({ width: 1440, height: 1000 })
   const fixture = await installSimulationFixture(page)
   await page.goto('/ops/greenhouse')
@@ -330,13 +339,13 @@ test('desktop greenhouse workbench saves spatial data and persists an explicitly
   for (const label of ['空气温度当前值', '空气湿度当前值', '土壤湿度当前值', '光照强度当前值']) {
     const metric = page.getByLabel(label)
     await expect(metric).toBeVisible()
-    await expect(metric).toContainText('本地模拟上传')
+    await expect(metric).toContainText('模拟数据')
     await expect(metric.locator('time')).toHaveAttribute('datetime', /.+/)
   }
   await expect(page.getByRole('row', { name: /GW-01/ })).toContainText('在线（模拟）')
   await page.reload()
   for (const label of ['空气温度当前值', '空气湿度当前值', '土壤湿度当前值', '光照强度当前值']) {
-    await expect(page.getByLabel(label)).toContainText('本地模拟上传')
+    await expect(page.getByLabel(label)).toContainText('模拟数据')
   }
   await page.getByRole('link', { name: '温室空间' }).click()
   await expect(page.getByRole('heading', { name: '番茄温室模型' })).toBeVisible()

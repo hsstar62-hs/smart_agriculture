@@ -118,6 +118,9 @@ export function createAlarm(overrides: Partial<Alarm> = {}): Alarm {
     acknowledged_by: null,
     resolved_at: null,
     created_at: '2026-11-12T08:00:00Z',
+    source: 'rule',
+    deleted_at: null,
+    deleted_by: null,
     ...overrides,
   }
 }

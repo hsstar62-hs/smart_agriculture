@@ -16,11 +16,11 @@ function unwrap<T>(result: { data: T | null; error: Error | null }): T {
 const snapshotCacheTtlMs = 30_000
 const snapshotCache = new Map<
   string,
-  { expiresAt: number; includesReadings: boolean; snapshot: DashboardSnapshot }
+  { expiresAt: number; includesReadings: boolean; includesAlarms: boolean; snapshot: DashboardSnapshot }
 >()
 const snapshotRequests = new Map<
   string,
-  { includesReadings: boolean; promise: Promise<DashboardSnapshot> }
+  { includesReadings: boolean; includesAlarms: boolean; promise: Promise<DashboardSnapshot> }
 >()
 let snapshotCacheRevision = 0
 
@@ -47,6 +47,7 @@ export async function listGreenhouses(): Promise<GreenhouseSummary[]> {
 export interface DashboardLoadOptions {
   signal?: AbortSignal
   includeReadings?: boolean
+  includeAlarms?: boolean
   forceRefresh?: boolean
 }
 
@@ -58,11 +59,13 @@ export function loadDashboard(
   const cacheKey = snapshotCacheKey(greenhouseId, sinceIso)
   const cached = snapshotCache.get(cacheKey)
   const needsReadings = options.includeReadings !== false
+  const needsAlarms = options.includeAlarms !== false
   if (
     !options.forceRefresh &&
     cached &&
     cached.expiresAt > Date.now() &&
-    (!needsReadings || cached.includesReadings)
+    (!needsReadings || cached.includesReadings) &&
+    (!needsAlarms || cached.includesAlarms)
   ) {
     return Promise.resolve(cached.snapshot)
   }
@@ -71,7 +74,8 @@ export function loadDashboard(
   if (
     !options.forceRefresh &&
     pending &&
-    (!needsReadings || pending.includesReadings)
+    (!needsReadings || pending.includesReadings) &&
+    (!needsAlarms || pending.includesAlarms)
   ) {
     return pending.promise
   }
@@ -86,6 +90,7 @@ export function loadDashboard(
         snapshotCache.set(cacheKey, {
           expiresAt: Date.now() + snapshotCacheTtlMs,
           includesReadings: needsReadings,
+          includesAlarms: needsAlarms,
           snapshot,
         })
       }
@@ -94,7 +99,11 @@ export function loadDashboard(
     .finally(() => {
       if (snapshotRequests.get(cacheKey)?.promise === request) snapshotRequests.delete(cacheKey)
     })
-  snapshotRequests.set(cacheKey, { includesReadings: needsReadings, promise: request })
+  snapshotRequests.set(cacheKey, {
+    includesReadings: needsReadings,
+    includesAlarms: needsAlarms,
+    promise: request,
+  })
   return request
 }
 
@@ -108,17 +117,23 @@ async function fetchDashboardSnapshot(
     .select('*')
     .eq('id', greenhouseId)
   const devicesQuery = supabase.from('devices').select('*').eq('greenhouse_id', greenhouseId)
-  const alarmsQuery = supabase
-    .from('alarms')
-    .select('*')
-    .eq('greenhouse_id', greenhouseId)
-    .order('opened_at', { ascending: false })
-    .limit(100)
+  const alarmsQuery = options.includeAlarms === false
+    ? null
+    : supabase
+        .from('alarms')
+        .select('*')
+        .eq('greenhouse_id', greenhouseId)
+        .order('opened_at', { ascending: false })
+        .limit(100)
 
   const [greenhouseResult, devicesResult, alarmsResult] = await Promise.all([
     (options.signal ? greenhouseQuery.abortSignal(options.signal) : greenhouseQuery).single(),
     options.signal ? devicesQuery.abortSignal(options.signal) : devicesQuery,
-    options.signal ? alarmsQuery.abortSignal(options.signal) : alarmsQuery,
+    alarmsQuery
+      ? options.signal
+        ? alarmsQuery.abortSignal(options.signal)
+        : alarmsQuery
+      : Promise.resolve({ data: [], error: null }),
   ])
 
   const greenhouse = unwrap<Greenhouse>(greenhouseResult)
@@ -137,7 +152,7 @@ async function fetchDashboardSnapshot(
         devices.map((device) => device.id),
       )
       .gte('recorded_at', sinceIso)
-      .order('recorded_at', { ascending: true })
+      .order('recorded_at', { ascending: false })
       .limit(500)
     const readingsResult = await (options.signal
       ? readingsQuery.abortSignal(options.signal)
@@ -161,6 +176,58 @@ async function runAlarmAction(
   alarmId: string,
 ): Promise<void> {
   const { error } = await supabase.rpc(rpcName, { p_alarm_id: alarmId })
+  if (error) throw error
+  invalidateDashboardCache()
+}
+
+interface AlarmPageFilters {
+  page: number
+  status?: Alarm['status']
+  severity?: Alarm['severity']
+}
+
+export async function loadAlarmPage(
+  greenhouseId: string,
+  filters: AlarmPageFilters,
+): Promise<{ rows: Alarm[]; total: number }> {
+  const page = Math.max(1, Math.floor(filters.page))
+  let query = supabase
+    .from('alarms')
+    .select('*', { count: 'exact' })
+    .eq('greenhouse_id', greenhouseId)
+    .is('deleted_at', null)
+
+  if (filters.status) query = query.eq('status', filters.status)
+  if (filters.severity) query = query.eq('severity', filters.severity)
+
+  const { data, count, error } = await query
+    .order('opened_at', { ascending: false })
+    .range((page - 1) * 7, page * 7 - 1)
+
+  if (error) throw error
+  return { rows: (data as Alarm[] | null) ?? [], total: count ?? 0 }
+}
+
+export async function createSimulatedAlarm(greenhouseId: string): Promise<string> {
+  const { data, error } = await supabase.rpc('create_simulated_alarm', {
+    p_greenhouse_id: greenhouseId,
+  })
+  if (error) throw error
+  invalidateDashboardCache()
+  return data
+}
+
+export async function softDeleteSimulatedAlarm(alarmId: string): Promise<string> {
+  const { data, error } = await supabase.rpc('soft_delete_simulated_alarm', {
+    p_alarm_id: alarmId,
+  })
+  if (error) throw error
+  invalidateDashboardCache()
+  return data
+}
+
+export async function restoreSimulatedAlarm(alarmId: string): Promise<void> {
+  const { error } = await supabase.rpc('restore_simulated_alarm', { p_alarm_id: alarmId })
   if (error) throw error
   invalidateDashboardCache()
 }

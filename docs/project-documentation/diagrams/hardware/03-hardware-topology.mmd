@@ -1,0 +1,18 @@
+flowchart TB
+ subgraph simulation["已实现：Wokwi 虚拟电路；不代表实物"]
+  dht["DHT22 温湿度"] -->|"GPIO17"| esp["ESP32 DevKit-C v4 仿真"]
+  soil["电位器：模拟土壤水分"] -->|"ADC GPIO33"| esp
+  light["光敏模块：估算照度"] -->|"ADC GPIO32"| esp
+  power["虚拟 3V3 与公共 GND"] --- esp
+  esp --> wifi["Wokwi-GUEST Wi-Fi"]
+  wifi --> broker["公共测试 MQTT"]
+ end
+ subgraph planned["规划中：现场器件、接线、供电及蜂窝能力待确认"]
+  sensors["现场传感器"] -.-> stm["STM32 采集节点"]
+  stm -.-> zigbee["ZigBee 节点与协调器"]
+  zigbee -.-> gateway["边缘网关"]
+  gateway -.-> cell["优先评估 4G / 5G 上云"]
+  actuators["泵 / 阀 / 风机：仅有台账和模型"]
+ end
+ classDef planned fill:#FFF3DC,stroke:#C28C32,color:#493712,stroke-dasharray:5 4;
+ class sensors,stm,zigbee,gateway,cell,actuators planned;

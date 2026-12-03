@@ -1,0 +1,24 @@
+flowchart TB
+ subgraph local["已有本地配置"]
+  browser["浏览器"] --> vite["Vite 开发服务"]
+  vite -->|"开发代理"| health["本地桥 1880 /healthz"]
+  bridge["Node mqtt-bridge"] --> db["Supabase 本地 API 54321"]
+  mos["Mosquitto 宿主 127.0.0.1:1883"] --> bridge
+  browser --> db
+  bridge --- health
+ end
+ subgraph cloud["已有 cloud profile 软件；运行状态待确认"]
+  pub["Node 模拟发布器或 Wokwi"] --> hive["公共测试 Broker"]
+  hive --> receive["Node wokwi-ingest"]
+  receive -->|"HTTPS / service_role"| hosted["托管 Supabase"]
+ end
+ subgraph plan["部署规划与外部配置待确认"]
+  pages["Cloudflare Pages 静态构建"]
+  domain["域名 / HTTPS / Auth 域名配置"]
+  server["RackNerd 常驻服务：当前缺少单元文件"]
+  domain -.-> pages
+  pages -.-> hosted
+  server -.-> receive
+ end
+ classDef pending fill:#FFF3DC,stroke:#C28C32,color:#493712,stroke-dasharray:5 4;
+ class pages,domain,server pending;

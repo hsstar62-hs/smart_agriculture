@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { installPublicDemoFixture } from './demo-fixture'
 
 const greenhouseName = '运城番茄示范温室'
 
@@ -255,6 +256,24 @@ async function installAuthenticatedOpsFixture(
     }
 
     const url = new URL(request.url())
+    if (url.pathname.endsWith('/rpc/current_user_is_operator')) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: 'true',
+      })
+      return
+    }
+    if (url.pathname.endsWith('/rpc/current_user_is_operator_admin')) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: 'false',
+      })
+      return
+    }
     const table = url.pathname.split('/').at(-1)
     const greenhouse = {
       id: 'greenhouse-e2e',
@@ -325,6 +344,7 @@ async function expectMobileSidebarClosed(page: import('@playwright/test').Page) 
 
 test('demo dashboard renders at desktop size', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 })
+  await installPublicDemoFixture(page)
   await page.goto('/demo')
   await expectDashboardSections(page)
 
@@ -339,6 +359,7 @@ test('demo dashboard renders at desktop size', async ({ page }, testInfo) => {
 
 test('demo dashboard remains readable at mobile size', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 })
+  await installPublicDemoFixture(page)
   await page.goto('/demo')
   await expectDashboardSections(page)
 
@@ -382,6 +403,7 @@ test('ops page changes use a brief gradient cue and respect reduced motion', asy
   await expect(page.getByRole('heading', { name: '设备台账' })).toBeVisible()
   await expect.poll(() => routeAnimations.length).toBeGreaterThan(0)
   expect(routeAnimations.some((animation) => animation === 'ops-route-gradient:::before')).toBe(true)
+  await expect(page.locator('.ops-route-enter-active')).toHaveCount(0)
 
   const normalMotionCount = routeAnimations.length
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -416,6 +438,7 @@ test('theme switch plays a brief pixel-and-rim transition and respects reduced m
   await expect.poll(() => themeAnimations.length).toBeGreaterThan(0)
   expect(themeAnimations).toContain('ops-theme-rim-sweep')
   expect(themeAnimations).toContain('ops-theme-pixel-form')
+  await expect(page.locator('.ops-theme-switch-track')).not.toHaveClass(/is-animating/)
 
   const normalMotionCount = themeAnimations.length
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -435,6 +458,11 @@ test('authenticated ops navigation reports MQTT unavailable without overflow', a
   await expect(page.locator('.ops-current-title')).toHaveText('总览')
   await expect(page.locator('.ops-page-title')).toHaveCount(0)
   await expectDashboardSections(page, 'ops')
+  const pumpLinkage = page.locator('[aria-label="土壤水分与水泵联动"]')
+  await expect(pumpLinkage).toContainText('自动灌溉模拟')
+  await expect(pumpLinkage).toContainText('土壤水分 42%')
+  await expect(pumpLinkage.locator('.ops-pump-state')).toHaveClass(/is-unknown/)
+  await expect(pumpLinkage.locator('.ops-pump-state')).toContainText('水泵状态未知')
   await expect(page.locator('.ops-shell-overview')).toHaveCount(1)
   await expect(page.getByRole('navigation', { name: '运维导航' })).toBeVisible()
   await expect(page.getByRole('combobox', { name: '温室' })).toHaveCount(1)
@@ -503,6 +531,24 @@ test('authenticated ops navigation reports MQTT unavailable without overflow', a
   await page.getByRole('button', { name: '外观设置' }).click()
   for (const themeName of ['田野青绿', '日光暖白', '夜间墨绿']) {
     await page.getByRole('button', { name: `选择主题配色 ${themeName}` }).click()
+    const expectedTheme = {
+      田野青绿: {
+        id: 'field',
+        text: 'rgb(37, 49, 59)',
+        muted: 'rgb(93, 109, 120)',
+      },
+      日光暖白: {
+        id: 'daylight',
+        text: 'rgb(51, 52, 58)',
+        muted: 'rgb(104, 101, 93)',
+      },
+      夜间墨绿: {
+        id: 'night-shift',
+        text: 'rgb(229, 240, 230)',
+        muted: 'rgb(146, 166, 153)',
+      },
+    }[themeName]
+    await expect(page.locator('.ops-shell')).toHaveAttribute('data-ops-theme', expectedTheme.id)
     const severityContrasts = await page.locator('.severity-mark').evaluateAll((elements) => {
       const luminance = (color: string) => {
         const values = color.match(/[\d.]+/g)?.slice(0, 3).map(Number)
@@ -524,6 +570,23 @@ test('authenticated ops navigation reports MQTT unavailable without overflow', a
     expect(Math.min(...severityContrasts)).toBeGreaterThanOrEqual(4.5)
 
     await page.getByRole('link', { name: '设备管理', exact: true }).click()
+    await expect(page.getByRole('heading', { name: '设备台账' })).toBeVisible()
+    await expect
+      .poll(() =>
+        page
+          .locator('.ops-device-type-card')
+          .first()
+          .evaluate((element) => getComputedStyle(element).color),
+      )
+      .toBe(expectedTheme.text)
+    await expect
+      .poll(() =>
+        page
+          .locator('.device-table th')
+          .first()
+          .evaluate((element) => getComputedStyle(element).color),
+      )
+      .toBe(expectedTheme.muted)
     const tableHeaderContrast = await page.locator('.device-table th').first().evaluate((element) => {
       const luminance = (color: string) => {
         const values = color.match(/[\d.]+/g)?.slice(0, 3).map(Number)

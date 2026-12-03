@@ -1,0 +1,18 @@
+flowchart TB
+ subgraph source["已实现：模拟与本地输入"]
+  fw["ESP32 Wokwi 仿真固件"] --> publicBroker["公共 HiveMQ 测试 Broker"]
+  publisher["独立 Node 模拟发布器"] --> publicBroker
+  sample["本地样例发布器"] --> mosquitto["本地 Mosquitto 与 ACL"]
+ end
+ publicBroker --> receiver["wokwi-ingest 固定四指标校验"]
+ mosquitto --> bridge["mqtt-bridge 本地校验与入库后确认"]
+ receiver --> rpc["Supabase PostgreSQL RPC / RLS"]
+ bridge --> rpc
+ rpc --> db[("温室 / 设备 / 读数 / 告警 / 空间")]
+ auth["Supabase Auth 与私有授权名单"] --> rpc
+ web["Vue 3 工作台：轮询与操作"] --> rpc
+ db --> web
+ bridge --> health["仅本地 GET /healthz"]
+ health -->|"Vite 开发代理"| web
+ classDef boundary fill:#FFF3DC,stroke:#C28C32,color:#493712;
+ class publicBroker,health boundary;

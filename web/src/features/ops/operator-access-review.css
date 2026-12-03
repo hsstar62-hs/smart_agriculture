@@ -1,0 +1,342 @@
+.ops-shell .account-review-page {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.ops-shell .account-review-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--ops-border);
+  border-radius: 12px;
+  background: var(--ops-surface);
+}
+
+.ops-shell .account-review-description {
+  margin: 0;
+  color: var(--ops-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(13px * var(--ops-text-scale, 1)));
+  line-height: 1.6;
+}
+
+.ops-shell .account-review-summary {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: baseline;
+  gap: 6px;
+  padding: 8px 11px;
+  border: 1px solid color-mix(in srgb, var(--ops-green) 24%, var(--ops-border));
+  border-radius: 999px;
+  color: var(--ops-green);
+  background: var(--ops-green-soft);
+}
+
+.ops-shell .account-review-summary strong {
+  font-size: max(var(--ops-min-font-size, 0px), calc(14px * var(--ops-text-scale, 1)));
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.ops-shell .account-review-summary span {
+  color: var(--ops-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(11px * var(--ops-text-scale, 1)));
+}
+
+.ops-shell .account-review-tabs {
+  display: flex;
+  gap: 7px;
+  border-bottom: 1px solid var(--ops-border);
+}
+
+.ops-shell .account-review-tabs button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 13px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--ops-muted);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ops-shell .account-review-tabs button.is-active {
+  border-bottom-color: var(--ops-green);
+  color: var(--ops-text);
+  font-weight: 650;
+}
+
+.ops-shell .account-review-tabs button span {
+  min-width: 22px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  color: var(--ops-muted);
+  background: var(--ops-surface-soft);
+  font-size: max(var(--ops-min-font-size, 0px), calc(11px * var(--ops-text-scale, 1)));
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.ops-shell .account-review-tabs button:focus-visible {
+  outline: 2px solid var(--ops-cyan);
+  outline-offset: 2px;
+}
+
+.ops-shell .account-review-table-wrap {
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--ops-border);
+  border-radius: 10px;
+  background: var(--ops-surface);
+}
+
+.ops-shell .account-review-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.ops-shell .account-review-table-wrap th {
+  height: 42px;
+  padding: 0 15px;
+  color: var(--ops-muted);
+  background: var(--ops-surface-soft);
+  font-size: max(var(--ops-min-font-size, 0px), calc(12px * var(--ops-text-scale, 1)));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ops-shell .account-review-table-wrap td {
+  padding: 13px 15px;
+  border-top: 1px solid var(--ops-border);
+  color: var(--ops-text);
+  font-size: max(var(--ops-min-font-size, 0px), calc(13px * var(--ops-text-scale, 1)));
+}
+
+.ops-shell .account-review-email {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.ops-shell .account-review-status {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: max(var(--ops-min-font-size, 0px), calc(11px * var(--ops-text-scale, 1)));
+  white-space: nowrap;
+}
+
+.ops-shell .account-review-status.is-pending {
+  color: var(--ops-amber);
+  background: var(--ops-amber-soft);
+}
+
+.ops-shell .account-review-status.is-rejected {
+  color: var(--ops-red);
+  background: var(--ops-red-soft);
+}
+
+.ops-shell .account-review-reviewed-at {
+  display: block;
+  margin-top: 5px;
+  color: var(--ops-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(11px * var(--ops-text-scale, 1)));
+  white-space: nowrap;
+}
+
+.ops-shell .account-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ops-shell .account-review-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: max(var(--ops-min-font-size, 0px), calc(12px * var(--ops-text-scale, 1)));
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.ops-shell .account-review-button:focus-visible {
+  outline: 2px solid var(--ops-cyan);
+  outline-offset: 2px;
+}
+
+.ops-shell .account-review-button:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+.ops-shell .account-review-button.is-primary {
+  color: #fff;
+  background: var(--ops-green);
+}
+
+.ops-shell .account-review-button.is-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ops-green) 86%, #000);
+}
+
+.ops-shell .account-review-button.is-danger {
+  border-color: var(--ops-border-strong);
+  color: var(--ops-red);
+  background: var(--ops-surface);
+}
+
+.ops-shell .account-review-button.is-danger:hover:not(:disabled) {
+  border-color: var(--ops-red);
+  background: var(--ops-red-soft);
+}
+
+.ops-shell .account-review-button.is-secondary {
+  border-color: var(--ops-border-strong);
+  color: var(--ops-text);
+  background: var(--ops-surface);
+}
+
+.ops-shell .account-review-button.is-secondary:hover:not(:disabled) {
+  border-color: var(--ops-green);
+  color: var(--ops-green);
+  background: var(--ops-green-soft);
+}
+
+.ops-shell .account-review-feedback,
+.ops-shell .account-review-load-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--ops-border);
+  border-radius: 9px;
+  font-size: max(var(--ops-min-font-size, 0px), calc(13px * var(--ops-text-scale, 1)));
+  line-height: 1.5;
+}
+
+.ops-shell .account-review-feedback.is-success {
+  border-color: color-mix(in srgb, var(--ops-green) 26%, var(--ops-border));
+  color: var(--ops-green);
+  background: var(--ops-green-soft);
+}
+
+.ops-shell .account-review-feedback.is-error,
+.ops-shell .account-review-load-error {
+  border-color: color-mix(in srgb, var(--ops-red) 30%, var(--ops-border));
+  color: var(--ops-red);
+  background: var(--ops-red-soft);
+}
+
+.ops-shell .account-review-empty {
+  display: grid;
+  min-height: 154px;
+  align-content: center;
+  justify-items: center;
+  gap: 7px;
+  padding: 20px;
+  border: 1px dashed var(--ops-border-strong);
+  border-radius: 10px;
+  color: var(--ops-muted);
+  background: var(--ops-surface);
+  text-align: center;
+}
+
+.ops-shell .account-review-empty strong {
+  color: var(--ops-text);
+  font-size: max(var(--ops-min-font-size, 0px), calc(15px * var(--ops-text-scale, 1)));
+}
+
+.ops-shell .account-review-page .account-review-empty span {
+  font-size: max(var(--ops-min-font-size, 0px), calc(12px * var(--ops-text-scale, 1)));
+}
+
+.ops-shell .account-review-mobile-list {
+  display: none;
+}
+
+@media (width <= 760px) {
+  .ops-shell .account-review-intro {
+    align-items: flex-start;
+    padding: 15px;
+  }
+
+  .ops-shell .account-review-summary {
+    gap: 4px;
+    padding: 7px 9px;
+  }
+
+  .ops-shell .account-review-table-wrap {
+    display: none;
+  }
+
+  .ops-shell .account-review-mobile-list {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ops-shell .account-review-mobile-list li {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid var(--ops-border);
+    border-radius: 10px;
+    background: var(--ops-surface);
+  }
+
+  .ops-shell .account-review-mobile-heading {
+    display: flex;
+    min-width: 0;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .ops-shell .account-review-mobile-heading strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: max(var(--ops-min-font-size, 0px), calc(13px * var(--ops-text-scale, 1)));
+  }
+
+  .ops-shell .account-review-mobile-list p {
+    margin: 0;
+    color: var(--ops-muted);
+    font-size: max(var(--ops-min-font-size, 0px), calc(12px * var(--ops-text-scale, 1)));
+  }
+
+  .ops-shell .account-review-mobile-list .account-review-actions > button {
+    flex: 1 1 auto;
+  }
+}
+
+@media (width <= 400px) {
+  .ops-shell .account-review-intro {
+    gap: 10px;
+    padding: 13px;
+  }
+
+  .ops-shell .account-review-summary {
+    padding-inline: 8px;
+  }
+
+  .ops-shell .account-review-mobile-list li {
+    padding: 12px;
+  }
+}

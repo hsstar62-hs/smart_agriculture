@@ -4,6 +4,8 @@ import type { AuthService } from '../features/auth/vueAuthService'
 declare module 'vue-router' {
   interface RouteMeta {
     requiresAuth?: boolean
+    requiresOperator?: boolean
+    requiresOperatorAdmin?: boolean
   }
 }
 
@@ -16,11 +18,16 @@ export function createVueRouter(auth: AuthService, history: RouterHistory = crea
         path: '/ops/login',
         component: () => import('../features/auth/LoginPage.vue'),
       },
+      {
+        path: '/ops/access-pending',
+        component: () => import('../features/auth/OperatorAccessPendingPage.vue'),
+        meta: { requiresAuth: true },
+      },
       { path: '/ui-preview', component: () => import('../features/preview/UiPreviewPage.vue') },
       {
         path: '/ops',
         component: () => import('../features/ops/OpsLayout.vue'),
-        meta: { requiresAuth: true },
+        meta: { requiresAuth: true, requiresOperator: true },
         children: [
           {
             path: '',
@@ -42,6 +49,11 @@ export function createVueRouter(auth: AuthService, history: RouterHistory = crea
             path: 'integrations/mqtt',
             component: () => import('../features/ops/MqttIntegrationPage.vue'),
           },
+          {
+            path: 'account-review',
+            component: () => import('../features/ops/OperatorAccessReviewPage.vue'),
+            meta: { requiresOperatorAdmin: true },
+          },
         ],
       },
       { path: '/:pathMatch(.*)*', redirect: '/demo' },
@@ -57,8 +69,19 @@ export function createVueRouter(auth: AuthService, history: RouterHistory = crea
       return { path: '/ops/login', replace: true }
     }
 
-    if (to.path === '/ops/login' && auth.session.value) {
+    if (to.meta.requiresOperator && await auth.refreshOperatorAccess() !== 'allowed') {
+      return { path: '/ops/access-pending', replace: true }
+    }
+
+    if (to.meta.requiresOperatorAdmin && await auth.refreshOperatorAdminAccess() !== 'allowed') {
       return { path: '/ops', replace: true }
+    }
+
+    if (to.path === '/ops/login' && auth.session.value) {
+      return {
+        path: await auth.refreshOperatorAccess() === 'allowed' ? '/ops' : '/ops/access-pending',
+        replace: true,
+      }
     }
 
     return true

@@ -1,0 +1,1536 @@
+{
+  "files": [
+    {
+      "path": ".agents/skills/frontend-design/LICENSE.txt",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    {
+      "path": ".agents/skills/frontend-design/SKILL.md",
+      "sha256": "d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3"
+    },
+    {
+      "path": ".agents/skills/impeccable/SKILL.md",
+      "sha256": "98c9a92fa6bd4af75d02e0a36921adcd6e6ca044424933f4548f299f24c45717"
+    },
+    {
+      "path": ".agents/skills/impeccable/agents/impeccable_asset_producer.toml",
+      "sha256": "4dbdb0cfdc2466961da6b22d200f3ec7bf8bb47c27448a2e6e3c03cdbf589831"
+    },
+    {
+      "path": ".agents/skills/impeccable/agents/impeccable_documenter.toml",
+      "sha256": "4df1e09feae14414edb13c7c49b19b11861dbacba16426e93a828f700dfbada5"
+    },
+    {
+      "path": ".agents/skills/impeccable/agents/impeccable_finish_reviewer.toml",
+      "sha256": "0688c1c01766347d67037553d613076648dadca36e7b523f52e45fb260ace8a8"
+    },
+    {
+      "path": ".agents/skills/impeccable/agents/impeccable_manual_edit_applier.toml",
+      "sha256": "4b01f4eb8a49fb00bc88248735c3b5442beb1791ec71d98e6d203f268a24010b"
+    },
+    {
+      "path": ".agents/skills/impeccable/agents/impeccable_motion_reviewer.toml",
+      "sha256": "0067e7d3c4f52e8ff51ec94b960e2bed3917facdefee1ff91a4f1471fbd158b8"
+    },
+    {
+      "path": ".agents/skills/impeccable/agents/openai.yaml",
+      "sha256": "ce9967ad70f99cf04456f3347c266723c2fbbb600267d10a822b7cd20562c321"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/adapt.md",
+      "sha256": "fa68e46b9d163923717da6b3826782ded4a4d32434553994b5dd10bdf08d7399"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/adapt.native.md",
+      "sha256": "2455a2613e1fa29b986521c73cbad9424ccda70ef6cbe505779dbca5e16272a2"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/android.md",
+      "sha256": "43780abcf10ac12a569d98001ae38af2b337727a0f7ce66268246ac1d54b5d34"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/animate.md",
+      "sha256": "d314f507b836dcc0b71d8080f0a0677af3f45bf732dbcb06f398b76cdf15fe29"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/audit.md",
+      "sha256": "5d22e7c5d242f5aa966494fecd7d39af7542e592a9c6efbac1c7e067cba3c8f1"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/audit.native.md",
+      "sha256": "d57cb8a44fecd48fe60b47ea6b96c6d8f818a440bed7498317f9c716b1b1f424"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/bolder.md",
+      "sha256": "05b78fb0595e4d5afbf5f17470c84e89cf82f205fea3a6e9b6d8d779b7c4aab1"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/clarify.md",
+      "sha256": "173dd66abe65633910dcb04a51f40d6ff2a793f87088f022a02fc4cad24dd133"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/colorize.md",
+      "sha256": "bc5f71f1129d0f2c310d913d07c8dc609a1d25644121bd78c308f42d52a0b9e9"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/component-review.md",
+      "sha256": "10489e5265e49a4ef2737cd0e674c149ed41e1f703efe922e53ea3c91e833427"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/craft-floor.md",
+      "sha256": "62127d8e29b9967b0f8c67f5e68a35574fd2f42a773e341243db8531c09981e7"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/craft.md",
+      "sha256": "9205e222bc6565b37fb504ceec93233c2d2a456802b69d16e6b1c44723907c4c"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/critique-rubric.md",
+      "sha256": "ba070404e3f61c62b40c25a5d096b803825408de12a0fbb559b1587c89692866"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/critique.md",
+      "sha256": "8e880eb4bc4dc1f8546525be7eb2354a04df592be040b0b98afa664c228bf07c"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/degraded/asset-producer.md",
+      "sha256": "cf726ce0c7dd1005078fbf560745d4114afe363319648cc9de42d1536370d117"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/degraded/documenter.md",
+      "sha256": "5a175082e1357b20cbf25c965e18b520700aa441d9fdb76757cc43fc590b9305"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/degraded/finish-reviewer.md",
+      "sha256": "905e318d3664baae7ac01afa8d52446e8e9aff92ed549a582cd71f6569411ae9"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/degraded/manual-edit-applier.md",
+      "sha256": "357b19acc7ef688c337a4f020633a49db23c84620b13636f9ff20d3ab934df1a"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/degraded/motion-reviewer.md",
+      "sha256": "363003cd992724abdec08c30d54e79e33829d1938b5f875a7770be98d15e043f"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/delight.md",
+      "sha256": "098a891028ce59c212b747d3c70468dd750aff7053a703d1336045ed31e0da7c"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/distill.md",
+      "sha256": "dcf3b5ccf15d5d048114291129685faf9639d15f4def15ab0a68e4acdc1ef94a"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/doctor.md",
+      "sha256": "dbe7c264136a573af05c037e9ec0ce8868c613eaee32bfae31986b83bb859075"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/document.md",
+      "sha256": "226b55902f9404a8862090f9f273e699a6088fb87dd034600bf0850dbc06ea5a"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/extract.md",
+      "sha256": "5477ae97189e5c1236cee71a25a5ae50014429a5a2e6da28355c8021a6cdeddd"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/foundations.md",
+      "sha256": "0d39efab1603887e258c982cc979861e8dcf25b306d2fa74bd4c847886b41d56"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/generate.md",
+      "sha256": "0a91b6c22ec59bfd5c8372199f1113e7481b56e7acaa51b1bce74aa091d9e111"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/harden.md",
+      "sha256": "4167eb7fc456cdfe09ff0ac2dbcb5e59cee57e590137aab6cc8ec08aafb6d775"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/hooks.md",
+      "sha256": "6e4baca40d38a3829b5140b6f21c7cd30610c2ee11336966d758017fe94899f6"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/init.md",
+      "sha256": "f9cd7a947da13204bfce91bfa8721c7804fc56d71d9644c64d5907908fe42a9c"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/ios.md",
+      "sha256": "40c87038b5f75147a5952a96237acf312a327bf70c1bcd8e0a5f064625ae9668"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/layout.md",
+      "sha256": "0bc7d7971b3edf2acd0580e847458dc6d84129d90715b452799ace3bed815c7c"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/live-setup.md",
+      "sha256": "1b4178820b9ffe559cde6e3d63ac8a0cbab1e8aeb72e9ef4c6ef69e41aab436d"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/live.md",
+      "sha256": "4b1bf34fad075a7e783afcccbf25079ea7258e7fca05d9db62ba538bf78f9f83"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/mode-operate.md",
+      "sha256": "7a52dd7a94ee75f6ae89542c86a1b6e1d306812b16e0d9dbf12d4acad44d148b"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/mode-persuade.md",
+      "sha256": "21e78c8a77badb3f83290cd4577ed3b24bd4dd3b57136d7da75733d4f3ee9ac0"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/mode-read.md",
+      "sha256": "a569989e6a3d6453b4c45e9474e162a15cc54e11732ac6baa7990a6e7cccc0b5"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/new-work-comp.md",
+      "sha256": "77fd20eb13d49dd72fec28f3b1bb38a2bcac926bba1cdb6e84c3b2e26ed7a93e"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/new-work-world.md",
+      "sha256": "08cd6e82acda3d0045e3afbcba48b6226a3a250aaa0f61cafad2ef6c2ac6d950"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/new-work.md",
+      "sha256": "2b05021336891a8df57574657dee6663d8c5fca854ec9779ca5d7abc0904eda7"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/onboard.md",
+      "sha256": "fde093391d5b8ce6a68c99c60be993f14486ec6be0bc12415fdc93b39c56c192"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/operate.md",
+      "sha256": "a9d2203acd45ca33a13d5c68b02b23ed512425ac15f0e8438318ed124b43729d"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/optimize.md",
+      "sha256": "092c85e5a644e6e528aaff0f341ee1ed57e012c195162fef0a5fc97605f9bb73"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/overdrive.md",
+      "sha256": "ad0465df104431974d2cca39a910c84c72afad3addb1ddd4c8bf418dffdb653c"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/polish.md",
+      "sha256": "5bd75477cbde13311b879b02d89d1bf6c592a7045a6ba6e89d6959018066f7d0"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/quieter.md",
+      "sha256": "e3bfcb08302cf14347f2a09de6460b1ec8df12dbf2c7d8474bede9a159298c3a"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/region-map.md",
+      "sha256": "778cedc9199b407d3e23fa1041e38d548b00b1101a33517aa2a2eb299f9d0edc"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/routing.md",
+      "sha256": "77ae09542fbc10aa4e8b119d6fd19359908a47c13c30068d6a150bfdb50e3e10"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/shape.md",
+      "sha256": "a55f016c046cb6a27c55bd7f346375aeb506a755c4fbca19a5f92dbd42309c23"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/typeset.md",
+      "sha256": "f943b43e009cedb13e97ab3c44049950b905b36b4325cfefc2155ea810d1b626"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/visualize.md",
+      "sha256": "4a32d4f3eb29db217c210135680896f3e26907b2a9d53cc0126279116520af80"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/VERSION",
+      "sha256": "2622ca328c7b1324e68d4116c0765138da26de706f9945b903c20ea4e99d491e"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/command-metadata.json",
+      "sha256": "c6dcbeed7f13152205ca022c8f24d08683770835083f0a7325261c1c2d5f215c"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/data/font-index-failures.json",
+      "sha256": "835f19a0a3812f3652dd6979a2ce5597f654fd01f26e1b420b92d5f42b997ce4"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/data/font-index.json",
+      "sha256": "47edbdfaf27073c47033d1ac7dfee881be49e2dcbda7671d1157300481dde6da"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/engine-checksums.txt",
+      "sha256": "2f0ad0e6d2347b4bc741faea7214ed819769e2e41d523b7634cf4c02c3fc47f4"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/impeccable",
+      "sha256": "4d405a06b9f13f0f92d08d4aa82cd66106a131b7d3dd5855531d09a6430db910"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/impeccable.cmd",
+      "sha256": "67a39557950acc624113e4db011033f278dc98da1fbbabd5a82ec2153fc135ce"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/live-browser-dom.js",
+      "sha256": "4b379aff87ce0f485008a2b6a0dc711d00a869f5cf0ec2459279d6364fbf0c9e"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/live-browser-ignores.js",
+      "sha256": "ba8905ab865fde5162e34fc17eb80eba26cc990b319b14a6eed6ca89fd491897"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/live-browser-session.js",
+      "sha256": "e042339a54d4521fc47555b602013ed5b51410ec9d7d8878d99a526f5f237f68"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/live-browser.js",
+      "sha256": "3d2a723589f9d4caeca2a96ea1d0f5a4a595a35426dbd0ea1688d78159cd099a"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/modern-screenshot.umd.js",
+      "sha256": "bb36665889124a0b6e15f16045265737449c3bdcf2712cdb08af3cfa01563e2b"
+    },
+    {
+      "path": ".agents/skills/webapp-testing/LICENSE.txt",
+      "sha256": "bc6b3af2f331cbc7fb0da1344efb2cbe5877a31498b4d70dbc7000f3405a1362"
+    },
+    {
+      "path": ".agents/skills/webapp-testing/SKILL.md",
+      "sha256": "51b7349e77ec63b7744a6f63647e7566a0b4d2e301121cc10e8c2113af6556a2"
+    },
+    {
+      "path": ".agents/skills/webapp-testing/examples/console_logging.py",
+      "sha256": "ea46877289acb82da7e7ce59d0bc37c8977cd57e2a006d0c88d7a1c625bf95da"
+    },
+    {
+      "path": ".agents/skills/webapp-testing/examples/element_discovery.py",
+      "sha256": "d63c89604a22f8845d724e95dda45db49b1bf57c25ce0a83afbb7b8da3d402f0"
+    },
+    {
+      "path": ".agents/skills/webapp-testing/examples/static_html_automation.py",
+      "sha256": "9d533aafb875ee3ab8b8ebf8f5b9003ac8d999da3d09b285cce252e623140064"
+    },
+    {
+      "path": ".agents/skills/webapp-testing/scripts/with_server.py",
+      "sha256": "b0dcf4918935b795f4eda9821579b9902119235ff4447f687a30286e7d0925fd"
+    },
+    {
+      "path": ".codex/hooks.json",
+      "sha256": "57ec2302c0eacfd0de2e7940a9584e7f8221e9b555c5a23fd06dd5a6b156188f"
+    },
+    {
+      "path": "docs/deployment/turnstile-auth-setup.md",
+      "sha256": "ea125ed7c47ded444d2aeff73a3e9b486b072ca2418577fed4ecb2afd118a708"
+    },
+    {
+      "path": "docs/guides/个人模块开发指南/01-郝帅-组长与STM32端侧采集.docx",
+      "sha256": "0bf95209e25810679bda51b799ce049210a25750ce737310b8c6e8dbc83b7c54"
+    },
+    {
+      "path": "docs/guides/个人模块开发指南/02-蔡思成-边缘ZigBee与网关汇聚.docx",
+      "sha256": "266b338b98ac5989a745a349a14152ab0bd4ddda3d0268c78c411f517e51008a"
+    },
+    {
+      "path": "docs/guides/个人模块开发指南/03-曹可扬-MQTT网络Broker与ACL.docx",
+      "sha256": "bfd5d9e850b6f85b0e8c30c83d55bf7487cb28c402a755987acf7988ff179bb4"
+    },
+    {
+      "path": "docs/guides/个人模块开发指南/04-景秋月-网关MQTT发布与贯通联调.docx",
+      "sha256": "ffe41d4beec5acb7e79235327f7a609454a7d696c7ba953007f40d95ca288860"
+    },
+    {
+      "path": "docs/guides/个人模块开发指南/05-秦鸿凯-Supabase数据与Node接入桥.docx",
+      "sha256": "2f87339acde93cf11354d3dc2c3b970b61c9add3e26e3db7bf5d116e2ff62882"
+    },
+    {
+      "path": "docs/guides/个人模块开发指南/06-杨皓钧-Web运维工作台.docx",
+      "sha256": "970585b231bd67b3c0ef6a29be5ba414c062d8f4f541570657012cdb7c004567"
+    },
+    {
+      "path": "docs/guides/个人模块开发指南/07-王喆-认证权限与平台安全.docx",
+      "sha256": "e06cd89f7110c554be34217beea7a2b370abb9dcb131013874470c20bdd91716"
+    },
+    {
+      "path": "docs/guides/个人模块开发指南/08-周巍-台账农艺参数与告警运营.docx",
+      "sha256": "d41a1dc3db57a3ff94d5f498aad88099f8d0fbdd484019fa06e70e93d86efd60"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-30-racknerd-staged-deployment.md",
+      "sha256": "6d05f6107539044ca8e8f8a6b231edf283e5ff0626cf5a4188a64aecedc03bfd"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-30-turnstile-email-otp-auth.md",
+      "sha256": "936eb5756e1473e415f2228c02bf6cff9a29f299191230b1ec6065b1c646ab10"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-01-operator-account-review.md",
+      "sha256": "46f678f242d9929cb73d596714cf741da9e878e9bb49756db5c59aa2fce4e2c3"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-02-cloud-simulated-alerts.md",
+      "sha256": "6371921a44cf38c35badb8987f30074a14749ca91c8af528a68bc989fb0beae8"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-02-overview-pump-simulation.md",
+      "sha256": "ce717e13ea2cdc279ae6f5287f8da1c519bae8e86947fed5f47d4c627598976b"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-02-realistic-greenhouse-simulator.md",
+      "sha256": "a5269a683d894a045dfa1f40ae617edc61554b2112c4480749e350b76595a3eb"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-29-ops-live-trend-alarms-mqtt-design.md",
+      "sha256": "5f9b1a1e93583ced50a87a613912611956425bf65b66a717d94f298e5196cbe0"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-30-turnstile-email-otp-auth-design.md",
+      "sha256": "18a469af93231fffb6cd4d8a68b7958dd2afb79707d83385f837143f0545fab5"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-12-01-operator-account-review-design.md",
+      "sha256": "1098908069788707f5afce05b62be72210272936ec78688253b5fa9309bc4d17"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-12-02-ops-greenhouse-simulation-alerts-design.md",
+      "sha256": "80ad075d067afd117ec9e3f20437e89f2060cdfed26ce97ec8eeaf12bdd4829c"
+    },
+    {
+      "path": "services/wokwi-ingest/.env.simulator.example",
+      "sha256": "ed1b05818b2136985ceb3572058211b81f90db0fcee45a8066ab467f92cfddf7"
+    },
+    {
+      "path": "services/wokwi-ingest/src/simulatorPublisher.test.ts",
+      "sha256": "5afdab0c8353c83dfb1a9f47bb84e717f27bd0614c98e7f0f7bd764b42dff5e4"
+    },
+    {
+      "path": "services/wokwi-ingest/src/simulatorPublisher.ts",
+      "sha256": "e45acbc46b1d048a817604fc413c698f24b19636578e1cef285a724fd8d054b4"
+    },
+    {
+      "path": "skills-lock.json",
+      "sha256": "eccec157c990b678844762e7ea1018fecc6a4adeb247c20d0abdff6b3d5b215c"
+    },
+    {
+      "path": "supabase/migrations/20261128000000_schedule_demo_telemetry_cleanup.sql",
+      "sha256": "47fc8fd791a77c27bdfd8eccc938ac967954f8cb256fd76c33883120b56d2b04"
+    },
+    {
+      "path": "supabase/migrations/20261130120000_public_operator_access_status.sql",
+      "sha256": "7dc79bded8f4b80c0d41ce7a581cc119bffa2a1245cf68fd1342fb0de7fb736d"
+    },
+    {
+      "path": "supabase/migrations/20261201000000_operator_account_review.sql",
+      "sha256": "01656150156dde912c8da56e86b06874358948b52f635cb3d04d9cada7f5afd4"
+    },
+    {
+      "path": "supabase/migrations/20261202000000_simulated_alarm_lifecycle.sql",
+      "sha256": "cb6ee7a0694f6b110c7d5d3859c1fb07cde0de72bbaa496cd1d18ddfbee6002d"
+    },
+    {
+      "path": "supabase/tests/operator_account_review_test.sql",
+      "sha256": "cce532ed49f137d109584233e27a411c21aba1e81fec84c5b090a12297687aaa"
+    },
+    {
+      "path": "supabase/tests/tomato_simulated_alarm_lifecycle_test.sql",
+      "sha256": "61d44d5ff35508795878e87075d0114c3687fa37fa5f67507e6b317e31ddba52"
+    },
+    {
+      "path": "web/e2e/alarms.spec.ts",
+      "sha256": "e96605e23099920dcb62990052e9c376872dcf53fad21d49331e0b162c464400"
+    },
+    {
+      "path": "web/e2e/demo-fixture.ts",
+      "sha256": "64ae329ab4d5ef98ac11c77bdff78abf8ea3670154ce53106409e00560a61756"
+    },
+    {
+      "path": "web/e2e/operator-account-review.spec.ts",
+      "sha256": "527955e357bb87916111d94a8f74ae26f7ec8cf2893951a04fceccdc96f98b65"
+    },
+    {
+      "path": "web/output/ops-automation-demo.html",
+      "sha256": "1734d6efb21a600700d912bb9332f91b273dfbc37b5b292acafebfddd7c79f8b"
+    },
+    {
+      "path": "web/output/playwright/ui-preview-space.png",
+      "sha256": "7f408afec58910d7f4344172da13e01cdf4e3d6323a734d1bdf70c22e0710f09"
+    },
+    {
+      "path": "web/src/features/auth/OperatorAccessPendingPage.test.ts",
+      "sha256": "0aa204554925b330067028c454718bb8d296528c772d8fa9773baa39ea374c98"
+    },
+    {
+      "path": "web/src/features/auth/OperatorAccessPendingPage.vue",
+      "sha256": "dd3545f69dc7095df0fcde634e8d211f77ba94eec0b6a4a7dfdd00819ff3227e"
+    },
+    {
+      "path": "web/src/features/auth/TurnstileChallenge.test.ts",
+      "sha256": "05628529b21770563c619838c01345cff14cb94372f9664080f4d5e4eb65100f"
+    },
+    {
+      "path": "web/src/features/auth/TurnstileChallenge.vue",
+      "sha256": "584fb8d9029a5668591e168c8f246db832712b3fda105803f0f2f1d10b788d7b"
+    },
+    {
+      "path": "web/src/features/greenhouse/pumpControl.test.ts",
+      "sha256": "62114db30081144a688e11658bf480ffd81511ea0ec67c7fd7b002daa47e373e"
+    },
+    {
+      "path": "web/src/features/greenhouse/pumpControl.ts",
+      "sha256": "87d869a806235a6929cc7df95874d3a2f70b1f65a14986b14a1a9de5bbab937e"
+    },
+    {
+      "path": "web/src/features/ops/OperatorAccessReviewPage.test.ts",
+      "sha256": "ef590bd80316b1e934d453c0107e96167f829219a99e5add7565361d48917689"
+    },
+    {
+      "path": "web/src/features/ops/OperatorAccessReviewPage.vue",
+      "sha256": "93b0d1f60bc83b24275fb90d9b5a06d95453ca9488e240f70ec56a55802f0b1e"
+    },
+    {
+      "path": "web/src/features/ops/operator-access-review.css",
+      "sha256": "fd2dfa8d02d06c6cfa6d37f51cdf67c26a0cb4308939f51966f7017e022fa6c6"
+    },
+    {
+      "path": "web/src/features/ops/operatorAccessReviewService.test.ts",
+      "sha256": "13d944bb1f6b9b2c8d11c693eace08bb0cf75aaf5ba417023ce62f43d309bec8"
+    },
+    {
+      "path": "web/src/features/ops/operatorAccessReviewService.ts",
+      "sha256": "b75624325d666277bf6ab3d5275ca9177efe90843c86303941499f543d5e9ec9"
+    },
+    {
+      "path": "番茄智慧农业系统模块个人开发指南.docx",
+      "sha256": "ea009ad99ad2d61b08d8f4b54503614a7dadab21019812647ad364fec9570a69"
+    },
+    {
+      "path": ".editorconfig",
+      "sha256": "49e53afa4ae47ecc7446a8b471792dbbc91575262b3d3b161b063801aa096f5f"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "95280eb62aeaaf1f5d5c24ceb16dae5c6d012ddb52d21db02b65d1dd55a0ee41"
+    },
+    {
+      "path": ".prettierignore",
+      "sha256": "4bffa9849a1dbc9659f3a958b5226312bdc336f482b23690d5af1579565af0b0"
+    },
+    {
+      "path": ".prettierrc.json",
+      "sha256": "432b1ab5491719092385a6f687e58600a2bf97f57ad91f805920f5dec16af651"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "2bc460d181edffca8c92a108e6bfb75bf29b434b80f4c4ed686d014a00d0650e"
+    },
+    {
+      "path": "README.md",
+      "sha256": "b47ee918a0a828b63cf9fa9b99a49f1b9950f39953f619ed39b40ac059ffa599"
+    },
+    {
+      "path": "docs/research/greenhouse-sensor-placement.md",
+      "sha256": "0b25aa35f69b2a5f376cd81cc1677cb47bb942f3fe5e231732687e0fdc6240d2"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-11-tomato-supabase-data.md",
+      "sha256": "fee5a212dfe2ecf1974b5b616af6d47c8365faa060db0aa5bbc808eaf8ed2e1e"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-12-tomato-dashboard-frontend.md",
+      "sha256": "4b5c4745a0dde3d718eebbc33f5add18d9f2129fbc83ce4ca6917e495606cbad"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-13-tomato-mqtt-ingestion.md",
+      "sha256": "c26610bd0f5fea917712d3e85fe29a6319d3887dc3f0024aeebf340616b81d11"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-13-tomato-operations-frontend.md",
+      "sha256": "aab2b25494fd27ebe49fc11f72d5ffa88d2fcd5e57844873b9fc6efdb8c85432"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-17-tomato-report-refinement.md",
+      "sha256": "6e42efa4dfd5c744ab1efa32b84cdb97a2136e4ac2a163ead4d71503d71c79c6"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-18-project-code-formatting.md",
+      "sha256": "af650893c0661229e4dff179597fce72df479297831346723940d933fffa8ed2"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-18-tomato-greenhouse-simulation.md",
+      "sha256": "a058726fcf0bd00925c0d318301e1734710fde8412269cf0270ae8d27726b5f7"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-19-greenhouse-persisted-simulation.md",
+      "sha256": "9e510ff226771d8409dda045c68ba749a567af661832849a2ecda67ec0f51f62"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-19-greenhouse-workbench-ux.md",
+      "sha256": "53421d38a035b8e1d5b6065cb29544bafe9cf494dac6c3d54589d6f777ae215b"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-25-agriculture-six-ui-preview.md",
+      "sha256": "1eb53fd4a0705eae7de1f9bd5f75bc59b8d4b077c09ed46d5a2a6ea1e6f3079e"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-25-real-ops-scada-theme.md",
+      "sha256": "f74f74d8a13772d75dc8389787d8fb6e6b796ae2674a754c6670e512d27afa73"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-26-art-design-pro-frontend-migration-baseline.md",
+      "sha256": "a99417ea7b71b184182152323b27ef84d87aa9291f39e49e5175253d726412d1"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-26-art-design-pro-frontend-migration.md",
+      "sha256": "370dc6d311e4701946df32e682e94363fc3bbfa95f53e56e9a6f171c00e2c9d5"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-26-ops-workbench-commercial-ui.md",
+      "sha256": "0af002c4f25a475bcac545e3664bd0ba8bf01e7f7a31f44929bafd88323718ca"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-27-esp32-wokwi-simulator.md",
+      "sha256": "96c54f3eff3cafe4b0e812e02d79f1ab6dec4d3d66621bddbcc205cc3a624ade"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-27-ops-overview-visual-refinement.md",
+      "sha256": "d7efe11f56735cc2dd5b234ec0f291dabf33ee0288061ba0cbcecbc002c6bf7b"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-27-ops-workbench-unified-visual.md",
+      "sha256": "f5e1432e1e2482ee641b75c42010885357421f1190af86f121bd78da8109e0ff"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-27-wokwi-supabase-ingestion.md",
+      "sha256": "59bf637305acb002694b608a7838949b617384288d9d06733a71416b0dd35976"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-28-local-test-reliability.md",
+      "sha256": "68eec635f9370b5110db2c746ed2a5917525303e7c66c411579b3caa77bb9bd8"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-02-racknerd-simulated-telemetry.md",
+      "sha256": "1abc00f0e4e96afd367ec17e9d1b73e975fa5bde7ab3627628b84c3d53e09aec"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-11-tomato-supabase-data-design.md",
+      "sha256": "fedeee9585077a91430f1f6ff5221f963af79dbac2d3f5f03adc85e6ffc918b1"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-12-tomato-dashboard-design.md",
+      "sha256": "4dd07fd39cfbfaa8a899f19760b115182f3da98a404ddde4f2e0cff686ea68ad"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-12-tomato-mqtt-ingestion-design.md",
+      "sha256": "2d79e6360fe849cdc73644e76bd075c04693409edd45142ac6e01d9f27b76133"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-12-tomato-operations-frontend-redesign.md",
+      "sha256": "1215606bdd370e4270addf21d030f44e58481b23003a102637827f492fd49506"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-17-tomato-report-refinement-design.md",
+      "sha256": "8c1153000c9c88012212d2fe2d0ec41c9d6a49b971ed073719b20bc357a95270"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-18-project-code-formatting-design.md",
+      "sha256": "7871adf8752e8459230d9d9121bce54365cc1023b917259c41c5c885e2d4606c"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-18-tomato-greenhouse-3d-simulation-design.md",
+      "sha256": "194a93eb2f761e246fe2b59df34604418e0b61afb197b434c7f639e9f55f5dd8"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-19-greenhouse-persisted-simulation-design.md",
+      "sha256": "b22f4261c5873153d4ce668cfdb74e72af9650602b36040031f03111b91f1174"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-19-greenhouse-workbench-ux-design.md",
+      "sha256": "6a74cbc4975c65fa2853c58ebdb5020bbae2d774d04ef6ad446fc1c691582c02"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-25-agriculture-six-ui-preview-design.md",
+      "sha256": "19b2c00e7a95535bc6a771318cb9f52c44ab3fcbc3a1c2f24eeac030ff4cce61"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-25-real-ops-scada-theme-design.md",
+      "sha256": "ead2c14aec8f6c6d5c94cbf109b43840eebe971636d2c1e8b22d27c7d9c1ad65"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-26-art-design-pro-frontend-migration-design.md",
+      "sha256": "6083225fc9f27e8c66ceb13cea9da5a451f80d666b5c084eedb6e4530bdb3526"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-26-art-design-pro-ops-design.md",
+      "sha256": "577b9b24347442eabefd694b102d3c5e89e9aade3df21b0eca34888a418ab3e5"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-26-ops-workbench-commercial-ui-design.md",
+      "sha256": "852dfe333388dd79e4998c6beb92588fe4e97f0eab6961aacef2db36948d124e"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-27-esp32-wokwi-simulation-design.md",
+      "sha256": "f29565be08458e894c5a3018a49ae4375c187607b6718801f442a0091fc0f82b"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-27-ops-overview-visual-refinement-design.md",
+      "sha256": "c3d21f6501bf6e8cf1006156afd528a59e572372ac714528345c37ed84ac6aa8"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-27-ops-workbench-unified-visual-design.md",
+      "sha256": "dd2990fd20213ec2879b9c3d1e83f10374990c8d52e67176563530620a8329e9"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-27-wokwi-supabase-ingestion-design.md",
+      "sha256": "4895254576d146604be22b9cd806f80836b4b40c8a1b84a8ec5c39da34d91aab"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-28-local-test-reliability-design.md",
+      "sha256": "94aefbf3c479797d316d2204e97b4b6a6305f81169d6c6739df9ec0a147a4af9"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-12-02-racknerd-simulated-telemetry-design.md",
+      "sha256": "167732eca1af2e7048626d2951cad1c5e61275f80b548f8cd7fb33ac6a54c564"
+    },
+    {
+      "path": "infra/mqtt/.gitignore",
+      "sha256": "a52e7c3aa73a3ba34a3fb467d1a1697f4d6c1aa9a5dfd966d8e269c0722e81f4"
+    },
+    {
+      "path": "infra/mqtt/compose.yaml",
+      "sha256": "c79a5c91798c3cdc1573965d6a8c9f5c29b69e07db2dd91a58758e878eabe1f5"
+    },
+    {
+      "path": "infra/mqtt/config/acl",
+      "sha256": "02b010233d39d517b87901932c8d41c46ffb794c65cc4f0f520a0d7ffbb10103"
+    },
+    {
+      "path": "infra/mqtt/config/mosquitto.conf",
+      "sha256": "7da53030c8d49b4fe746c07be19614c7a8d88997c3c61d8b671d3ce02de61b51"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "29ce20d5c933ecd1776fceb6250fa9a522759a8b1806ad468674ecf92cf7fa90"
+    },
+    {
+      "path": "package.json",
+      "sha256": "5d605d81aa431231451a3bea2ddfce7cf2f5040480675b8935d1d289b9f829d4"
+    },
+    {
+      "path": "scripts/format-project.sh",
+      "sha256": "c53dacb0dd13629af8be501e7cb961c8c65f1f5e0147071322818581d4ac19dc"
+    },
+    {
+      "path": "scripts/test-format-project.sh",
+      "sha256": "e2116a837dd9200132fed15b30e6d6715ac038f93ee00e3ec590e83eaaed2294"
+    },
+    {
+      "path": "scripts/test-start-local.sh",
+      "sha256": "db9bcb0e27a460b40c196c6851193ddc3c11170ee3efde140f09170691da6581"
+    },
+    {
+      "path": "services/mqtt-bridge/.env.example",
+      "sha256": "b7abbd2d4400978efd8aff6b6093bb685a8b046ddc6b93bf0d5f3ac9e693894f"
+    },
+    {
+      "path": "services/mqtt-bridge/.gitignore",
+      "sha256": "c5879ad7233c3469546dc06aaa6fdee5e7055e2cfbf6f181460f7814d6d30752"
+    },
+    {
+      "path": "services/mqtt-bridge/README.md",
+      "sha256": "b8c19a194e52b340a617411bada9b8c7adaddcc60c12231a6c870625441d9089"
+    },
+    {
+      "path": "services/mqtt-bridge/package-lock.json",
+      "sha256": "c425caba74211f6be93f2d58330b8be95045fad2b28f105d4246e0319cf63c21"
+    },
+    {
+      "path": "services/mqtt-bridge/package.json",
+      "sha256": "c16405bd0263a4045440808f70be66e1c0cd882b280808ea3e839193ca8c6d1d"
+    },
+    {
+      "path": "services/mqtt-bridge/scripts/configure-local-env.test.ts",
+      "sha256": "4adef1c037cdf014df7997b5eabef10e0cf881c4f5469d50f0a7e828166a59f7"
+    },
+    {
+      "path": "services/mqtt-bridge/scripts/configure-local-env.ts",
+      "sha256": "2fc3a3c3bae639a7e0545ae212551119a4a4276db81363ef865b902106a47e70"
+    },
+    {
+      "path": "services/mqtt-bridge/scripts/init-local-mqtt.sh",
+      "sha256": "25fe21c147236d6e1b60aae0a76ba2d8d6d5eb5b409c292ca640d475aa12a015"
+    },
+    {
+      "path": "services/mqtt-bridge/scripts/init-local-mqtt.test.ts",
+      "sha256": "7ecd2ba4004764df2d746293cb0f096076bd679a2707f3cb99fba1f8b76be168"
+    },
+    {
+      "path": "services/mqtt-bridge/scripts/publish-sample.test.ts",
+      "sha256": "0114fbb658f65fc0b80095191da5d0974268eb1cf352718911746fa4fde0ec5a"
+    },
+    {
+      "path": "services/mqtt-bridge/scripts/publish-sample.ts",
+      "sha256": "7aa189907cf4f8a28b53bdca4d068aac2af31cd667015b75177f4817cb5d971e"
+    },
+    {
+      "path": "services/mqtt-bridge/scripts/test-integration.ts",
+      "sha256": "0748768309dd1c524af1584bb44f4f230c096328af5105fc3e84ecbcb235ffa8"
+    },
+    {
+      "path": "services/mqtt-bridge/src/contracts/schemas.test.ts",
+      "sha256": "6eed61cd680d48cfb3f2b8120be2930ef1528b108612c69aa1c7cfb8bb198602"
+    },
+    {
+      "path": "services/mqtt-bridge/src/contracts/schemas.ts",
+      "sha256": "10468d8aaf3a50eb6fb9c19ba03d0186e2f68a0e593a5689973f1532f5983a6a"
+    },
+    {
+      "path": "services/mqtt-bridge/src/contracts/topics.test.ts",
+      "sha256": "453dc7bfc53b45edc9be4bb9a969190bbf9b5aeeda6de7f7976e9755d614c870"
+    },
+    {
+      "path": "services/mqtt-bridge/src/contracts/topics.ts",
+      "sha256": "e6bdda955f53c01d629a7270b13c240254f114bd8aa7afee567e53279be117e0"
+    },
+    {
+      "path": "services/mqtt-bridge/src/health.test.ts",
+      "sha256": "f46352712659ed7f0230c01d60ed14d5c0b72870c55682b639771588f81f1d94"
+    },
+    {
+      "path": "services/mqtt-bridge/src/health.ts",
+      "sha256": "e6e9efca33a21f1002e1e80ed6d0c8c475135701e30e274284e32824ced84cd1"
+    },
+    {
+      "path": "services/mqtt-bridge/src/ingest/handler.test.ts",
+      "sha256": "ca50dd8c2e754430c3d1f590a3455d7e54875ca203c7c55133faa551ab543130"
+    },
+    {
+      "path": "services/mqtt-bridge/src/ingest/handler.ts",
+      "sha256": "7d3f7c8c84f0498cd49b6ecbc0c208cf5556d5da679bce1d722b765903595c4e"
+    },
+    {
+      "path": "services/mqtt-bridge/src/ingest/supabaseIngest.test.ts",
+      "sha256": "d74d718ef7fb6649f38f2d45339271a98c8463f2746840f1cafcea52a5c6f2eb"
+    },
+    {
+      "path": "services/mqtt-bridge/src/ingest/supabaseIngest.ts",
+      "sha256": "8f7910e9f8058742768a5e5367e80cb41c235a09d0ba512dd124211f89eca812"
+    },
+    {
+      "path": "services/mqtt-bridge/src/integration/localFlow.e2e.test.ts",
+      "sha256": "7dd1348d5aeb6929d2fd55161b4cc2381f05a17d19da54e364ee090afb540bd4"
+    },
+    {
+      "path": "services/mqtt-bridge/src/integration/localFlow.test.ts",
+      "sha256": "53a635a8ee0b1f28bbc53b8e67423753c91f353bde2b08057522738a3bb9851c"
+    },
+    {
+      "path": "services/mqtt-bridge/src/integration/localFlow.ts",
+      "sha256": "3ac042b2df90280f650ccb918556eb39347e08deddacd9d7f363b6b390ce7a6a"
+    },
+    {
+      "path": "services/mqtt-bridge/src/main.test.ts",
+      "sha256": "d5589ea4f09e50ec684bb820917549656f6063bea0202018d3d19aca634f2678"
+    },
+    {
+      "path": "services/mqtt-bridge/src/main.ts",
+      "sha256": "ef12447ec0660a542284b4eb02bbc980aa6bcfdffce9dce49d88938392104f56"
+    },
+    {
+      "path": "services/mqtt-bridge/tsconfig.json",
+      "sha256": "3a625f16c6357071fc92fd526fa7d2ee0009e475a96f1e433b73d3e9ca199258"
+    },
+    {
+      "path": "services/wokwi-ingest/.env.example",
+      "sha256": "42553ebf3d628ba6b8392864e62f1edfa73e58306717e25bdfb7af56e9a2dc18"
+    },
+    {
+      "path": "services/wokwi-ingest/README.md",
+      "sha256": "2829b2066a5fb607e11c8bc3500a4b1552184a6a9f5c21de0ac6a303925c4cf9"
+    },
+    {
+      "path": "services/wokwi-ingest/package-lock.json",
+      "sha256": "ccad673f6e415b5da8cf1c773b9e97db1229ea2a8c2a2e7af6cad3e1f596ecf3"
+    },
+    {
+      "path": "services/wokwi-ingest/package.json",
+      "sha256": "bfac6c045666b39c24a9db23b46f4bedbc10f982010a45a4ee54e178a1702df2"
+    },
+    {
+      "path": "services/wokwi-ingest/src/contracts.test.ts",
+      "sha256": "65d65c9ae964e8afc4ae9a7cf60fe765c019e4da9aa0d88af285f947012a64a6"
+    },
+    {
+      "path": "services/wokwi-ingest/src/contracts.ts",
+      "sha256": "8e158faaab2215f1fafb153ce94d4889d4d78424f83bdeece29c58536c6d66b6"
+    },
+    {
+      "path": "services/wokwi-ingest/src/ingest.ts",
+      "sha256": "d08a2123423bbe698d59e67d0dc3cc3e0dcc185d6b4babeee0bcebb84549ac09"
+    },
+    {
+      "path": "services/wokwi-ingest/src/main.test.ts",
+      "sha256": "81597167799d1fccc1624310cf17c50092a649082bbe7ed284fa2c3d95fb8636"
+    },
+    {
+      "path": "services/wokwi-ingest/src/main.ts",
+      "sha256": "d95c360bfa5d0e35abbbda3c934f429144c30b031aebac51636b334abd9abda9"
+    },
+    {
+      "path": "services/wokwi-ingest/src/supabaseIngest.test.ts",
+      "sha256": "aeb8f8684004695fc9e097c218b4410e6a0d3116070d7f87a80a1d487d152d38"
+    },
+    {
+      "path": "services/wokwi-ingest/src/supabaseIngest.ts",
+      "sha256": "78c2b96afad66837cb8dff132259c4567b7f6e84d4d7c1f4a102a99fc967cd35"
+    },
+    {
+      "path": "services/wokwi-ingest/tsconfig.json",
+      "sha256": "3b949b8f76bba8ad0c972582d5eebfee984b4b377e1fcdb852755e44a489c843"
+    },
+    {
+      "path": "simulators/wokwi-esp32/.gitignore",
+      "sha256": "020c2606e8ed484089c2083e0be438b9d0736bee1558a6b76af0d58bd23f69cf"
+    },
+    {
+      "path": "simulators/wokwi-esp32/README.md",
+      "sha256": "e2992f14deef4d6fc9baf9ad4675c81d3dde0d03eb87d9a851f2e496efd6357f"
+    },
+    {
+      "path": "simulators/wokwi-esp32/build.sh",
+      "sha256": "40edf1af0bee1e7a493a28116a7c899e1b0d96b1ebca78f34e21b2766a5f360d"
+    },
+    {
+      "path": "simulators/wokwi-esp32/diagram.json",
+      "sha256": "82aa4494feba90c886b8620403fc418ca00136ab421b2f2394cc216b63701185"
+    },
+    {
+      "path": "simulators/wokwi-esp32/libraries.txt",
+      "sha256": "e0623754b667698ffd5af5c106d6220330eee068dbad2cc7f137ca8e17d57697"
+    },
+    {
+      "path": "simulators/wokwi-esp32/src/telemetry_model.h",
+      "sha256": "d6d692de9c65d52c7c706e6feb2281580ebe4aaa745d691f06a0cbb3f8310772"
+    },
+    {
+      "path": "simulators/wokwi-esp32/tests/run.sh",
+      "sha256": "123d7a19fbb8cfbb4314767bccf021ab7fd8b8da87e5c585629f3239dfa816dd"
+    },
+    {
+      "path": "simulators/wokwi-esp32/tests/telemetry_model.test.mjs",
+      "sha256": "35aa139d36da80841b28a790812b1eac0a9c9f6d4b4e6b0451de40e98fcd45ca"
+    },
+    {
+      "path": "simulators/wokwi-esp32/tests/telemetry_model_fixture.cpp",
+      "sha256": "17b48d28a67bacd03c3953fa41566d418245cd183b3379079fcc97bcc4c8142c"
+    },
+    {
+      "path": "simulators/wokwi-esp32/tests/wokwi_project.test.mjs",
+      "sha256": "4f455cadf95d4bb49e0379032309127af1044ef49e5b7027152d8eef31c985ea"
+    },
+    {
+      "path": "simulators/wokwi-esp32/wokwi-esp32.ino",
+      "sha256": "26ec71c541462cadf30a54af07ca5059cce312196cd3a0ec3781e1d712bdeed7"
+    },
+    {
+      "path": "simulators/wokwi-esp32/wokwi.toml",
+      "sha256": "5654e18627a256ea9dd2bda5bbdd2020b6dda844276d5465306aee3ee3a0c838"
+    },
+    {
+      "path": "start-local.sh",
+      "sha256": "486aab9f0c8fe6c5e528277b1519c00321b125a53150924b41c071ef9d79d0c0"
+    },
+    {
+      "path": "supabase/.gitignore",
+      "sha256": "507699eb91144818edf61d3a079212cacf31d8db520eae428e3b48fcf0d6919c"
+    },
+    {
+      "path": "supabase/config.toml",
+      "sha256": "bdc912c23d8cf74a4972eb42fbab76e70a9a63f7d8a81fbdeb856d46d8d99110"
+    },
+    {
+      "path": "supabase/local/simulated_telemetry_cleanup.sql",
+      "sha256": "268c43c75bc9c043950b7d4dea166ce7f9e1da5552b50b0078247a14e3ff6f17"
+    },
+    {
+      "path": "supabase/migrations/20261111000000_tomato_agriculture_schema.sql",
+      "sha256": "1a0d7a6e1d30716ec4b6903179fc9e973ff5cc30723586b72a40f40c6c29f4bc"
+    },
+    {
+      "path": "supabase/migrations/20261112000000_tomato_dashboard_access_security.sql",
+      "sha256": "ad30048abd54010518c88c6b6185b7135ee1b1dcbebbed46430ded9d1263e191"
+    },
+    {
+      "path": "supabase/migrations/20261113000000_tomato_mqtt_ingestion.sql",
+      "sha256": "77007f35646f1a5d6314ef675dc8b98a372f71b6fb2556ede857fadcf3dafb95"
+    },
+    {
+      "path": "supabase/migrations/20261118000000_tomato_greenhouse_spatial_model.sql",
+      "sha256": "b6b15565d4041ec145a5a6ff694ea5fd82b8e0d53100fccfe4b78e57dd727b52"
+    },
+    {
+      "path": "supabase/migrations/20261118000001_tomato_cultivation_dimensions.sql",
+      "sha256": "f007e063fff6e80f93b194a627ce347bf70f07708330218fe3a4075116896a4e"
+    },
+    {
+      "path": "supabase/migrations/20261119000000_tomato_device_model_references.sql",
+      "sha256": "abd1bd6a115ce69011c20fee80107267fd61bfbc2d1c77ac4983493dfe94085a"
+    },
+    {
+      "path": "supabase/migrations/20261119000001_tomato_simulated_telemetry.sql",
+      "sha256": "246d6cd5ea8321cd71b95fa66282f66559494767f1821bc4e7568a0a56dcd211"
+    },
+    {
+      "path": "supabase/migrations/20261124000000_tolerate_decimal_layout_precision.sql",
+      "sha256": "07570aa4e7803746dfb2465f7fc3dede5705e66dfc6ddb024eeef4d487ca648c"
+    },
+    {
+      "path": "supabase/migrations/20261127000000_wokwi_simulated_ingestion.sql",
+      "sha256": "b83fa92f12668c21e6727d8157679af59ad9ce0c9164b830b7ed10c4d5a16866"
+    },
+    {
+      "path": "supabase/migrations/20261127000001_wokwi_simulated_telemetry_rpc.sql",
+      "sha256": "c7478ec4521804b9631c534c1b10d0cfd63eaeb71352c3ea234b2cd0529a5ed5"
+    },
+    {
+      "path": "supabase/seed.sql",
+      "sha256": "59c92d03dbb2e87c95d158ed1065587e2071ef36d29e03cd373d04b5a3d345fb"
+    },
+    {
+      "path": "supabase/tests/tomato_dashboard_access_test.sql",
+      "sha256": "9512b2f57277d89dfdcbde3eb00ab526945292f526a5b03b54cc6777f8589ec8"
+    },
+    {
+      "path": "supabase/tests/tomato_device_model_references_test.sql",
+      "sha256": "e24b9d3aa733439723630dca94721f5ced74985124b6dbfd9c8d4fd3891fbc1d"
+    },
+    {
+      "path": "supabase/tests/tomato_greenhouse_spatial_model_test.sql",
+      "sha256": "9ca16b5ff97a7f0b7ee793fd75aa01ce6837e6a13e51cb0da72f9c1738b6af30"
+    },
+    {
+      "path": "supabase/tests/tomato_mqtt_ingestion_test.sql",
+      "sha256": "47703c55286dae88c436490a1e0878fead8e19c3e8e0dbb6ffa9ea68bcfaa2af"
+    },
+    {
+      "path": "supabase/tests/tomato_schema_test.sql",
+      "sha256": "5b85ecb6db5382217ebd5f8c6b75b6c42ee461d010e0629b112a03a46b0248e5"
+    },
+    {
+      "path": "supabase/tests/tomato_seed_test.sql",
+      "sha256": "2a06f2a79f1c58d91878c7d635d96d4697448aaab484d288c465c30be8092c78"
+    },
+    {
+      "path": "supabase/tests/tomato_simulated_telemetry_cleanup_test.sql",
+      "sha256": "03da932d36e0765fbb8f5b471804ef7180c5461fed2b1795d776eb89610599ec"
+    },
+    {
+      "path": "supabase/tests/tomato_simulated_telemetry_test.sql",
+      "sha256": "dec5ad0e9fc799218eb61c0fcc6cbfd6bcbb63b8b3a07f761aad4508695cb4bc"
+    },
+    {
+      "path": "supabase/tests/tomato_wokwi_simulated_ingestion_test.sql",
+      "sha256": "07a40895ace109e7631c8dd65c0752e7298d0f5f9c81c99b05ca5f5ab4e79f26"
+    },
+    {
+      "path": "web/.env.example",
+      "sha256": "d98caa9f578cb14dca65064b986ec08c624f0228c5d09335dcd57383cb629551"
+    },
+    {
+      "path": "web/.gitignore",
+      "sha256": "a99d9ecef1c58509dd227c62e61bb3bc298122cd36a8ec98b54a46798a8f89d2"
+    },
+    {
+      "path": "web/README.md",
+      "sha256": "5e196cefea17e5d6464da8e75908a093c5d5918715f6db4cc30cbf00d53f9389"
+    },
+    {
+      "path": "web/THIRD_PARTY_NOTICES.md",
+      "sha256": "8116940632ede3bbe6f7d3c9cb2adbb06a810d9f457d40dbb5e0381c296e4926"
+    },
+    {
+      "path": "web/e2e/dashboard.spec.ts",
+      "sha256": "04b7d4f3c4fa68c645022e7c087bdf82449866a57a0afb90733563a306c32506"
+    },
+    {
+      "path": "web/e2e/greenhouse-space.spec.ts",
+      "sha256": "4dba3c1d48469b4efd2b8c594380d844478399acd25db57bb616ea89e5ddd4bb"
+    },
+    {
+      "path": "web/e2e/ui-preview.spec.ts",
+      "sha256": "f65e359caca7bcd1963b62160daff97d73f7eda9508acc4f08fd73b0d572ba93"
+    },
+    {
+      "path": "web/e2e/vue-migration-smoke.spec.ts",
+      "sha256": "8130e3e6df626f30f6a8dcd83d61d2a532599d2ecac969cad6c4d1e02859c217"
+    },
+    {
+      "path": "web/eslint.config.js",
+      "sha256": "cb3eaaf9835aaa78687c712fd9d9fda0825208b9461561c0bd1b559d7b08eb24"
+    },
+    {
+      "path": "web/index.html",
+      "sha256": "b32c1743937192ce111c064669155b6341532deb44167cc5e681417ffb765ee7"
+    },
+    {
+      "path": "web/package-lock.json",
+      "sha256": "2a94e8d2320e294ec1c0c60f4b08659d6f4176b60296b334b4217615fe27f2c1"
+    },
+    {
+      "path": "web/package.json",
+      "sha256": "5765d1ae74c9ad43f4664c9627ba60103d61109c5a10bcb327f58a2942b4996b"
+    },
+    {
+      "path": "web/playwright.config.ts",
+      "sha256": "149af8267512f20d171c04c46b590b318b871fabab3353d665c9122411d3ed14"
+    },
+    {
+      "path": "web/public/favicon.svg",
+      "sha256": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66"
+    },
+    {
+      "path": "web/public/icons.svg",
+      "sha256": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a"
+    },
+    {
+      "path": "web/src/App.test.ts",
+      "sha256": "f37c0b5709d1c00dac7246bc2f1dcb8488af67350956f4c785b15ca29bf2596f"
+    },
+    {
+      "path": "web/src/App.vue",
+      "sha256": "8c062668d3280e0bab74e1ab42ef6b2b8c6a02dd9394d14117a21f99bcc08a41"
+    },
+    {
+      "path": "web/src/app/router.test.ts",
+      "sha256": "f2a166b548220d02dd0905bfe8a0cb37e7a1e386241a32e6cb6113709cf8c946"
+    },
+    {
+      "path": "web/src/app/router.ts",
+      "sha256": "c77780daca515fb52737160c38ff4d678380546f2256ac59f4e24c74d7f54b36"
+    },
+    {
+      "path": "web/src/assets/hero.png",
+      "sha256": "881ffbcaafc212e49addad08846a5b82761355fa20624253af3477ba33262c5c"
+    },
+    {
+      "path": "web/src/assets/react.svg",
+      "sha256": "35ef61ed53b323ae94a16a8ec659b3d0af3880698791133f23b084085ab1c2e5"
+    },
+    {
+      "path": "web/src/assets/vite.svg",
+      "sha256": "5be21acd42eb7b896e517f4e0f0f11eb5c5d9e54fbbcebe9453f033008fcca6f"
+    },
+    {
+      "path": "web/src/components/AlarmList.test.ts",
+      "sha256": "39c632716949b79af1dd6c7bbe09631e52a9bd531aa7c8e09c94296ce21a7768"
+    },
+    {
+      "path": "web/src/components/AlarmList.vue",
+      "sha256": "5887f29f26484114bd6065bb61e487e3f5e1b8cb367b2b69d88d89e97044f503"
+    },
+    {
+      "path": "web/src/components/AsyncState.test.ts",
+      "sha256": "a4f2f9d5472fbcc185d1899d1f01f4a4749fb3fb416f4c3edf104b381b30ed5f"
+    },
+    {
+      "path": "web/src/components/AsyncState.vue",
+      "sha256": "f1ee680bf7a2e763407f406c8243852c853d6acb4a71166b967db1f18b6afa7b"
+    },
+    {
+      "path": "web/src/components/DashboardMasthead.vue",
+      "sha256": "db6f9b64091d50e89e8ddf71bdef91cfe4f2d99725a64208ab090c3e03f09237"
+    },
+    {
+      "path": "web/src/components/DeviceTable.test.ts",
+      "sha256": "a1fb1bee7601130775d418ecfdcff7d3008969feb9a7f65ba2f7ee664b1c5cb7"
+    },
+    {
+      "path": "web/src/components/DeviceTable.vue",
+      "sha256": "f6e8de172502bbe49c8be0736c328ab2bc5ba6f41b97150bf5ba3bbf7b4e86b7"
+    },
+    {
+      "path": "web/src/components/MetricGrid.test.ts",
+      "sha256": "81d7426fb70ce045ccb694bdec591326909c19c8dfb93686138fd56a4044a9e8"
+    },
+    {
+      "path": "web/src/components/MetricGrid.vue",
+      "sha256": "a48199b3fde8000bd49d96a3d4e115a392331c0cd3c2585285e2235ded13f004"
+    },
+    {
+      "path": "web/src/components/TrendPanel.test.ts",
+      "sha256": "d5ae9dfc9714eea51bc8677d1038bca54d6d4e6ed65b813b68021ee0c2c63d32"
+    },
+    {
+      "path": "web/src/components/TrendPanel.vue",
+      "sha256": "1219c12295c8dba09647c9ee8cca46cd5f4ba7fec4c4ce5114614bab1ba641ee"
+    },
+    {
+      "path": "web/src/features/auth/InteractiveLoginBackground.vue",
+      "sha256": "c780ff163d65e312e488d5b10725d7a2f1d0f853705f4f7e3bcaaaaa207567e5"
+    },
+    {
+      "path": "web/src/features/auth/LoginPage.test.ts",
+      "sha256": "cf5216616fe59cf261c0a8cd0da5cefdd7ba9694e2d125e8ce881fbfd9e24c49"
+    },
+    {
+      "path": "web/src/features/auth/LoginPage.vue",
+      "sha256": "3f51ac85496d4529983a0aa1129643e5a3689a9e2a1a5c6238628080bd50a377"
+    },
+    {
+      "path": "web/src/features/auth/authServiceKey.ts",
+      "sha256": "bd1695f632f25f482f01ff4aa9d16843cc3c2ae3a6e7480559bdf187dfbac54f"
+    },
+    {
+      "path": "web/src/features/auth/login.css",
+      "sha256": "1ca70030fd82150b2f2cfe98f958f6d5bf38942f4efeb093206db21433d06162"
+    },
+    {
+      "path": "web/src/features/auth/vueAuthService.test.ts",
+      "sha256": "e9189aa223bd43a703810f248d228af3163a74488a80010348684d7d7f9620c9"
+    },
+    {
+      "path": "web/src/features/auth/vueAuthService.ts",
+      "sha256": "132670daefe30485cdcf5cddcd5a2e5d138b6f37f5bb2451985b71670a84f822"
+    },
+    {
+      "path": "web/src/features/dashboard/DashboardPage.test.ts",
+      "sha256": "3625a6dd9a476b729e102fb8144aedc4f7233901d952a1048ef8842cb133e262"
+    },
+    {
+      "path": "web/src/features/dashboard/DashboardPage.vue",
+      "sha256": "576fb1b23631e95468ef17bc229c0ce955ec55a4e324d6ab0214c559120a95bf"
+    },
+    {
+      "path": "web/src/features/dashboard/DemoDashboardPage.vue",
+      "sha256": "a46f698008e790a2f8f537b936293e2c2a5f2ad68382528109c78f1a056c2710"
+    },
+    {
+      "path": "web/src/features/dashboard/GreenhousePlan.test.ts",
+      "sha256": "c9a86e96e784fb0ca827a213cc0da329b8caaa7c7e86cd22ee2ef6573aade9ca"
+    },
+    {
+      "path": "web/src/features/dashboard/GreenhousePlan.vue",
+      "sha256": "ed329b1db6ed95a47f7ddc21115d83c6cb16df08e7c4a9777201880447feea11"
+    },
+    {
+      "path": "web/src/features/dashboard/OpsDashboardPage.test.ts",
+      "sha256": "1d0e94b68fed6fe5e00e7f11df79894b25e315b69c9bd6d160df4609b8e20cbb"
+    },
+    {
+      "path": "web/src/features/dashboard/OpsDashboardPage.vue",
+      "sha256": "2a6d9b3f470e40db2bf513d7060c14dc63b2c11f50adf33b76fc68987428c353"
+    },
+    {
+      "path": "web/src/features/dashboard/api.test.ts",
+      "sha256": "2f2744cc9375e3610f5f0836dce5e3935f12d5fd305825794853de80dd54abbd"
+    },
+    {
+      "path": "web/src/features/dashboard/api.ts",
+      "sha256": "1076c7539702c48fe5ac77f970a5cd0c63b5ee0802da6e86ce6d1418ce90e4f6"
+    },
+    {
+      "path": "web/src/features/dashboard/selectors.test.ts",
+      "sha256": "f6d203c4f0b8f921f20d7f7801a626671d445ce3a30c10e90abc968e8058120b"
+    },
+    {
+      "path": "web/src/features/dashboard/selectors.ts",
+      "sha256": "bbf30cc301a7a316e9f8924af572619c959b2c0361256cecc251da0ac9855691"
+    },
+    {
+      "path": "web/src/features/dashboard/styles.css",
+      "sha256": "d6525aa288e174249dd231bf22dff6b9afc147035a519079bd0aa1f1889ff0bd"
+    },
+    {
+      "path": "web/src/features/dashboard/types.ts",
+      "sha256": "ccf932ecfbe0056a7b438fb0e031cce006f8165ba826c7d1fa86746a86f34fc9"
+    },
+    {
+      "path": "web/src/features/dashboard/useDashboardVue.test.ts",
+      "sha256": "fd86e24b0e7942db91f48ae2a97e012652e0c0dab026315d4d2f0a44fd60ecda"
+    },
+    {
+      "path": "web/src/features/dashboard/useDashboardVue.ts",
+      "sha256": "8c834ff9ab94daabb3f08fb461b6da194e38a279700db9ba86245aad9b38648c"
+    },
+    {
+      "path": "web/src/features/greenhouse/GreenhouseScene.test.ts",
+      "sha256": "6c98c4b259ede272147d253b8da46a8103d643b272dc813787a86c8b5b86fa56"
+    },
+    {
+      "path": "web/src/features/greenhouse/GreenhouseScene.vue",
+      "sha256": "ad7d9db6cae770dbfe65cbe5c4ed1e080e9a8497ca94f4faf044c19ab7a759c6"
+    },
+    {
+      "path": "web/src/features/greenhouse/api.test.ts",
+      "sha256": "3a4f0e8a6007ce3394a99dd9dbb2cc4d5b85ad4f7021d5130e60caf27d3af1a3"
+    },
+    {
+      "path": "web/src/features/greenhouse/api.ts",
+      "sha256": "f96187be615d685597fdd8214efbf62f38154962d4481798621ef511f2bf13ae"
+    },
+    {
+      "path": "web/src/features/greenhouse/layout.test.ts",
+      "sha256": "b2116a0ca74b5bbf1e2e57a9122e231d07835aba890516775ac38470275d4686"
+    },
+    {
+      "path": "web/src/features/greenhouse/layout.ts",
+      "sha256": "4591b738a85d3a78892dcf681c54707d32c55d1450bb58df81f86aaa6e3ae4d0"
+    },
+    {
+      "path": "web/src/features/greenhouse/sceneFactory.test.ts",
+      "sha256": "2370028cc783d371887bd2a83c05ad3a2cc417b63ec41dbf32d5029470259709"
+    },
+    {
+      "path": "web/src/features/greenhouse/sceneFactory.ts",
+      "sha256": "c8c3c965b25f8a46320848c02b7bc5b67b3acd20bc65c46c6b43010978a72ed6"
+    },
+    {
+      "path": "web/src/features/greenhouse/simulation.test.ts",
+      "sha256": "894b7a79e0b70c4a30407895ec4b817fb45aac3a7568dd77aef8f12d2d95decb"
+    },
+    {
+      "path": "web/src/features/greenhouse/simulation.ts",
+      "sha256": "a102810c19a578795a318d3ba76ff6cb95ed6b0c8c8ea553c32f075a40f65bab"
+    },
+    {
+      "path": "web/src/features/greenhouse/simulationApi.test.ts",
+      "sha256": "cad88176b7a0b5e714659b317e4be9b5ef1d6438a5a0d3a19b46dec8a93e1f30"
+    },
+    {
+      "path": "web/src/features/greenhouse/simulationApi.ts",
+      "sha256": "601f63381a113f240567f6790134274638c14c1cdfe93a3cb58e787063148310"
+    },
+    {
+      "path": "web/src/features/greenhouse/types.ts",
+      "sha256": "0b3d1333ffd7f25da4d83fa63c0ae167ef93dc86372243f05ddc5e5f83fc3ed2"
+    },
+    {
+      "path": "web/src/features/ops/AlarmsPage.test.ts",
+      "sha256": "e21b93790cc874acdcf6c2bfee8d9e72a40fda5be4db11a107994d060fa313f3"
+    },
+    {
+      "path": "web/src/features/ops/AlarmsPage.vue",
+      "sha256": "5e5764eea41e99c6776b6e0fd1d41bcc2ebc7109bc669f09b27f1b3b24f726e9"
+    },
+    {
+      "path": "web/src/features/ops/DevicesPage.test.ts",
+      "sha256": "8887539f6a3fce8f4a5205088ab848337d5b57c0835ea465819fce34a082acd3"
+    },
+    {
+      "path": "web/src/features/ops/DevicesPage.vue",
+      "sha256": "97771aef449a0ed96611871de02be28c19b8d59b3953ffdce39517731fe199dc"
+    },
+    {
+      "path": "web/src/features/ops/GreenhouseSpacePage.test.ts",
+      "sha256": "23c5d148cbe8e13d2c5ca92f34c9161ac644f1d1eff7921ee8f877a8ae6c6ea7"
+    },
+    {
+      "path": "web/src/features/ops/GreenhouseSpacePage.vue",
+      "sha256": "722956e8979ff5ee5e4e35363ff22479ddf02d78b711319187afdaacfdb9ff89"
+    },
+    {
+      "path": "web/src/features/ops/MqttIntegrationPage.test.ts",
+      "sha256": "2cf7b0936a4276ad876ce12c8f56762d74250615af399e15f3e5bbb5077801a2"
+    },
+    {
+      "path": "web/src/features/ops/MqttIntegrationPage.vue",
+      "sha256": "d342b45b5577853ea8aa454276b0fd2d01fac6b4d7351760d9bcbda9be0465d3"
+    },
+    {
+      "path": "web/src/features/ops/OpsLayout.test.ts",
+      "sha256": "508f063f4333c898bfa52646eec7159091f9d5167632178c4571371a47c74309"
+    },
+    {
+      "path": "web/src/features/ops/OpsLayout.vue",
+      "sha256": "18c3371009b2168ec46b948000deff9c01065d3fee2bbdb09f48f63d9b6e55f0"
+    },
+    {
+      "path": "web/src/features/ops/alarmSelectors.test.ts",
+      "sha256": "bf64ab264c2be335d1d9fc1e1143203e5aa1f0fc04aaed2328fb20ac5c7a73ad"
+    },
+    {
+      "path": "web/src/features/ops/alarmSelectors.ts",
+      "sha256": "aa5ee08237c2235a76be1d075cd4bd7225637fe593382d44f8652a9a1d182d1b"
+    },
+    {
+      "path": "web/src/features/ops/deviceSelectors.test.ts",
+      "sha256": "1866d4dcd210392f9bc71a4a736e00466d78e9396806b0677015fb3ca1cbcdc2"
+    },
+    {
+      "path": "web/src/features/ops/deviceSelectors.ts",
+      "sha256": "6c3a3855c5cb9545a2306a2fb60d2be22501ed14dfc21787b373e9da8c8bf614"
+    },
+    {
+      "path": "web/src/features/ops/greenhouse-space.css",
+      "sha256": "b7b55a3affd783158fb7682083816bc235ac075e67db835d68d140e01ef04366"
+    },
+    {
+      "path": "web/src/features/ops/greenhouse-vue.css",
+      "sha256": "ca42dd7d172d220b81e04d309c62ee2a9f8b163e0b9fe7eff501f9caa0378355"
+    },
+    {
+      "path": "web/src/features/ops/greenhouseSpaceApi.test.ts",
+      "sha256": "21d400b95f5234ec6f398a0e949a4e9939fa4ee1734e6f8d3aadab39bf7a14b9"
+    },
+    {
+      "path": "web/src/features/ops/greenhouseSpaceApi.ts",
+      "sha256": "923acb53e8b536e535c181b294dceaf9f8edb4c1e624830da968ddb1e82d5bc1"
+    },
+    {
+      "path": "web/src/features/ops/mqtt-vue.css",
+      "sha256": "0e0332863b10adf59b7fea60f7276e52649f1e68591a168a543081015e7ce13b"
+    },
+    {
+      "path": "web/src/features/ops/mqttHealth.test.ts",
+      "sha256": "0d5e3a16fc75ec39ced9a1eaea8d1eae5b3c98f38ccf072fe97b573832663d94"
+    },
+    {
+      "path": "web/src/features/ops/mqttHealth.ts",
+      "sha256": "9ca96a93fc66931785c98bce0b697ea3cb824584d887fa6f21f39a26488cd156"
+    },
+    {
+      "path": "web/src/features/ops/ops-vue.css",
+      "sha256": "5b1b98b6aa473eaa3cecad1f1cd98f103885ab04cbfb259d9999ba21d5ae2d12"
+    },
+    {
+      "path": "web/src/features/ops/ops.css",
+      "sha256": "351984ae2cfc1f7165a8cec9f593ccb25e737f085268cfb743232c0d8b9bb8a6"
+    },
+    {
+      "path": "web/src/features/ops/opsAppearance.test.ts",
+      "sha256": "c7d4a9b11f0d9066a020bf7281c3db3d6bc3e26b844fcca81fbe338133b85ec1"
+    },
+    {
+      "path": "web/src/features/ops/opsAppearance.ts",
+      "sha256": "2cce2561fab1883e00f6f7df2b8d959e64bbf7fb8ba0c43d547102bcf317595d"
+    },
+    {
+      "path": "web/src/features/ops/opsVueKeys.ts",
+      "sha256": "8ebe72c7d644727a66a9d13dea196298a7e397a376b937789e276572e1ed330c"
+    },
+    {
+      "path": "web/src/features/ops/useMqttHealthVue.test.ts",
+      "sha256": "d9050b453921a0bc7826841db390df223c68d9959a46c971279af1634d9b6c05"
+    },
+    {
+      "path": "web/src/features/ops/useMqttHealthVue.ts",
+      "sha256": "0987b61ba40a327f82a62c600b2b990f26fd414da9b957679f25e801b5b8fafd"
+    },
+    {
+      "path": "web/src/features/ops/useOpsAppearanceVue.test.ts",
+      "sha256": "0b2ead62a30c9ec506f3e35a30fb03cd830ffb884ee56457bef21b1d9000fd0b"
+    },
+    {
+      "path": "web/src/features/ops/useOpsAppearanceVue.ts",
+      "sha256": "5469de189c1d77d9c460d0e4d79a3a2266f1383b501b1e8eddb42f94c9099e09"
+    },
+    {
+      "path": "web/src/features/ops/useOpsWorkspaceVue.test.ts",
+      "sha256": "5967cfcf5097ba1748fbf6edcbc11dbcb88faaf626f8e964bd6814f895efded2"
+    },
+    {
+      "path": "web/src/features/ops/useOpsWorkspaceVue.ts",
+      "sha256": "ad395e8ec902110c11584e62bb8bb50216a0b5072bf902c94a4ba83723d8d371"
+    },
+    {
+      "path": "web/src/features/preview/GreenhousePreviewModel.ts",
+      "sha256": "074eb7a78db6c9affd9e2c82550e35d4094f5af9f11041f521743c1579cd07be"
+    },
+    {
+      "path": "web/src/features/preview/GreenhousePreviewScene.test.ts",
+      "sha256": "f648f068d5b3758edd36c73d44cd9c6e5f09005c28994a0bf4ccea5645823cc7"
+    },
+    {
+      "path": "web/src/features/preview/GreenhousePreviewScene.vue",
+      "sha256": "c13e8e6cb3860a1ba74dc3e08e38bdf4fe09fe7226e0f947b9aa8763a16e40cb"
+    },
+    {
+      "path": "web/src/features/preview/PreviewWorkbench.test.ts",
+      "sha256": "dd221e02c690533d0e7ab12967e7de484e7ae292372bed48dbea252baada1fcc"
+    },
+    {
+      "path": "web/src/features/preview/PreviewWorkbench.vue",
+      "sha256": "126a0e0fc5878dc18e9b9c5ce24e170db8a979f51f6f891bfaed68aa0244761a"
+    },
+    {
+      "path": "web/src/features/preview/UiPreviewPage.test.ts",
+      "sha256": "7e6da8cf0a331fc794ca674e5bd16155c4705fb59d8652b79e659a8a48809003"
+    },
+    {
+      "path": "web/src/features/preview/UiPreviewPage.vue",
+      "sha256": "1c6162dd0367f73f25818ca27a3cba326a1e5eec70c820912599c2f49db8b9ef"
+    },
+    {
+      "path": "web/src/features/preview/preview-data.test.ts",
+      "sha256": "9de7d514c096dacb9776cec1590ca0db20a1ca5bb279d0b0025950e7af452a2f"
+    },
+    {
+      "path": "web/src/features/preview/previewData.ts",
+      "sha256": "bb16ee263174efa43789a2f4b91c8364e81ebedb1fb7097d230f4504b0c818d7"
+    },
+    {
+      "path": "web/src/features/preview/ui-preview.css",
+      "sha256": "11d4b0ada8805a0f122deb7e9d5bfae3013a92e53dff80d508506d0e6b7e38e2"
+    },
+    {
+      "path": "web/src/index.css",
+      "sha256": "2274604310c735d57a2a61f87c8fe1379e6332e5c99f79211fc907317eaf17af"
+    },
+    {
+      "path": "web/src/lib/supabase/client.ts",
+      "sha256": "9b56cd3d111c1dbda2a7daa0f614f3d33a3043fe7b6c16bc04602a8d6a8f211c"
+    },
+    {
+      "path": "web/src/lib/supabase/guards.ts",
+      "sha256": "eaea2bfb0cfca7dbd03406d1acef83a40df0ed1cb59ad3ef12dd214de95a2097"
+    },
+    {
+      "path": "web/src/main.ts",
+      "sha256": "5471f7429a5213da62422a74a3623f150c0e7295bcb84c6746b7f78ae58c5bed"
+    },
+    {
+      "path": "web/src/test/factories.ts",
+      "sha256": "1e18972fa828926a4b1238fa2767cf8b247460a2afaaca5a3d282956e653535b"
+    },
+    {
+      "path": "web/src/test/setup.ts",
+      "sha256": "e6436781dc1104058f038aaec0b220eae444b21e95ae59fae54f9a4cb89288d5"
+    },
+    {
+      "path": "web/stylelint.config.js",
+      "sha256": "76b10cebaf1bed66a6d80c279ff92408df8e31761b2595155a3f1c36f6b424fe"
+    },
+    {
+      "path": "web/tsconfig.json",
+      "sha256": "09bd59197b887fab2d59d04df79a3902030eb3019e1fe2cc2354e7c1f4b75e9c"
+    },
+    {
+      "path": "web/vite.config.ts",
+      "sha256": "92c7d7c29515bfc817caa6109647efa2c28248077402eb4d960f1b9bddb9255f"
+    },
+    {
+      "path": "基于物联网的智慧农业检测与管理系统背景分析.docx",
+      "sha256": "2fa2fcd546bce4f8a0fa659ca86dba89f507197a7a350e68fabe8960e98db6d4"
+    },
+    {
+      "path": "基于物联网的智慧农业检测与管理系统项目管理文档.docx",
+      "sha256": "db7ce12fd28fa00decba80e9396efc84fc060ddd8d25806788c0ac474efd219c"
+    },
+    {
+      "path": "基于物联网的智慧农业检测与管理系统项目管理文档V1.1.docx",
+      "sha256": "4621795d86b8f3db94e2504993b5a8e85e66539f71f733959e6a7c9fdc4d9de5"
+    },
+    {
+      "path": "基于物联网的智慧农业检测与管理系统项目管理文档V1.2.docx",
+      "sha256": "fa4db935d6a6f46e28522ec2503262775fc452a2354dad35a3ccf35e7339b552"
+    },
+    {
+      "path": "番茄智慧农业系统开发模块与接口架构设计.docx",
+      "sha256": "615c9b5d87208ef2e199f39970b153f491b62dae8e18ea40d06102ab22d10707"
+    },
+    {
+      "path": "番茄智慧农业项目核心设计基线三页版.docx",
+      "sha256": "104871c6ac11887144ba52536bcc7927605ec391eb7f3cc6b117a82d6dcc9fd9"
+    },
+    {
+      "path": "番茄智慧农业项目管理参考方法与执行表单.docx",
+      "sha256": "a846b80080e690a162f44cb4220507fc4146ec568ecc73d042718124feeb36ee"
+    }
+  ],
+  "head": "d32589f2ffe9e5aafed28fcaf55db3d4a2fe0fcd",
+  "branch": "codex/sim-alert-pump-release",
+  "scope": "Tracked and non-ignored files before documentation edits. Ignored credentials excluded.",
+  "capturedAt": "2026-12-03 Asia/Shanghai"
+}

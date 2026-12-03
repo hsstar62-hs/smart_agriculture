@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { installPublicDemoFixture } from './demo-fixture'
 
 test('Vue app renders the public demo dashboard', async ({ page }) => {
   const pageErrors: string[] = []
@@ -7,6 +8,7 @@ test('Vue app renders the public demo dashboard', async ({ page }) => {
     if (message.type() === 'error') pageErrors.push(message.text())
   })
 
+  await installPublicDemoFixture(page)
   await page.goto('/demo')
 
   await expect(page.getByRole('heading', { name: '运城番茄示范温室' })).toBeVisible()
