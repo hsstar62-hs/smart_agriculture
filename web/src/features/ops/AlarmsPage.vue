@@ -29,6 +29,9 @@
       <button type="button" @click="reloadAlarmPage">重试</button>
     </div>
     <p v-if="actionError" class="alarm-page-error" role="alert">{{ actionError }}</p>
+    <p v-if="adminAccessError" class="alarm-page-error" role="alert">
+      暂时无法验证管理员权限，模拟告警管理操作已隐藏。
+    </p>
 
     <div class="ops-list-toolbar">
       <div class="ops-list-heading">
@@ -105,7 +108,7 @@
     <nav v-if="pageCount > 1" class="ops-alarm-pagination" aria-label="告警分页">
       <button
         type="button"
-        aria-label="上一页"
+        aria-label="上一页告警"
         :disabled="page <= 1 || isAlarmLoading"
         @click="page -= 1"
       >
@@ -114,7 +117,7 @@
       <span aria-label="告警分页信息">第 {{ page }} / {{ pageCount }} 页</span>
       <button
         type="button"
-        aria-label="下一页"
+        aria-label="下一页告警"
         :disabled="page >= pageCount || isAlarmLoading"
         @click="page += 1"
       >
@@ -133,6 +136,7 @@ import '@/features/dashboard/styles.css'
 import {
   acknowledgeAlarm,
   createSimulatedAlarm,
+  isCurrentUserOperatorAdmin,
   loadAlarmPage,
   resolveAlarm,
   restoreSimulatedAlarm,
@@ -163,13 +167,14 @@ const isAlarmLoading = ref(false)
 const isGenerating = ref(false)
 const isRestoring = ref(false)
 const actionError = ref('')
+const adminAccessError = ref(false)
 const pageRefreshToken = ref(0)
 const now = ref(Date.now())
 const undoEntries = ref<Array<{ id: string; title: string; deletedAt: string; page: number }>>([])
 const undoEntry = computed(() => undoEntries.value.at(-1) ?? null)
 const pendingUndoCount = computed(() => Math.max(0, undoEntries.value.length - 1))
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / 7)))
-const isAdmin = computed(() => auth?.operatorAdminStatus.value === 'allowed')
+const isAdmin = ref(false)
 const canGenerate = computed(() => isAdmin.value && snapshot.value?.greenhouse.is_demo === true)
 const undoRemainingSeconds = computed(() => {
   if (!undoEntry.value) return 0
@@ -184,6 +189,29 @@ const deviceNames = computed(() =>
 
 let alarmRequestRevision = 0
 let undoClockTimer: number | undefined
+
+watch(
+  () => auth?.session.value?.user.id ?? null,
+  (userId, _previous, onCleanup) => {
+    let active = true
+    isAdmin.value = false
+    adminAccessError.value = false
+    onCleanup(() => {
+      active = false
+    })
+    if (!userId) return
+    void isCurrentUserOperatorAdmin()
+      .then((isAdministrator) => {
+        if (active) isAdmin.value = isAdministrator
+      })
+      .catch(() => {
+        if (!active) return
+        isAdmin.value = false
+        adminAccessError.value = true
+      })
+  },
+  { immediate: true },
+)
 
 watch(
   [() => workspace.greenhouseId.value, status, severity],

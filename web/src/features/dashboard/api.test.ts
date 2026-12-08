@@ -7,6 +7,7 @@ const mockState = vi.hoisted(() => ({
   rpc: vi.fn(),
   calls: [] as Array<{ table: string; method: string; args: unknown[] }>,
   results: {} as Record<string, { data: unknown; error: Error | null; count?: number | null }>,
+  rangeResults: {} as Record<number, { data: unknown; error: Error | null; count?: number | null }>,
 }))
 
 vi.mock('../../lib/supabase/client', () => ({
@@ -15,17 +16,21 @@ vi.mock('../../lib/supabase/client', () => ({
 
 import {
   acknowledgeAlarm,
+  deleteResolvedAlarm,
   createSimulatedAlarm,
+  isCurrentUserOperatorAdmin,
   invalidateDashboardCache,
   listGreenhouses,
   loadAlarmPage,
   loadDashboard,
+  loadTrendReadings,
   resolveAlarm,
   restoreSimulatedAlarm,
   softDeleteSimulatedAlarm,
 } from './api'
 
 function makeQuery(table: string) {
+  let rangeStart: number | null = null
   const record =
     (method: string) =>
     (...args: unknown[]) => {
@@ -38,14 +43,23 @@ function makeQuery(table: string) {
     eq: record('eq'),
     in: record('in'),
     gte: record('gte'),
+    lte: record('lte'),
     order: record('order'),
     limit: record('limit'),
-    range: record('range'),
+    range: (from: number, to: number) => {
+      mockState.calls.push({ table, method: 'range', args: [from, to] })
+      rangeStart = from
+      return query
+    },
     is: record('is'),
     abortSignal: record('abortSignal'),
     single: vi.fn(() => Promise.resolve(mockState.results[table])),
     then: (onFulfilled: (value: unknown) => unknown, onRejected?: (reason: unknown) => unknown) =>
-      Promise.resolve(mockState.results[table]).then(onFulfilled, onRejected),
+      Promise.resolve(
+        rangeStart === null
+          ? mockState.results[table]
+          : mockState.rangeResults[rangeStart] ?? mockState.results[table],
+      ).then(onFulfilled, onRejected),
   }
 
   return query
@@ -132,6 +146,7 @@ beforeEach(() => {
   invalidateDashboardCache()
   mockState.calls.length = 0
   mockState.results = {}
+  mockState.rangeResults = {}
   mockState.from.mockReset()
   mockState.from.mockImplementation((table: string) => makeQuery(table))
   mockState.rpc.mockReset()
@@ -191,6 +206,46 @@ describe('dashboard data API', () => {
     expect(findCall('sensor_readings', 'gte')?.args).toEqual(['recorded_at', sinceIso])
     expect(findCall('sensor_readings', 'order')?.args).toEqual(['recorded_at', { ascending: false }])
     expect(findCall('sensor_readings', 'limit')?.args).toEqual([500])
+  })
+
+  it('loads every actual trend reading with metric filters and inclusive paginated ranges', async () => {
+    const firstPage = Array.from({ length: 1000 }, (_, index) =>
+      createSensorReading({ id: `reading-${index}`, device_id: device.id }),
+    )
+    const lastReading = createSensorReading({ id: 'reading-last', device_id: device.id })
+    mockState.rangeResults = {
+      0: { data: firstPage, error: null, count: 1001 },
+      1000: { data: [lastReading], error: null, count: 1001 },
+    }
+    const signal = new AbortController().signal
+
+    const readings = await loadTrendReadings(
+      [device.id],
+      'air_temperature',
+      '2026-11-28T00:00:00.000Z',
+      { signal, untilIso: '2026-11-29T00:00:00.000Z' },
+    )
+
+    expect(readings).toHaveLength(1001)
+    expect(readings.at(-1)).toEqual(lastReading)
+    expect(mockState.calls).toContainEqual({
+      table: 'sensor_readings',
+      method: 'eq',
+      args: ['metric', 'air_temperature'],
+    })
+    expect(mockState.calls).toContainEqual({
+      table: 'sensor_readings',
+      method: 'lte',
+      args: ['recorded_at', '2026-11-29T00:00:00.000Z'],
+    })
+    expect(mockState.calls.filter(({ method }) => method === 'range').map(({ args }) => args)).toEqual([
+      [0, 999],
+      [1000, 1999],
+    ])
+    expect(mockState.calls.filter(({ method }) => method === 'abortSignal').map(({ args }) => args)).toEqual([
+      [signal],
+      [signal],
+    ])
   })
 
   it('starts greenhouse, device, and alarm requests in the same turn', async () => {
@@ -323,11 +378,37 @@ describe('dashboard data API', () => {
     expect(mockState.calls.some(({ method }) => method === 'update')).toBe(false)
   })
 
+  it('deletes resolved alarms through the operator RPC and invalidates cached snapshots', async () => {
+    setResult('greenhouses', greenhouse)
+    setResult('devices', [device])
+    setResult('alarms', [alarm])
+    setResult('sensor_readings', [])
+    const sinceIso = '2000-01-01T00:00:00.000Z'
+    await loadDashboard(greenhouse.id, sinceIso)
+    mockState.results.alarms = { data: [], error: null }
+
+    await deleteResolvedAlarm('alarm-1')
+    const refreshed = await loadDashboard(greenhouse.id, sinceIso)
+
+    expect(mockState.rpc).toHaveBeenCalledWith('delete_resolved_alarm', {
+      p_alarm_id: 'alarm-1',
+    })
+    expect(refreshed.alarms).toEqual([])
+    expect(mockState.from).toHaveBeenCalledTimes(8)
+  })
+
   it('rejects with the original RPC error', async () => {
     const error = new Error('invalid alarm transition')
     mockState.rpc.mockResolvedValueOnce({ data: null, error })
 
     await expect(acknowledgeAlarm('alarm-1')).rejects.toBe(error)
+  })
+
+  it('surfaces the original resolved-alarm deletion error', async () => {
+    const error = new Error('alarm must be resolved before deletion')
+    mockState.rpc.mockResolvedValueOnce({ data: null, error })
+
+    await expect(deleteResolvedAlarm('alarm-1')).rejects.toBe(error)
   })
 
   it('loads seven active alarms with exact count, page range, and optional filters', async () => {
@@ -389,6 +470,16 @@ describe('dashboard data API', () => {
       p_alarm_id: 'alarm-restore',
     })
     expect(mockState.calls.some(({ method }) => method === 'update' || method === 'delete')).toBe(false)
+  })
+
+  it('returns the administrator RPC result and propagates authorization lookup failures', async () => {
+    mockState.rpc.mockResolvedValueOnce({ data: true, error: null })
+    await expect(isCurrentUserOperatorAdmin()).resolves.toBe(true)
+    expect(mockState.rpc).toHaveBeenCalledWith('current_user_is_operator_admin')
+
+    const error = new Error('administrator check unavailable')
+    mockState.rpc.mockResolvedValueOnce({ data: null, error })
+    await expect(isCurrentUserOperatorAdmin()).rejects.toBe(error)
   })
 
   it('invalidates a cached dashboard snapshot after simulated alarm writes', async () => {

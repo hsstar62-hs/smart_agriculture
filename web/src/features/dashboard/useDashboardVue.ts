@@ -10,7 +10,12 @@ export interface DashboardVueState {
 }
 
 const dashboardRequestTimeoutMs = 15_000
+const defaultDashboardPollIntervalMs = 60_000
 const dashboardTimeoutMessage = '温室监测数据请求超时，请检查网络后重试。'
+
+export interface DashboardVueOptions extends Pick<DashboardLoadOptions, 'includeReadings' | 'includeAlarms'> {
+  pollIntervalMs?: number
+}
 
 function normalizeError(error: unknown): Error {
   if (
@@ -25,12 +30,21 @@ function normalizeError(error: unknown): Error {
 export function useDashboardVue(
   greenhouseId: MaybeRefOrGetter<string>,
   rangeHours: Ref<TimeRangeHours>,
-  loadOptions: Pick<DashboardLoadOptions, 'includeReadings' | 'includeAlarms'> = {},
+  loadOptions: DashboardVueOptions = {},
 ): DashboardVueState {
   const snapshot = ref<DashboardSnapshot | null>(null)
   const error = ref<Error | null>(null)
   const isLoading = ref(true)
   const refreshToken = ref(0)
+  const pollIntervalMs = loadOptions.pollIntervalMs ?? defaultDashboardPollIntervalMs
+  const dashboardLoadOptions: Pick<DashboardLoadOptions, 'includeReadings' | 'includeAlarms'> = {
+    ...(loadOptions.includeReadings === undefined
+      ? {}
+      : { includeReadings: loadOptions.includeReadings }),
+    ...(loadOptions.includeAlarms === undefined
+      ? {}
+      : { includeAlarms: loadOptions.includeAlarms }),
+  }
   let currentKey = ''
 
   const stop = watch(
@@ -55,7 +69,7 @@ export function useDashboardVue(
         return
       }
 
-      const fetchSnapshot = async () => {
+      const fetchSnapshot = async (forceRefresh = false) => {
         if (inFlight) return
         inFlight = true
         const controller = new AbortController()
@@ -72,8 +86,8 @@ export function useDashboardVue(
           const sinceIso = new Date(Date.now() - range * 60 * 60 * 1000).toISOString()
           const nextSnapshot = await Promise.race([
             loadDashboard(currentGreenhouseId, sinceIso, {
-              ...loadOptions,
-              forceRefresh: currentRefreshToken > 0,
+              ...dashboardLoadOptions,
+              forceRefresh: forceRefresh || currentRefreshToken > 0,
               signal: controller.signal,
             }),
             timeoutPromise,
@@ -92,8 +106,11 @@ export function useDashboardVue(
         }
       }
 
-      void fetchSnapshot()
-      const interval = window.setInterval(() => void fetchSnapshot(), 60_000)
+      void fetchSnapshot(currentRefreshToken > 0)
+      const interval = window.setInterval(
+        () => void fetchSnapshot(true),
+        pollIntervalMs,
+      )
 
       onCleanup(() => {
         active = false

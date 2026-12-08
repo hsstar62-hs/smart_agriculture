@@ -199,6 +199,10 @@ export interface Database {
         Args: { p_alarm_id: string }
         Returns: undefined
       }
+      delete_resolved_alarm: {
+        Args: { p_alarm_id: string }
+        Returns: undefined
+      }
       create_simulated_alarm: {
         Args: { p_greenhouse_id: string }
         Returns: string

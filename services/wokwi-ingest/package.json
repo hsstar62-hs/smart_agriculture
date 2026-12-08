@@ -11,7 +11,8 @@
     "build": "tsc -p tsconfig.json",
     "start:simulator": "node --env-file=.env.simulator dist/src/simulatorPublisher.js",
     "start:cloud": "node --env-file=.env.cloud dist/src/main.js",
-    "start:local": "node --env-file=.env.local dist/src/main.js"
+    "start:local": "node --env-file=.env.local dist/src/main.js",
+    "start:simulator": "node dist/src/simulatorPublisher.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",

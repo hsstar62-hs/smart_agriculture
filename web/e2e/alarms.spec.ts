@@ -232,6 +232,7 @@ async function installFixture(page: Page, isAdmin: boolean) {
 test('administrator can page, undo a simulated deletion, and generate a simulated alarm', async ({ page }, testInfo) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
+  page.on('dialog', (dialog) => dialog.accept())
   await page.setViewportSize({ width: 1440, height: 900 })
   await installFixture(page, true)
   await page.goto('/ops/alarms')

@@ -1504,6 +1504,58 @@
   font-size: max(var(--ops-min-font-size, 0px), calc(12px * var(--ops-text-scale, 1)));
 }
 
+.ops-shell .alarm-delete {
+  border-color: color-mix(in srgb, var(--ops-red) 32%, var(--ops-border));
+  color: var(--ops-red);
+  background: var(--ops-red-soft);
+}
+
+.ops-shell .alarm-delete:hover {
+  border-color: var(--ops-red);
+  background: color-mix(in srgb, var(--ops-red-soft) 82%, var(--ops-red));
+}
+
+.alarm-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 2px 0;
+  color: var(--ops-muted);
+  font-size: max(var(--ops-min-font-size, 0px), calc(12px * var(--ops-text-scale, 1)));
+}
+
+.alarm-pagination > div {
+  display: flex;
+  gap: 8px;
+}
+
+.alarm-pagination button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--ops-border-strong);
+  border-radius: 6px;
+  color: var(--ops-text);
+  background: var(--ops-surface);
+  cursor: pointer;
+}
+
+.alarm-pagination button:hover:not(:disabled) {
+  border-color: var(--ops-green);
+  color: var(--ops-green);
+}
+
+.alarm-pagination button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ops-green) 35%, transparent);
+  outline-offset: 2px;
+}
+
+.alarm-pagination button:disabled {
+  color: var(--ops-muted);
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
 .ops-shell .async-state {
   border-color: var(--ops-border);
   color: var(--ops-text);
@@ -1607,6 +1659,10 @@
 
 .ops-shell .alarm-error {
   color: var(--ops-red) !important;
+}
+
+.ops-shell .trend-refresh-error {
+  color: var(--ops-red);
 }
 
 .ops-shell .severity-mark {
@@ -2173,5 +2229,14 @@
   .ops-filter-field select {
     flex: 1 1 auto;
     max-width: none;
+  }
+
+  .alarm-pagination {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .alarm-pagination > div > button {
+    flex: 1;
   }
 }

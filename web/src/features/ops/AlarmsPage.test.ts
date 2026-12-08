@@ -11,8 +11,10 @@ const apiMocks = vi.hoisted(() => ({
   loadDashboard: vi.fn(),
   loadAlarmPage: vi.fn(),
   acknowledgeAlarm: vi.fn(),
+  deleteResolvedAlarm: vi.fn(),
   resolveAlarm: vi.fn(),
   createSimulatedAlarm: vi.fn(),
+  isCurrentUserOperatorAdmin: vi.fn(),
   softDeleteSimulatedAlarm: vi.fn(),
   restoreSimulatedAlarm: vi.fn(),
 }))
@@ -37,8 +39,9 @@ async function renderPage(options: { adminStatus?: 'allowed' | 'denied'; isDemo?
     setGreenhouseId: vi.fn(),
   }
   const auth = {
-    operatorAdminStatus: computed(() => options.adminStatus ?? 'allowed'),
-  } as AuthService
+    session: computed(() => ({ user: { id: 'operator-1' } })),
+  } as unknown as AuthService
+  apiMocks.isCurrentUserOperatorAdmin.mockResolvedValue(options.adminStatus !== 'denied')
   apiMocks.loadDashboard.mockResolvedValue(
     createDashboardSnapshot({
       greenhouse: createGreenhouse({ is_demo: options.isDemo ?? true }),
@@ -64,6 +67,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   apiMocks.acknowledgeAlarm.mockResolvedValue(undefined)
   apiMocks.resolveAlarm.mockResolvedValue(undefined)
+  apiMocks.deleteResolvedAlarm.mockResolvedValue(undefined)
   apiMocks.createSimulatedAlarm.mockResolvedValue('created-alarm')
   apiMocks.softDeleteSimulatedAlarm.mockResolvedValue(new Date().toISOString())
   apiMocks.restoreSimulatedAlarm.mockResolvedValue(undefined)
@@ -171,7 +175,7 @@ describe('AlarmsPage', () => {
 
     expect(wrapper.findAll('.alarm-row')).toHaveLength(7)
     expect(wrapper.get('[aria-label="告警分页信息"]').text()).toContain('第 1 / 2 页')
-    await wrapper.get('[aria-label="下一页"]').trigger('click')
+    await wrapper.get('[aria-label="下一页告警"]').trigger('click')
     await flushPromises()
     expect(wrapper.findAll('.alarm-row')).toHaveLength(1)
     expect(apiMocks.loadAlarmPage).toHaveBeenLastCalledWith('greenhouse-1', {
@@ -190,6 +194,7 @@ describe('AlarmsPage', () => {
   })
 
   it('deletes only through the simulated alarm RPC and exposes server-timed undo', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
     const resolvedSimulation = createAlarm({
       id: 'simulated-resolved',
       title: '模拟土壤告警',
@@ -206,5 +211,8 @@ describe('AlarmsPage', () => {
     await wrapper.get('[aria-label="撤销删除模拟告警"]').trigger('click')
     await flushPromises()
     expect(apiMocks.restoreSimulatedAlarm).toHaveBeenCalledWith('simulated-resolved')
+    wrapper.unmount()
+    confirm.mockRestore()
   })
+
 })

@@ -16,13 +16,13 @@ describe('useDashboardVue', () => {
     loadDashboard.mockResolvedValue(createDashboardSnapshot())
   })
 
-  it('loads the selected range, polls every minute, and clears polling on unmount', async () => {
+  it('loads the selected range, force-refreshes every 10 seconds, and clears polling on unmount', async () => {
     vi.useFakeTimers()
     const range = ref<6 | 24>(24)
     let state!: ReturnType<typeof useDashboardVue>
     const Host = defineComponent({
       setup() {
-        state = useDashboardVue('greenhouse-1', range)
+        state = useDashboardVue('greenhouse-1', range, { pollIntervalMs: 10_000 })
         return () => h('span', state.snapshot.value?.greenhouse.name ?? 'loading')
       },
     })
@@ -32,9 +32,11 @@ describe('useDashboardVue', () => {
     expect(state.snapshot.value?.greenhouse.name).toBe('运城番茄示范温室')
     expect(loadDashboard).toHaveBeenCalledOnce()
     expect(loadDashboard.mock.calls[0]?.[0]).toBe('greenhouse-1')
+    expect(loadDashboard.mock.calls[0]?.[2]).not.toHaveProperty('pollIntervalMs')
 
-    await vi.advanceTimersByTimeAsync(60_000)
+    await vi.advanceTimersByTimeAsync(10_000)
     expect(loadDashboard).toHaveBeenCalledTimes(2)
+    expect(loadDashboard.mock.calls[1]?.[2]).toMatchObject({ forceRefresh: true })
 
     range.value = 6
     await flushPromises()
@@ -42,8 +44,29 @@ describe('useDashboardVue', () => {
     expect(state.isLoading.value).toBe(false)
 
     wrapper.unmount()
-    await vi.advanceTimersByTimeAsync(60_000)
+    await vi.advanceTimersByTimeAsync(10_000)
     expect(loadDashboard).toHaveBeenCalledTimes(3)
+  })
+
+  it('keeps the existing 60-second poll for callers without an override', async () => {
+    vi.useFakeTimers()
+    const range = ref<6 | 24>(24)
+    const Host = defineComponent({
+      setup() {
+        useDashboardVue('greenhouse-1', range)
+        return () => h('span', 'dashboard')
+      },
+    })
+    const wrapper = mount(Host)
+    await flushPromises()
+
+    await vi.advanceTimersByTimeAsync(59_999)
+    expect(loadDashboard).toHaveBeenCalledOnce()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(loadDashboard).toHaveBeenCalledTimes(2)
+
+    wrapper.unmount()
+    vi.useRealTimers()
   })
 
   it('keeps the last snapshot and exposes a recoverable refresh error', async () => {
@@ -73,7 +96,7 @@ describe('useDashboardVue', () => {
     let requestSignal: AbortSignal | undefined
     loadDashboard.mockImplementation(
       (_greenhouseId, _sinceIso, options?: { signal?: AbortSignal }) => {
-        requestSignal = options?.signal
+        requestSignal ??= options?.signal
         return new Promise((_resolve, reject) => {
           requestSignal?.addEventListener('abort', () =>
             reject(new DOMException('Aborted', 'AbortError')),

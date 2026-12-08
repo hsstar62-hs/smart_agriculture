@@ -313,190 +313,6 @@
       "sha256": "57ec2302c0eacfd0de2e7940a9584e7f8221e9b555c5a23fd06dd5a6b156188f"
     },
     {
-      "path": "docs/deployment/turnstile-auth-setup.md",
-      "sha256": "ea125ed7c47ded444d2aeff73a3e9b486b072ca2418577fed4ecb2afd118a708"
-    },
-    {
-      "path": "docs/guides/个人模块开发指南/01-郝帅-组长与STM32端侧采集.docx",
-      "sha256": "0bf95209e25810679bda51b799ce049210a25750ce737310b8c6e8dbc83b7c54"
-    },
-    {
-      "path": "docs/guides/个人模块开发指南/02-蔡思成-边缘ZigBee与网关汇聚.docx",
-      "sha256": "266b338b98ac5989a745a349a14152ab0bd4ddda3d0268c78c411f517e51008a"
-    },
-    {
-      "path": "docs/guides/个人模块开发指南/03-曹可扬-MQTT网络Broker与ACL.docx",
-      "sha256": "bfd5d9e850b6f85b0e8c30c83d55bf7487cb28c402a755987acf7988ff179bb4"
-    },
-    {
-      "path": "docs/guides/个人模块开发指南/04-景秋月-网关MQTT发布与贯通联调.docx",
-      "sha256": "ffe41d4beec5acb7e79235327f7a609454a7d696c7ba953007f40d95ca288860"
-    },
-    {
-      "path": "docs/guides/个人模块开发指南/05-秦鸿凯-Supabase数据与Node接入桥.docx",
-      "sha256": "2f87339acde93cf11354d3dc2c3b970b61c9add3e26e3db7bf5d116e2ff62882"
-    },
-    {
-      "path": "docs/guides/个人模块开发指南/06-杨皓钧-Web运维工作台.docx",
-      "sha256": "970585b231bd67b3c0ef6a29be5ba414c062d8f4f541570657012cdb7c004567"
-    },
-    {
-      "path": "docs/guides/个人模块开发指南/07-王喆-认证权限与平台安全.docx",
-      "sha256": "e06cd89f7110c554be34217beea7a2b370abb9dcb131013874470c20bdd91716"
-    },
-    {
-      "path": "docs/guides/个人模块开发指南/08-周巍-台账农艺参数与告警运营.docx",
-      "sha256": "d41a1dc3db57a3ff94d5f498aad88099f8d0fbdd484019fa06e70e93d86efd60"
-    },
-    {
-      "path": "docs/superpowers/plans/2026-11-30-racknerd-staged-deployment.md",
-      "sha256": "6d05f6107539044ca8e8f8a6b231edf283e5ff0626cf5a4188a64aecedc03bfd"
-    },
-    {
-      "path": "docs/superpowers/plans/2026-11-30-turnstile-email-otp-auth.md",
-      "sha256": "936eb5756e1473e415f2228c02bf6cff9a29f299191230b1ec6065b1c646ab10"
-    },
-    {
-      "path": "docs/superpowers/plans/2026-12-01-operator-account-review.md",
-      "sha256": "46f678f242d9929cb73d596714cf741da9e878e9bb49756db5c59aa2fce4e2c3"
-    },
-    {
-      "path": "docs/superpowers/plans/2026-12-02-cloud-simulated-alerts.md",
-      "sha256": "6371921a44cf38c35badb8987f30074a14749ca91c8af528a68bc989fb0beae8"
-    },
-    {
-      "path": "docs/superpowers/plans/2026-12-02-overview-pump-simulation.md",
-      "sha256": "ce717e13ea2cdc279ae6f5287f8da1c519bae8e86947fed5f47d4c627598976b"
-    },
-    {
-      "path": "docs/superpowers/plans/2026-12-02-realistic-greenhouse-simulator.md",
-      "sha256": "a5269a683d894a045dfa1f40ae617edc61554b2112c4480749e350b76595a3eb"
-    },
-    {
-      "path": "docs/superpowers/specs/2026-11-29-ops-live-trend-alarms-mqtt-design.md",
-      "sha256": "5f9b1a1e93583ced50a87a613912611956425bf65b66a717d94f298e5196cbe0"
-    },
-    {
-      "path": "docs/superpowers/specs/2026-11-30-turnstile-email-otp-auth-design.md",
-      "sha256": "18a469af93231fffb6cd4d8a68b7958dd2afb79707d83385f837143f0545fab5"
-    },
-    {
-      "path": "docs/superpowers/specs/2026-12-01-operator-account-review-design.md",
-      "sha256": "1098908069788707f5afce05b62be72210272936ec78688253b5fa9309bc4d17"
-    },
-    {
-      "path": "docs/superpowers/specs/2026-12-02-ops-greenhouse-simulation-alerts-design.md",
-      "sha256": "80ad075d067afd117ec9e3f20437e89f2060cdfed26ce97ec8eeaf12bdd4829c"
-    },
-    {
-      "path": "services/wokwi-ingest/.env.simulator.example",
-      "sha256": "ed1b05818b2136985ceb3572058211b81f90db0fcee45a8066ab467f92cfddf7"
-    },
-    {
-      "path": "services/wokwi-ingest/src/simulatorPublisher.test.ts",
-      "sha256": "5afdab0c8353c83dfb1a9f47bb84e717f27bd0614c98e7f0f7bd764b42dff5e4"
-    },
-    {
-      "path": "services/wokwi-ingest/src/simulatorPublisher.ts",
-      "sha256": "e45acbc46b1d048a817604fc413c698f24b19636578e1cef285a724fd8d054b4"
-    },
-    {
-      "path": "skills-lock.json",
-      "sha256": "eccec157c990b678844762e7ea1018fecc6a4adeb247c20d0abdff6b3d5b215c"
-    },
-    {
-      "path": "supabase/migrations/20261128000000_schedule_demo_telemetry_cleanup.sql",
-      "sha256": "47fc8fd791a77c27bdfd8eccc938ac967954f8cb256fd76c33883120b56d2b04"
-    },
-    {
-      "path": "supabase/migrations/20261130120000_public_operator_access_status.sql",
-      "sha256": "7dc79bded8f4b80c0d41ce7a581cc119bffa2a1245cf68fd1342fb0de7fb736d"
-    },
-    {
-      "path": "supabase/migrations/20261201000000_operator_account_review.sql",
-      "sha256": "01656150156dde912c8da56e86b06874358948b52f635cb3d04d9cada7f5afd4"
-    },
-    {
-      "path": "supabase/migrations/20261202000000_simulated_alarm_lifecycle.sql",
-      "sha256": "cb6ee7a0694f6b110c7d5d3859c1fb07cde0de72bbaa496cd1d18ddfbee6002d"
-    },
-    {
-      "path": "supabase/tests/operator_account_review_test.sql",
-      "sha256": "cce532ed49f137d109584233e27a411c21aba1e81fec84c5b090a12297687aaa"
-    },
-    {
-      "path": "supabase/tests/tomato_simulated_alarm_lifecycle_test.sql",
-      "sha256": "61d44d5ff35508795878e87075d0114c3687fa37fa5f67507e6b317e31ddba52"
-    },
-    {
-      "path": "web/e2e/alarms.spec.ts",
-      "sha256": "e96605e23099920dcb62990052e9c376872dcf53fad21d49331e0b162c464400"
-    },
-    {
-      "path": "web/e2e/demo-fixture.ts",
-      "sha256": "64ae329ab4d5ef98ac11c77bdff78abf8ea3670154ce53106409e00560a61756"
-    },
-    {
-      "path": "web/e2e/operator-account-review.spec.ts",
-      "sha256": "527955e357bb87916111d94a8f74ae26f7ec8cf2893951a04fceccdc96f98b65"
-    },
-    {
-      "path": "web/output/ops-automation-demo.html",
-      "sha256": "1734d6efb21a600700d912bb9332f91b273dfbc37b5b292acafebfddd7c79f8b"
-    },
-    {
-      "path": "web/output/playwright/ui-preview-space.png",
-      "sha256": "7f408afec58910d7f4344172da13e01cdf4e3d6323a734d1bdf70c22e0710f09"
-    },
-    {
-      "path": "web/src/features/auth/OperatorAccessPendingPage.test.ts",
-      "sha256": "0aa204554925b330067028c454718bb8d296528c772d8fa9773baa39ea374c98"
-    },
-    {
-      "path": "web/src/features/auth/OperatorAccessPendingPage.vue",
-      "sha256": "dd3545f69dc7095df0fcde634e8d211f77ba94eec0b6a4a7dfdd00819ff3227e"
-    },
-    {
-      "path": "web/src/features/auth/TurnstileChallenge.test.ts",
-      "sha256": "05628529b21770563c619838c01345cff14cb94372f9664080f4d5e4eb65100f"
-    },
-    {
-      "path": "web/src/features/auth/TurnstileChallenge.vue",
-      "sha256": "584fb8d9029a5668591e168c8f246db832712b3fda105803f0f2f1d10b788d7b"
-    },
-    {
-      "path": "web/src/features/greenhouse/pumpControl.test.ts",
-      "sha256": "62114db30081144a688e11658bf480ffd81511ea0ec67c7fd7b002daa47e373e"
-    },
-    {
-      "path": "web/src/features/greenhouse/pumpControl.ts",
-      "sha256": "87d869a806235a6929cc7df95874d3a2f70b1f65a14986b14a1a9de5bbab937e"
-    },
-    {
-      "path": "web/src/features/ops/OperatorAccessReviewPage.test.ts",
-      "sha256": "ef590bd80316b1e934d453c0107e96167f829219a99e5add7565361d48917689"
-    },
-    {
-      "path": "web/src/features/ops/OperatorAccessReviewPage.vue",
-      "sha256": "93b0d1f60bc83b24275fb90d9b5a06d95453ca9488e240f70ec56a55802f0b1e"
-    },
-    {
-      "path": "web/src/features/ops/operator-access-review.css",
-      "sha256": "fd2dfa8d02d06c6cfa6d37f51cdf67c26a0cb4308939f51966f7017e022fa6c6"
-    },
-    {
-      "path": "web/src/features/ops/operatorAccessReviewService.test.ts",
-      "sha256": "13d944bb1f6b9b2c8d11c693eace08bb0cf75aaf5ba417023ce62f43d309bec8"
-    },
-    {
-      "path": "web/src/features/ops/operatorAccessReviewService.ts",
-      "sha256": "b75624325d666277bf6ab3d5275ca9177efe90843c86303941499f543d5e9ec9"
-    },
-    {
-      "path": "番茄智慧农业系统模块个人开发指南.docx",
-      "sha256": "ea009ad99ad2d61b08d8f4b54503614a7dadab21019812647ad364fec9570a69"
-    },
-    {
       "path": ".editorconfig",
       "sha256": "49e53afa4ae47ecc7446a8b471792dbbc91575262b3d3b161b063801aa096f5f"
     },
@@ -519,6 +335,54 @@
     {
       "path": "README.md",
       "sha256": "b47ee918a0a828b63cf9fa9b99a49f1b9950f39953f619ed39b40ac059ffa599"
+    },
+    {
+      "path": "deploy/systemd/tomato-wokwi-ingest.service",
+      "sha256": "6cfa5cdfa2dc283fa6783ee69f5b7dcad2f3d374633a79c058cd1819fab1b152"
+    },
+    {
+      "path": "deploy/systemd/tomato-wokwi-simulator.service",
+      "sha256": "99e4d1340631b8fd754818327964643ea0de5af4b02e38d2ee9c550ae5e3937f"
+    },
+    {
+      "path": "docs/deployment/alibaba-cloud-ecs-wokwi-demo.md",
+      "sha256": "94eb26b254b7c2f57a5c2b6207dfd906910beda68323c13140226acf904e7b61"
+    },
+    {
+      "path": "docs/deployment/turnstile-auth-setup.md",
+      "sha256": "ea125ed7c47ded444d2aeff73a3e9b486b072ca2418577fed4ecb2afd118a708"
+    },
+    {
+      "path": "docs/guides/个人模块开发指南/运城番茄温室组-番茄智慧农业系统-周巍-设备台账农艺与告警运营.docx",
+      "sha256": "c56d1b5d1c94197ed9623e2fbcec2be1bfc60cd8a92f9d234aa64e0f01a4bea4"
+    },
+    {
+      "path": "docs/guides/个人模块开发指南/运城番茄温室组-番茄智慧农业系统-景秋月-网关MQTT发布联调.docx",
+      "sha256": "8d6743c61ea7e8c6c943d9abf769ff889a0fb972d6810e11ef4eae47a8998853"
+    },
+    {
+      "path": "docs/guides/个人模块开发指南/运城番茄温室组-番茄智慧农业系统-曹可扬-MQTT_Broker与ACL.docx",
+      "sha256": "7dbbfc464a9ac6f10368df2ec65d21c47105998d938b537d9a097e5e7cc64ac1"
+    },
+    {
+      "path": "docs/guides/个人模块开发指南/运城番茄温室组-番茄智慧农业系统-杨皓钧-Web运维工作台.docx",
+      "sha256": "89f50697b726c001b41f769463e99a3b9cacd39ebf4a5421972cfb3d21ea6430"
+    },
+    {
+      "path": "docs/guides/个人模块开发指南/运城番茄温室组-番茄智慧农业系统-王喆-认证权限与平台安全.docx",
+      "sha256": "118dba29f9ecf0e5cd9588b98fb0387ffa4ea752aebe99e6d13aa673440649f1"
+    },
+    {
+      "path": "docs/guides/个人模块开发指南/运城番茄温室组-番茄智慧农业系统-秦鸿凯-Supabase与Node接入桥.docx",
+      "sha256": "a5cd1533fc564d917d46e755197628259f8b77e3ad967f2cce8e851fd0f8ff62"
+    },
+    {
+      "path": "docs/guides/个人模块开发指南/运城番茄温室组-番茄智慧农业系统-蔡思成-ZigBee边缘网关.docx",
+      "sha256": "36b4aaf8fc17c7c5c5beb5e64ad78e1a26d0b825f812b934e669a33f612fada5"
+    },
+    {
+      "path": "docs/guides/个人模块开发指南/运城番茄温室组-番茄智慧农业系统-郝帅-STM32端侧采集.docx",
+      "sha256": "df71e4be70aa846b3be8d9fb57f4372408b06f6c36c77b1cd0404de108bf974b"
     },
     {
       "path": "docs/research/greenhouse-sensor-placement.md",
@@ -597,12 +461,48 @@
       "sha256": "59bf637305acb002694b608a7838949b617384288d9d06733a71416b0dd35976"
     },
     {
+      "path": "docs/superpowers/plans/2026-11-28-ecs-simulated-publisher.md",
+      "sha256": "73c2d52bb27453844b21f1b770f79f7f73db2338a86bce6905d3008bcfec8520"
+    },
+    {
       "path": "docs/superpowers/plans/2026-11-28-local-test-reliability.md",
       "sha256": "68eec635f9370b5110db2c746ed2a5917525303e7c66c411579b3caa77bb9bd8"
     },
     {
+      "path": "docs/superpowers/plans/2026-11-29-dashboard-refresh-and-trend.md",
+      "sha256": "0c91d23b451f6f96f142a63740d2c6c6021b02a5e5405abe3cc5c133bb4e397b"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-29-wokwi-demo-alarm.md",
+      "sha256": "a7414439c4550668db5efdd8c860585d7707a4baebb78e892135ec6c6c8c47df"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-30-racknerd-staged-deployment.md",
+      "sha256": "6d05f6107539044ca8e8f8a6b231edf283e5ff0626cf5a4188a64aecedc03bfd"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-30-turnstile-email-otp-auth.md",
+      "sha256": "936eb5756e1473e415f2228c02bf6cff9a29f299191230b1ec6065b1c646ab10"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-01-operator-account-review.md",
+      "sha256": "46f678f242d9929cb73d596714cf741da9e878e9bb49756db5c59aa2fce4e2c3"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-02-cloud-simulated-alerts.md",
+      "sha256": "6371921a44cf38c35badb8987f30074a14749ca91c8af528a68bc989fb0beae8"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-02-overview-pump-simulation.md",
+      "sha256": "ce717e13ea2cdc279ae6f5287f8da1c519bae8e86947fed5f47d4c627598976b"
+    },
+    {
       "path": "docs/superpowers/plans/2026-12-02-racknerd-simulated-telemetry.md",
       "sha256": "1abc00f0e4e96afd367ec17e9d1b73e975fa5bde7ab3627628b84c3d53e09aec"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-02-realistic-greenhouse-simulator.md",
+      "sha256": "a5269a683d894a045dfa1f40ae617edc61554b2112c4480749e350b76595a3eb"
     },
     {
       "path": "docs/superpowers/specs/2026-11-11-tomato-supabase-data-design.md",
@@ -677,8 +577,32 @@
       "sha256": "4895254576d146604be22b9cd806f80836b4b40c8a1b84a8ec5c39da34d91aab"
     },
     {
+      "path": "docs/superpowers/specs/2026-11-28-ecs-simulated-publisher-design.md",
+      "sha256": "3aefd6ecead8fde7ab7407f509251166de48d8744d84102634728f15b38d9ced"
+    },
+    {
       "path": "docs/superpowers/specs/2026-11-28-local-test-reliability-design.md",
       "sha256": "94aefbf3c479797d316d2204e97b4b6a6305f81169d6c6739df9ec0a147a4af9"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-29-ops-live-trend-alarms-mqtt-design.md",
+      "sha256": "5f9b1a1e93583ced50a87a613912611956425bf65b66a717d94f298e5196cbe0"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-29-wokwi-demo-alarm-design.md",
+      "sha256": "6fd1fb2df72a220905b7b4da66ef863d4f822ec9d300d24cadd51a7375b33fbe"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-30-turnstile-email-otp-auth-design.md",
+      "sha256": "18a469af93231fffb6cd4d8a68b7958dd2afb79707d83385f837143f0545fab5"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-12-01-operator-account-review-design.md",
+      "sha256": "1098908069788707f5afce05b62be72210272936ec78688253b5fa9309bc4d17"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-12-02-ops-greenhouse-simulation-alerts-design.md",
+      "sha256": "80ad075d067afd117ec9e3f20437e89f2060cdfed26ce97ec8eeaf12bdd4829c"
     },
     {
       "path": "docs/superpowers/specs/2026-12-02-racknerd-simulated-telemetry-design.md",
@@ -837,8 +761,12 @@
       "sha256": "42553ebf3d628ba6b8392864e62f1edfa73e58306717e25bdfb7af56e9a2dc18"
     },
     {
+      "path": "services/wokwi-ingest/.env.simulator.example",
+      "sha256": "ed1b05818b2136985ceb3572058211b81f90db0fcee45a8066ab467f92cfddf7"
+    },
+    {
       "path": "services/wokwi-ingest/README.md",
-      "sha256": "2829b2066a5fb607e11c8bc3500a4b1552184a6a9f5c21de0ac6a303925c4cf9"
+      "sha256": "48265a105a09db61b84b164c777e4105e34a317017cf0d1f8c14bb68652afaf5"
     },
     {
       "path": "services/wokwi-ingest/package-lock.json",
@@ -846,7 +774,7 @@
     },
     {
       "path": "services/wokwi-ingest/package.json",
-      "sha256": "bfac6c045666b39c24a9db23b46f4bedbc10f982010a45a4ee54e178a1702df2"
+      "sha256": "3448cc441f6ad6d5a55df2584074c1e9400b492fa17a708d5550b24837ebb5d9"
     },
     {
       "path": "services/wokwi-ingest/src/contracts.test.ts",
@@ -869,12 +797,20 @@
       "sha256": "d95c360bfa5d0e35abbbda3c934f429144c30b031aebac51636b334abd9abda9"
     },
     {
+      "path": "services/wokwi-ingest/src/simulatorPublisher.test.ts",
+      "sha256": "5afdab0c8353c83dfb1a9f47bb84e717f27bd0614c98e7f0f7bd764b42dff5e4"
+    },
+    {
+      "path": "services/wokwi-ingest/src/simulatorPublisher.ts",
+      "sha256": "e45acbc46b1d048a817604fc413c698f24b19636578e1cef285a724fd8d054b4"
+    },
+    {
       "path": "services/wokwi-ingest/src/supabaseIngest.test.ts",
-      "sha256": "aeb8f8684004695fc9e097c218b4410e6a0d3116070d7f87a80a1d487d152d38"
+      "sha256": "5db43b23689f2ec214e28e687dbb0e16b3b3e4c5019fd245a4342daffbf494a1"
     },
     {
       "path": "services/wokwi-ingest/src/supabaseIngest.ts",
-      "sha256": "78c2b96afad66837cb8dff132259c4567b7f6e84d4d7c1f4a102a99fc967cd35"
+      "sha256": "26492b92ae0cb83d29f347e99d3fa0fc0044bff2c747188d81948abc3a95ebda"
     },
     {
       "path": "services/wokwi-ingest/tsconfig.json",
@@ -886,7 +822,7 @@
     },
     {
       "path": "simulators/wokwi-esp32/README.md",
-      "sha256": "e2992f14deef4d6fc9baf9ad4675c81d3dde0d03eb87d9a851f2e496efd6357f"
+      "sha256": "7169e8922abd2b617f264c1e955e0d0a0989c3bc4cce5a3b021ab26e1ead7672"
     },
     {
       "path": "simulators/wokwi-esp32/build.sh",
@@ -894,7 +830,7 @@
     },
     {
       "path": "simulators/wokwi-esp32/diagram.json",
-      "sha256": "82aa4494feba90c886b8620403fc418ca00136ab421b2f2394cc216b63701185"
+      "sha256": "6892c2ff397de351e496ad3d937013eb7ee1772d5f5ea7aa4aba5430f496e466"
     },
     {
       "path": "simulators/wokwi-esp32/libraries.txt",
@@ -902,7 +838,7 @@
     },
     {
       "path": "simulators/wokwi-esp32/src/telemetry_model.h",
-      "sha256": "d6d692de9c65d52c7c706e6feb2281580ebe4aaa745d691f06a0cbb3f8310772"
+      "sha256": "704e778a38e5646a040091d0961527272046786741ba7f9b1e26fb5929011afd"
     },
     {
       "path": "simulators/wokwi-esp32/tests/run.sh",
@@ -910,11 +846,11 @@
     },
     {
       "path": "simulators/wokwi-esp32/tests/telemetry_model.test.mjs",
-      "sha256": "35aa139d36da80841b28a790812b1eac0a9c9f6d4b4e6b0451de40e98fcd45ca"
+      "sha256": "84c2ae95a75217530043c04e12ad199f3e9700c9972fb6f81ea40fa6d8cf499e"
     },
     {
       "path": "simulators/wokwi-esp32/tests/telemetry_model_fixture.cpp",
-      "sha256": "17b48d28a67bacd03c3953fa41566d418245cd183b3379079fcc97bcc4c8142c"
+      "sha256": "2a2f980f832efe860ca77505ae5a97308839d29251fd2f3fc11a3a5b696763c9"
     },
     {
       "path": "simulators/wokwi-esp32/tests/wokwi_project.test.mjs",
@@ -927,6 +863,10 @@
     {
       "path": "simulators/wokwi-esp32/wokwi.toml",
       "sha256": "5654e18627a256ea9dd2bda5bbdd2020b6dda844276d5465306aee3ee3a0c838"
+    },
+    {
+      "path": "skills-lock.json",
+      "sha256": "eccec157c990b678844762e7ea1018fecc6a4adeb247c20d0abdff6b3d5b215c"
     },
     {
       "path": "start-local.sh",
@@ -985,12 +925,36 @@
       "sha256": "c7478ec4521804b9631c534c1b10d0cfd63eaeb71352c3ea234b2cd0529a5ed5"
     },
     {
+      "path": "supabase/migrations/20261128000000_schedule_demo_telemetry_cleanup.sql",
+      "sha256": "47fc8fd791a77c27bdfd8eccc938ac967954f8cb256fd76c33883120b56d2b04"
+    },
+    {
+      "path": "supabase/migrations/20261129120000_delete_resolved_alarm.sql",
+      "sha256": "5c9c2a8400ae7b10178a7fa2681ff586ebcc2fae45014fed5c827cccbc83b213"
+    },
+    {
+      "path": "supabase/migrations/20261130120000_public_operator_access_status.sql",
+      "sha256": "7dc79bded8f4b80c0d41ce7a581cc119bffa2a1245cf68fd1342fb0de7fb736d"
+    },
+    {
+      "path": "supabase/migrations/20261201000000_operator_account_review.sql",
+      "sha256": "01656150156dde912c8da56e86b06874358948b52f635cb3d04d9cada7f5afd4"
+    },
+    {
+      "path": "supabase/migrations/20261202000000_simulated_alarm_lifecycle.sql",
+      "sha256": "cb6ee7a0694f6b110c7d5d3859c1fb07cde0de72bbaa496cd1d18ddfbee6002d"
+    },
+    {
       "path": "supabase/seed.sql",
       "sha256": "59c92d03dbb2e87c95d158ed1065587e2071ef36d29e03cd373d04b5a3d345fb"
     },
     {
+      "path": "supabase/tests/operator_account_review_test.sql",
+      "sha256": "cce532ed49f137d109584233e27a411c21aba1e81fec84c5b090a12297687aaa"
+    },
+    {
       "path": "supabase/tests/tomato_dashboard_access_test.sql",
-      "sha256": "9512b2f57277d89dfdcbde3eb00ab526945292f526a5b03b54cc6777f8589ec8"
+      "sha256": "8a97a2f3329466fd8d440ec8bcbca1e6d234bcf9a255b87337261ed9eb727641"
     },
     {
       "path": "supabase/tests/tomato_device_model_references_test.sql",
@@ -1013,8 +977,12 @@
       "sha256": "2a06f2a79f1c58d91878c7d635d96d4697448aaab484d288c465c30be8092c78"
     },
     {
+      "path": "supabase/tests/tomato_simulated_alarm_lifecycle_test.sql",
+      "sha256": "61d44d5ff35508795878e87075d0114c3687fa37fa5f67507e6b317e31ddba52"
+    },
+    {
       "path": "supabase/tests/tomato_simulated_telemetry_cleanup_test.sql",
-      "sha256": "03da932d36e0765fbb8f5b471804ef7180c5461fed2b1795d776eb89610599ec"
+      "sha256": "05b35d53f6c0e05fb05a969a1825a31aec3de3d7c246bc97c9dd2f92ee16ece8"
     },
     {
       "path": "supabase/tests/tomato_simulated_telemetry_test.sql",
@@ -1041,12 +1009,24 @@
       "sha256": "8116940632ede3bbe6f7d3c9cb2adbb06a810d9f457d40dbb5e0381c296e4926"
     },
     {
+      "path": "web/e2e/alarms.spec.ts",
+      "sha256": "84d069fda483ed0b01644836af6876dde074f2b1cec5ac2a2e4d12aba0f93ce4"
+    },
+    {
       "path": "web/e2e/dashboard.spec.ts",
-      "sha256": "04b7d4f3c4fa68c645022e7c087bdf82449866a57a0afb90733563a306c32506"
+      "sha256": "c16a846296791801800281938f95e480fda0e82dae1e0aae96c4802a8fa15b7e"
+    },
+    {
+      "path": "web/e2e/demo-fixture.ts",
+      "sha256": "64ae329ab4d5ef98ac11c77bdff78abf8ea3670154ce53106409e00560a61756"
     },
     {
       "path": "web/e2e/greenhouse-space.spec.ts",
       "sha256": "4dba3c1d48469b4efd2b8c594380d844478399acd25db57bb616ea89e5ddd4bb"
+    },
+    {
+      "path": "web/e2e/operator-account-review.spec.ts",
+      "sha256": "527955e357bb87916111d94a8f74ae26f7ec8cf2893951a04fceccdc96f98b65"
     },
     {
       "path": "web/e2e/ui-preview.spec.ts",
@@ -1063,6 +1043,14 @@
     {
       "path": "web/index.html",
       "sha256": "b32c1743937192ce111c064669155b6341532deb44167cc5e681417ffb765ee7"
+    },
+    {
+      "path": "web/output/ops-automation-demo.html",
+      "sha256": "1734d6efb21a600700d912bb9332f91b273dfbc37b5b292acafebfddd7c79f8b"
+    },
+    {
+      "path": "web/output/playwright/ui-preview-space.png",
+      "sha256": "7f408afec58910d7f4344172da13e01cdf4e3d6323a734d1bdf70c22e0710f09"
     },
     {
       "path": "web/package-lock.json",
@@ -1114,11 +1102,11 @@
     },
     {
       "path": "web/src/components/AlarmList.test.ts",
-      "sha256": "39c632716949b79af1dd6c7bbe09631e52a9bd531aa7c8e09c94296ce21a7768"
+      "sha256": "15c5b84a1afe28bea95cafba51557ecc8b2770ed07416bd596da1e101d4321d4"
     },
     {
       "path": "web/src/components/AlarmList.vue",
-      "sha256": "5887f29f26484114bd6065bb61e487e3f5e1b8cb367b2b69d88d89e97044f503"
+      "sha256": "e50032c000c13c47bb5236a3e69ae3c606e46c773c408145e806325c246a9c16"
     },
     {
       "path": "web/src/components/AsyncState.test.ts",
@@ -1150,11 +1138,11 @@
     },
     {
       "path": "web/src/components/TrendPanel.test.ts",
-      "sha256": "d5ae9dfc9714eea51bc8677d1038bca54d6d4e6ed65b813b68021ee0c2c63d32"
+      "sha256": "a39e5f74af98d1d74c186da166e6ffab1b6de52ceccd846ca73ccb4e46a70161"
     },
     {
       "path": "web/src/components/TrendPanel.vue",
-      "sha256": "1219c12295c8dba09647c9ee8cca46cd5f4ba7fec4c4ce5114614bab1ba641ee"
+      "sha256": "7482bea5c3936298574d39d79930f03a5322d6f5a9b426a866198d3fdf2f8765"
     },
     {
       "path": "web/src/features/auth/InteractiveLoginBackground.vue",
@@ -1167,6 +1155,22 @@
     {
       "path": "web/src/features/auth/LoginPage.vue",
       "sha256": "3f51ac85496d4529983a0aa1129643e5a3689a9e2a1a5c6238628080bd50a377"
+    },
+    {
+      "path": "web/src/features/auth/OperatorAccessPendingPage.test.ts",
+      "sha256": "0aa204554925b330067028c454718bb8d296528c772d8fa9773baa39ea374c98"
+    },
+    {
+      "path": "web/src/features/auth/OperatorAccessPendingPage.vue",
+      "sha256": "dd3545f69dc7095df0fcde634e8d211f77ba94eec0b6a4a7dfdd00819ff3227e"
+    },
+    {
+      "path": "web/src/features/auth/TurnstileChallenge.test.ts",
+      "sha256": "1bacbf7ac8b192c6fc3b4b1914b3ddda37ce5b223cf8908427b30d9cab011199"
+    },
+    {
+      "path": "web/src/features/auth/TurnstileChallenge.vue",
+      "sha256": "cd665a3023738c9824f0d13019a642a15d4a486d000fd2d9079d74a846d02d1e"
     },
     {
       "path": "web/src/features/auth/authServiceKey.ts",
@@ -1206,43 +1210,43 @@
     },
     {
       "path": "web/src/features/dashboard/OpsDashboardPage.test.ts",
-      "sha256": "1d0e94b68fed6fe5e00e7f11df79894b25e315b69c9bd6d160df4609b8e20cbb"
+      "sha256": "37eb3e13722407fb8d7823540355146adfe1a4baeeb77f459b3b76c5d6936325"
     },
     {
       "path": "web/src/features/dashboard/OpsDashboardPage.vue",
-      "sha256": "2a6d9b3f470e40db2bf513d7060c14dc63b2c11f50adf33b76fc68987428c353"
+      "sha256": "b6cc02c7576146897a459ead7672025dd763e15c43e8b0265d3c634ee4ccad0a"
     },
     {
       "path": "web/src/features/dashboard/api.test.ts",
-      "sha256": "2f2744cc9375e3610f5f0836dce5e3935f12d5fd305825794853de80dd54abbd"
+      "sha256": "791780000baf8208191adcaf80ff48e3a7a5d7ee81f0c8031d6a1c514bd7d9f4"
     },
     {
       "path": "web/src/features/dashboard/api.ts",
-      "sha256": "1076c7539702c48fe5ac77f970a5cd0c63b5ee0802da6e86ce6d1418ce90e4f6"
+      "sha256": "e5b8653bcb46d8a68d12edfc2f974f32f517ca22151a7c38d9e1ae4c942e0f8b"
     },
     {
       "path": "web/src/features/dashboard/selectors.test.ts",
-      "sha256": "f6d203c4f0b8f921f20d7f7801a626671d445ce3a30c10e90abc968e8058120b"
+      "sha256": "77fb8ae1fc2d7469d884d0a4eebf8c17ce63eb22d9a33e9fb74adcb57c9b1c5f"
     },
     {
       "path": "web/src/features/dashboard/selectors.ts",
-      "sha256": "bbf30cc301a7a316e9f8924af572619c959b2c0361256cecc251da0ac9855691"
+      "sha256": "2e9544e20bbbc1b39548171d2e6ab5b108af724734a812224d22a4de9d4f9222"
     },
     {
       "path": "web/src/features/dashboard/styles.css",
-      "sha256": "d6525aa288e174249dd231bf22dff6b9afc147035a519079bd0aa1f1889ff0bd"
+      "sha256": "be7f1a14c9f7729318e37c5dbf1616b830571c36e92b94c98424777caebb41f7"
     },
     {
       "path": "web/src/features/dashboard/types.ts",
-      "sha256": "ccf932ecfbe0056a7b438fb0e031cce006f8165ba826c7d1fa86746a86f34fc9"
+      "sha256": "0564adae45be7964b64a301b500ae61a4ab75050057dc3efe80832af608d5f95"
     },
     {
       "path": "web/src/features/dashboard/useDashboardVue.test.ts",
-      "sha256": "fd86e24b0e7942db91f48ae2a97e012652e0c0dab026315d4d2f0a44fd60ecda"
+      "sha256": "0ca56b721b69e389b64414665cb13e50d3f43b26537cc9dfbf94273149fc9df7"
     },
     {
       "path": "web/src/features/dashboard/useDashboardVue.ts",
-      "sha256": "8c834ff9ab94daabb3f08fb461b6da194e38a279700db9ba86245aad9b38648c"
+      "sha256": "d19b728305924aaf1a38b58307d5f61439f3af668679c95861de7e647efe4e90"
     },
     {
       "path": "web/src/features/greenhouse/GreenhouseScene.test.ts",
@@ -1267,6 +1271,14 @@
     {
       "path": "web/src/features/greenhouse/layout.ts",
       "sha256": "4591b738a85d3a78892dcf681c54707d32c55d1450bb58df81f86aaa6e3ae4d0"
+    },
+    {
+      "path": "web/src/features/greenhouse/pumpControl.test.ts",
+      "sha256": "62114db30081144a688e11658bf480ffd81511ea0ec67c7fd7b002daa47e373e"
+    },
+    {
+      "path": "web/src/features/greenhouse/pumpControl.ts",
+      "sha256": "87d869a806235a6929cc7df95874d3a2f70b1f65a14986b14a1a9de5bbab937e"
     },
     {
       "path": "web/src/features/greenhouse/sceneFactory.test.ts",
@@ -1298,11 +1310,11 @@
     },
     {
       "path": "web/src/features/ops/AlarmsPage.test.ts",
-      "sha256": "e21b93790cc874acdcf6c2bfee8d9e72a40fda5be4db11a107994d060fa313f3"
+      "sha256": "6c6aa243f3dd079b89f6d9ad7d57e2229f5cc61cc43987c83a517c09470832b7"
     },
     {
       "path": "web/src/features/ops/AlarmsPage.vue",
-      "sha256": "5e5764eea41e99c6776b6e0fd1d41bcc2ebc7109bc669f09b27f1b3b24f726e9"
+      "sha256": "abb9f2d25612d5336e3ae2657ed07ff5db844945c631314c556ab6f209ca9b95"
     },
     {
       "path": "web/src/features/ops/DevicesPage.test.ts",
@@ -1327,6 +1339,14 @@
     {
       "path": "web/src/features/ops/MqttIntegrationPage.vue",
       "sha256": "d342b45b5577853ea8aa454276b0fd2d01fac6b4d7351760d9bcbda9be0465d3"
+    },
+    {
+      "path": "web/src/features/ops/OperatorAccessReviewPage.test.ts",
+      "sha256": "ef590bd80316b1e934d453c0107e96167f829219a99e5add7565361d48917689"
+    },
+    {
+      "path": "web/src/features/ops/OperatorAccessReviewPage.vue",
+      "sha256": "93b0d1f60bc83b24275fb90d9b5a06d95453ca9488e240f70ec56a55802f0b1e"
     },
     {
       "path": "web/src/features/ops/OpsLayout.test.ts",
@@ -1381,12 +1401,24 @@
       "sha256": "9ca96a93fc66931785c98bce0b697ea3cb824584d887fa6f21f39a26488cd156"
     },
     {
+      "path": "web/src/features/ops/operator-access-review.css",
+      "sha256": "fd2dfa8d02d06c6cfa6d37f51cdf67c26a0cb4308939f51966f7017e022fa6c6"
+    },
+    {
+      "path": "web/src/features/ops/operatorAccessReviewService.test.ts",
+      "sha256": "13d944bb1f6b9b2c8d11c693eace08bb0cf75aaf5ba417023ce62f43d309bec8"
+    },
+    {
+      "path": "web/src/features/ops/operatorAccessReviewService.ts",
+      "sha256": "b75624325d666277bf6ab3d5275ca9177efe90843c86303941499f543d5e9ec9"
+    },
+    {
       "path": "web/src/features/ops/ops-vue.css",
       "sha256": "5b1b98b6aa473eaa3cecad1f1cd98f103885ab04cbfb259d9999ba21d5ae2d12"
     },
     {
       "path": "web/src/features/ops/ops.css",
-      "sha256": "351984ae2cfc1f7165a8cec9f593ccb25e737f085268cfb743232c0d8b9bb8a6"
+      "sha256": "1f6fff19e38297a203d711113651c1227a7ce658f9fe623a4445a7a45980fca0"
     },
     {
       "path": "web/src/features/ops/opsAppearance.test.ts",
@@ -1521,6 +1553,10 @@
       "sha256": "615c9b5d87208ef2e199f39970b153f491b62dae8e18ea40d06102ab22d10707"
     },
     {
+      "path": "番茄智慧农业系统模块个人开发指南.docx",
+      "sha256": "ea009ad99ad2d61b08d8f4b54503614a7dadab21019812647ad364fec9570a69"
+    },
+    {
       "path": "番茄智慧农业项目核心设计基线三页版.docx",
       "sha256": "104871c6ac11887144ba52536bcc7927605ec391eb7f3cc6b117a82d6dcc9fd9"
     },
@@ -1528,9 +1564,5 @@
       "path": "番茄智慧农业项目管理参考方法与执行表单.docx",
       "sha256": "a846b80080e690a162f44cb4220507fc4146ec568ecc73d042718124feeb36ee"
     }
-  ],
-  "head": "d32589f2ffe9e5aafed28fcaf55db3d4a2fe0fcd",
-  "branch": "codex/sim-alert-pump-release",
-  "scope": "Tracked and non-ignored files before documentation edits. Ignored credentials excluded.",
-  "capturedAt": "2026-12-03 Asia/Shanghai"
+  ]
 }

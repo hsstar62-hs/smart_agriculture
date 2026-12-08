@@ -871,6 +871,13 @@
   white-space: normal;
 }
 
+.trend-refresh-error {
+  margin: 5px 0 0;
+  color: #a74236;
+  font-size: max(var(--ops-min-font-size, 0px), calc(11px * var(--ops-text-scale, 1)));
+  line-height: 1.4;
+}
+
 .trend-controls {
   display: flex;
   align-items: center;

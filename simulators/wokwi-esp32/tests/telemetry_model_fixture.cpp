@@ -1,4 +1,5 @@
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <iostream>
 #include <limits>
@@ -16,6 +17,14 @@ int main(int argc, char** argv) {
       return 3;
     }
     std::cout << payload;
+    return 0;
+  }
+
+  if (std::strcmp(argv[1], "convert") == 0 && argc >= 4) {
+    const int soilAdc = std::atoi(argv[2]);
+    const int lightAdc = std::atoi(argv[3]);
+    std::cout << "{\"soilMoisture\":" << soilMoisturePercentFromAdc(soilAdc)
+              << ",\"lightLux\":" << estimatedLightLuxFromAdc(lightAdc) << "}";
     return 0;
   }
 

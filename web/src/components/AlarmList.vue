@@ -62,14 +62,14 @@
           </button>
           <button
             v-if="canDeleteAlarm(alarm)"
-            class="alarm-delete"
+            class="alarm-action alarm-delete"
             :aria-label="`删除模拟告警 ${alarm.id}`"
-            :title="`删除模拟告警 ${alarm.id}`"
+            :title="`删除模拟告警：${alarm.title}`"
             :disabled="pendingId === alarm.id"
             type="button"
             @click="handleDelete(alarm)"
           >
-            <Delete aria-hidden="true" class="dashboard-icon dashboard-icon-small" />
+            {{ pendingId === alarm.id ? '删除中' : '删除' }}
           </button>
         </div>
       </article>
@@ -79,7 +79,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Check, CircleCheck, Delete } from '@element-plus/icons-vue'
+import { Check, CircleCheck } from '@element-plus/icons-vue'
 import { RouterLink } from 'vue-router'
 import type { Alarm } from '@/features/dashboard/types'
 
@@ -146,6 +146,30 @@ function formatOpenedAt(value: string) {
   })
 }
 
+function formatActionError(error: unknown, action = '操作'): string {
+  const prefix = `告警${action}失败`
+  if (typeof error === 'object' && error !== null) {
+    const fields = error as Record<string, unknown>
+    const message =
+      error instanceof Error
+        ? error.message.trim()
+        : typeof fields.message === 'string'
+          ? fields.message.trim()
+          : ''
+    const details = typeof fields.details === 'string' ? fields.details.trim() : ''
+    const hint = typeof fields.hint === 'string' ? fields.hint.trim() : ''
+    const code = typeof fields.code === 'string' ? fields.code.trim() : ''
+    const reason = [message, details, hint].filter(Boolean).join('；')
+
+    if (reason) return `${prefix}：${reason}${code ? `（错误码 ${code}）` : ''}`
+    if (code) return `${prefix}（错误码 ${code}）`
+  }
+
+  if (error instanceof Error && error.message) return `${prefix}：${error.message}`
+
+  return `${prefix}：请检查权限或告警状态后重试`
+}
+
 async function handleAction(alarm: Alarm) {
   if (!props.onAlarmAction) return
   pendingId.value = alarm.id
@@ -155,7 +179,7 @@ async function handleAction(alarm: Alarm) {
   } catch (error) {
     errors.value = {
       ...errors.value,
-      [alarm.id]: error instanceof Error ? error.message : '告警操作失败',
+      [alarm.id]: formatActionError(error),
     }
   } finally {
     pendingId.value = null
@@ -173,7 +197,9 @@ function canDeleteAlarm(alarm: Alarm): boolean {
 }
 
 async function handleDelete(alarm: Alarm) {
-  if (!props.onAlarmDelete) return
+  if (!canDeleteAlarm(alarm) || !props.onAlarmDelete) return
+  const confirmed = window.confirm(`确定删除模拟告警“${alarm.title}”吗？删除后可在 5 分钟内撤销。`)
+  if (!confirmed) return
   pendingId.value = alarm.id
   errors.value = { ...errors.value, [alarm.id]: '' }
   try {
@@ -181,7 +207,7 @@ async function handleDelete(alarm: Alarm) {
   } catch (error) {
     errors.value = {
       ...errors.value,
-      [alarm.id]: error instanceof Error ? error.message : '模拟告警删除失败',
+      [alarm.id]: formatActionError(error, '删除'),
     }
   } finally {
     pendingId.value = null

@@ -20,7 +20,7 @@ interface TurnstileRenderOptions {
   sitekey: string
   callback: (token: string) => void
   'expired-callback': () => void
-  'error-callback': () => void
+  'error-callback': (errorCode: string) => boolean
 }
 
 interface TurnstileApi {
@@ -90,7 +90,10 @@ function renderWidget() {
         state.value = 'expired'
         emit('expired')
       },
-      'error-callback': () => fail('人机验证失败，请重新验证。'),
+      'error-callback': () => {
+        fail('人机验证失败，请重新验证。')
+        return true
+      },
     })
   } catch {
     fail('无法加载人机验证，请刷新页面重试。')

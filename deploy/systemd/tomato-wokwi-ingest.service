@@ -1,0 +1,30 @@
+[Unit]
+Description=Tomato demo simulated MQTT to Supabase receiver
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=tomato-iot
+Group=tomato-iot
+WorkingDirectory=/opt/smart-agriculture/services/wokwi-ingest
+EnvironmentFile=/etc/tomato-wokwi-ingest/cloud.env
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/env node /opt/smart-agriculture/services/wokwi-ingest/dist/src/main.js
+Restart=always
+RestartSec=5s
+TimeoutStopSec=10s
+KillSignal=SIGTERM
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

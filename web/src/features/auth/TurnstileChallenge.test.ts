@@ -5,7 +5,7 @@ import TurnstileChallenge from './TurnstileChallenge.vue'
 interface TurnstileRenderOptions {
   callback: (token: string) => void
   'expired-callback': () => void
-  'error-callback': () => void
+  'error-callback': (errorCode: string) => boolean
 }
 
 interface TurnstileApiMock {
@@ -97,6 +97,21 @@ describe('TurnstileChallenge', () => {
     await flushPromises()
 
     expect(wrapper.get('[role="alert"]').text()).toContain('无法加载人机验证')
+    expect(wrapper.emitted('error')).toHaveLength(1)
+    wrapper.unmount()
+  })
+
+  it('acknowledges handled widget errors to Cloudflare', async () => {
+    const wrapper = mountChallenge()
+    const script = findScript()
+    const api = turnstileApi()
+    script.dispatchEvent(new Event('load'))
+    await flushPromises()
+    const options = api.render.mock.calls[0]?.[1] as TurnstileRenderOptions
+
+    expect(options['error-callback']('test-error')).toBe(true)
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toContain('人机验证失败')
     expect(wrapper.emitted('error')).toHaveLength(1)
     wrapper.unmount()
   })

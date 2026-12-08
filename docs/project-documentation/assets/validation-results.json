@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-03T04:58:44.042Z",
+  "checkedAt": "2026-12-08T00:15:32.015Z",
   "success": true,
   "requiredDocuments": 14,
   "markdownFiles": 19,
@@ -9,13 +9,10 @@
   "mermaidSources": 13,
   "svgFiles": 13,
   "svgXmlValid": true,
-  "baselineFiles": 382,
-  "unchangedBaselineFiles": 382,
+  "baselineFiles": 391,
+  "unchangedBaselineFiles": 391,
   "newNonignoredFilesOutsideDocumentation": [],
-  "trackedPathsAbsentFromWorkspace": [
-    "web/tsconfig.app.json",
-    "web/tsconfig.node.json"
-  ],
+  "trackedPathsAbsentFromWorkspace": [],
   "limitations": [
     "Ignored/private files are excluded from the hash baseline.",
     "External web links and production services are not probed.",

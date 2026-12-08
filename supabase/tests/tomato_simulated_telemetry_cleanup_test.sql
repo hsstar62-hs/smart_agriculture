@@ -51,7 +51,7 @@ cross join lateral (
 ) as sample(metric, value, unit, recorded_at, ingest_source)
 where greenhouse.code = 'SIM-CLEANUP-DEMO'
 union all
-select device.id, 'air_temperature', 24.0, '°C', now() - interval '31 days', now(), 'good', 'simulated'
+select device.id, 'air_temperature', 24.0, '°C', now() - interval '11 days', now(), 'good', 'simulated'
 from public.devices as device
 join public.greenhouses as greenhouse on greenhouse.id = device.greenhouse_id
 where greenhouse.code = 'SIM-CLEANUP-PROTECTED';
@@ -67,7 +67,7 @@ select is (
     where greenhouse.code = 'SIM-CLEANUP-DEMO' and reading.ingest_source = 'simulated'
       and reading.recorded_at < now() - interval '10 days'),
   0,
-  'expired simulated readings are removed from the demo greenhouse'
+  'simulated readings older than 10 days are removed from the demo greenhouse'
 );
 select is (
   (select count(*)::integer from public.sensor_readings as reading

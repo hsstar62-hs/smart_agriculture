@@ -9,8 +9,8 @@
 | 输入 | ESP32 引脚 | 用途 | 数据说明 |
 | --- | --- | --- | --- |
 | DHT22 | GPIO 17 | 空气温度、空气湿度 | Wokwi 传感器模拟值 |
-| 电位器 | GPIO 33 / ADC1 | 土壤湿度演示值 | ADC 线性换算 0–100%，未经土壤传感器标定 |
-| 光敏电阻 AO | GPIO 32 / ADC1 | 光照强度演示值 | ADC 线性估算 0–50000 lx，未经照度计标定 |
+| 电位器 | GPIO 33 / ADC1 | 土壤湿度相对演示值 | 按电位器行程映射为 0–100%；不是经基质标定的体积含水率 |
+| 光敏电阻 AO | GPIO 32 / ADC1 | 光照估算值 | 按 Wokwi 默认 LDR 参数（RL10=50 kΩ、γ=0.7）和 10 kΩ 分压器非线性估算，限幅 0–100000 lx；未经照度计标定 |
 
 固件每 10 秒尝试发布一条完整的四指标消息，使用 UTC 时间及 `SIM-TOMATO-01` / `SIM-ESP32-01` 标识。DHT22 读数或 NTP 时间无效时会跳过该次上报。MQTT 使用无账号的公共测试服务、QoS 0 和 `retain=false`，不发送网关状态。
 
@@ -59,7 +59,9 @@ bash simulators/wokwi-esp32/build.sh
 
 固件发布到 HiveMQ 公共测试 Broker 后，可由独立的 `services/wokwi-ingest` 接收器校验并写入 Supabase。它只写入番茄示范温室内未放置的 `SIM-ESP32-01` 节点；数据来源和设备状态明确标记为 `simulated`，不改动 ZigBee/STM32 节点、`GW-01` 或正式 MQTT 桥接逻辑。
 
-首次必须按“云端预检/部署 → 云端启动与读回验证 → 本地启动与读回验证”的顺序进行。云端迁移记录无法读取、存在未审阅迁移或模拟数据 30 天清理边界未核实前，不要启动云端接收器。具体密钥配置、启动命令和验证步骤见 [`services/wokwi-ingest/README.md`](../../services/wokwi-ingest/README.md)。`service_role` 密钥只放在被 Git 忽略的接收器 `.env.cloud` / `.env.local` 文件中，不能放到固件或 Wokwi 网站代码中。
+如果需要在电脑关机后继续演示，可以让阿里云 ECS 上的确定性模拟发布器代替本地 Wokwi 发布。两者使用同一 MQTT 身份和主题，必须二选一；启用 ECS 服务前先在 VS Code 停止 Wokwi 仿真。ECS 模拟器也不是实体 ESP32 读数，部署步骤见 [`阿里云 ECS 常驻模拟数据演示`](../../docs/deployment/alibaba-cloud-ecs-wokwi-demo.md)。
+
+首次必须按“云端预检/部署 → 云端启动与读回验证 → 本地启动与读回验证”的顺序进行。云端迁移记录无法读取、存在未审阅迁移或模拟数据 10 天清理边界未核实前，不要启动云端接收器。具体密钥配置、启动命令和验证步骤见 [`services/wokwi-ingest/README.md`](../../services/wokwi-ingest/README.md)。`service_role` 密钥只放在被 Git 忽略的接收器 `.env.cloud` / `.env.local` 文件中，不能放到固件或 Wokwi 网站代码中。
 
 公共 Broker 是共享的临时测试服务，数据可能被他人读取或仿冒；这条路径只用于非敏感的模拟数据演示，不能作为真实设备或生产链路。
 

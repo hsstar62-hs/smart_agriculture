@@ -21,19 +21,23 @@ async function expectDashboardSections(
   const chartBounds = await page.locator('.trend-chart').boundingBox()
   expect(chartBounds?.width).toBeGreaterThan(0)
   expect(chartBounds?.height).toBeGreaterThan(0)
-  const temperatureLinePixels = await page.locator('.trend-chart canvas').evaluateAll((canvases) =>
-    canvases.reduce((count, canvas) => {
-      const element = canvas as HTMLCanvasElement
-      const context = element.getContext('2d')
-      if (!context) return count
-      const pixels = context.getImageData(0, 0, element.width, element.height).data
-      for (let index = 0; index < pixels.length; index += 4) {
-        if (pixels[index]! > 130 && pixels[index]! > pixels[index + 1]! * 1.3) count += 1
-      }
-      return count
-    }, 0),
-  )
-  expect(temperatureLinePixels).toBeGreaterThan(0)
+  await expect
+    .poll(() =>
+      page.locator('.trend-chart canvas').evaluateAll((canvases) =>
+        canvases.reduce((count, canvas) => {
+          const element = canvas as HTMLCanvasElement
+          const context = element.getContext('2d')
+          if (!context) return count
+          const pixels = context.getImageData(0, 0, element.width, element.height).data
+          for (let index = 0; index < pixels.length; index += 4) {
+            if (pixels[index]! > 130 && pixels[index]! > pixels[index + 1]! * 1.3) count += 1
+          }
+          return count
+        }, 0),
+      ),
+      { message: 'wait for the asynchronously loaded trend line to render' },
+    )
+    .toBeGreaterThan(0)
   await expect(page.getByRole('heading', { name: '设备状态' })).toBeVisible()
   await expect(page.getByText('ZigBee 边缘网关')).toBeVisible()
   await expect(
@@ -1094,7 +1098,7 @@ test('overview trend chart follows theme changes after readings arrive from an e
   await page.setViewportSize({ width: 1440, height: 960 })
   await installAuthenticatedOpsFixture(page, { emptyReadings: true })
   await page.goto('/ops')
-  await expect(page.locator('.chart-empty')).toHaveText('暂无趋势数据')
+  await expect(page.locator('.chart-empty')).toHaveText('暂无实际趋势读数')
 
   await page.getByRole('button', { name: '外观设置', exact: true }).click()
   await page.getByRole('button', { name: '选择主题配色 夜间墨绿' }).click()
