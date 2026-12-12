@@ -1,4 +1,4 @@
-/ops /ops-shell.html 200
-/ops/* /ops-shell.html 200
-/demo /ops-shell.html 200
-/ui-preview /ops-shell.html 200
+/ops /ops-shell 200
+/ops/* /ops-shell 200
+/demo /ops-shell 200
+/ui-preview /ops-shell 200
