@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run typecheck && vite build",
+    "postbuild": "node scripts/assemble-site.mjs",
     "lint": "eslint \"src/**/*.{ts,vue}\" --config eslint.config.js && stylelint src/index.css \"src/features/ops/*-vue.css\" --config stylelint.config.js",
     "test": "vitest run",
     "test:e2e": "playwright test",

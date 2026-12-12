@@ -65,7 +65,7 @@ async function mountLogin() {
     global: {
       plugins: [router],
       provide: { [authServiceKey]: auth },
-      stubs: { InteractiveLoginBackground: true, TurnstileChallenge: TurnstileStub },
+      stubs: { InteractiveLoginBackground: true, LoginShoalBackground: true, TurnstileChallenge: TurnstileStub },
     },
   })
   await router.isReady()
@@ -75,9 +75,23 @@ async function mountLogin() {
 
 beforeEach(() => {
   challengeTokenNumber = 0
+  localStorage.clear()
 })
 
 describe('LoginPage', () => {
+  it('shares day/night preferences without clearing entered credentials', async () => {
+    const { auth, wrapper } = await mountLogin()
+    await wrapper.get('input[name="email"]').setValue('operator@example.com')
+    await wrapper.get('input[name="password"]').setValue('preserved-password')
+    await wrapper.get('[aria-label="切换为夜间主题"]').trigger('click')
+    expect(wrapper.get('.login-shoal-page').attributes('data-login-theme')).toBe('night-shift')
+    expect(localStorage.getItem('tomato-ops-appearance:v1')).toContain('night-shift')
+    expect((wrapper.get('input[name="password"]').element as HTMLInputElement).value).toBe('preserved-password')
+    await wrapper.get('[aria-label="暂停背景动效"]').trigger('click')
+    expect(localStorage.getItem('tomato-ops-scene-motion:v1')).toBe('off')
+    expect(auth.signIn).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
   it('offers login and operator-account registration tabs', async () => {
     const { wrapper } = await mountLogin()
 

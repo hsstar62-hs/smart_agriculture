@@ -28,10 +28,10 @@ test('Vue login preserves accessible fields and responsive layout', async ({ pag
   await page.goto('/ops/login')
 
   await expect(page.getByRole('heading', { name: '运维登录' })).toBeVisible()
-  await expect(page.locator('canvas.login-pixel-canvas')).toBeVisible()
+  await expect(page.locator('canvas.login-shoal-canvas')).toBeVisible()
   await expect(page.getByLabel('邮箱')).toHaveAttribute('autocomplete', 'username')
   const loginIcons = page.locator('.login-page svg')
-  await expect(loginIcons).toHaveCount(6)
+  await expect(loginIcons).toHaveCount(8)
   const iconSizes = await loginIcons.evaluateAll((icons) =>
     icons.map((icon) => {
       const { width, height } = icon.getBoundingClientRect()

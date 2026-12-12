@@ -4,7 +4,9 @@ import {
   OPS_APPEARANCE_STORAGE_KEY,
   opsAppearanceThemes,
   readOpsAppearance,
+  readOpsSceneMotion,
   writeOpsAppearance,
+  writeOpsSceneMotion,
 } from './opsAppearance'
 
 beforeEach(() => {
@@ -13,6 +15,15 @@ beforeEach(() => {
 })
 
 describe('operations appearance preferences', () => {
+  it('stores motion separately without changing existing appearance preferences', () => {
+    writeOpsAppearance({ theme: 'night-shift', fontSize: 16 })
+    expect(readOpsSceneMotion()).toBe(true)
+    writeOpsSceneMotion(false)
+    expect(readOpsSceneMotion()).toBe(false)
+    expect(readOpsAppearance()).toEqual({ theme: 'night-shift', fontSize: 16 })
+    writeOpsSceneMotion(true)
+    expect(readOpsSceneMotion()).toBe(true)
+  })
   it('shows the updated field-workspace palette in the appearance control', () => {
     expect(opsAppearanceThemes[0].swatches).toEqual([
       '#EEF3F6',

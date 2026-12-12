@@ -1,4 +1,5 @@
 export const OPS_APPEARANCE_STORAGE_KEY = 'tomato-ops-appearance:v1'
+export const OPS_SCENE_MOTION_STORAGE_KEY = 'tomato-ops-scene-motion:v1'
 
 export const DEFAULT_OPS_APPEARANCE: OpsAppearance = {
   theme: 'field',
@@ -71,6 +72,16 @@ export function readOpsAppearance(): OpsAppearance {
   } catch {
     return DEFAULT_OPS_APPEARANCE
   }
+}
+
+export function readOpsSceneMotion(): boolean {
+  try { return browserStorage()?.getItem(OPS_SCENE_MOTION_STORAGE_KEY) !== 'off' }
+  catch { return true }
+}
+
+export function writeOpsSceneMotion(enabled: boolean): void {
+  try { browserStorage()?.setItem(OPS_SCENE_MOTION_STORAGE_KEY, enabled ? 'on' : 'off') }
+  catch { /* Background preferences must not block operations. */ }
 }
 
 export function writeOpsAppearance(value: OpsAppearance): void {

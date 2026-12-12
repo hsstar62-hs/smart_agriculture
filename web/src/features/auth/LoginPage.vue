@@ -1,7 +1,7 @@
 <template>
   <main v-if="auth.isLoading.value" class="login-page" role="status">正在校验登录状态</main>
-  <main v-else class="login-page">
-    <InteractiveLoginBackground />
+  <main v-else class="login-page login-shoal-page" :data-login-theme="appearance.theme.value">
+    <LoginShoalBackground :theme="appearance.theme.value" :enabled="backgroundMotion" />
     <div class="login-shell">
       <header class="login-brand">
         <span aria-hidden="true" class="login-brand-mark">
@@ -13,6 +13,16 @@
         </span>
         <span class="login-brand-divider" />
         <span class="login-brand-descriptor">设施农业监测平台</span>
+        <div class="login-display-controls">
+          <button class="login-scene-control" type="button" :aria-label="isNight ? '切换为白天主题' : '切换为夜间主题'" @click="toggleTheme">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path v-if="!isNight" d="M20 14a8 8 0 0 1-10-10 8 8 0 1 0 10 10Z" /><g v-else><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></g></svg>
+            <span>{{ isNight ? '白天' : '夜间' }}</span>
+          </button>
+          <button class="login-scene-control" type="button" :aria-label="backgroundMotion ? '暂停背景动效' : '继续背景动效'" :aria-pressed="!backgroundMotion" @click="backgroundMotion = !backgroundMotion">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path v-if="backgroundMotion" d="M9 5v14M15 5v14" /><path v-else d="m8 5 11 7-11 7Z" /></svg>
+            <span>{{ backgroundMotion ? '暂停' : '继续' }}</span>
+          </button>
+        </div>
       </header>
 
       <div class="login-content">
@@ -221,17 +231,25 @@
 
 <script setup lang="ts">
 import { ArrowRight, Hide, Lock, Message, Sunny, View } from '@element-plus/icons-vue'
-import { computed, inject, ref } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { authServiceKey } from './authServiceKey'
-import InteractiveLoginBackground from './InteractiveLoginBackground.vue'
+import LoginShoalBackground from './LoginShoalBackground.vue'
+import { useOpsAppearanceVue } from '../ops/useOpsAppearanceVue'
+import { readOpsSceneMotion, writeOpsSceneMotion } from '../ops/opsAppearance'
 import TurnstileChallenge from './TurnstileChallenge.vue'
 import type { AuthService } from './vueAuthService'
 import '@/features/auth/login.css'
+import './login-shoal.css'
 
 const injectedAuth = inject(authServiceKey)
 if (!injectedAuth) throw new Error('登录页面未连接认证服务')
 const auth: AuthService = injectedAuth
+const appearance = useOpsAppearanceVue()
+const backgroundMotion = ref(readOpsSceneMotion())
+const isNight = computed(() => appearance.theme.value === 'night-shift')
+watch(backgroundMotion, writeOpsSceneMotion)
+function toggleTheme() { appearance.setTheme(isNight.value ? 'daylight' : 'night-shift') }
 
 const router = useRouter()
 const mode = ref<'login' | 'signup' | 'otp'>('login')
