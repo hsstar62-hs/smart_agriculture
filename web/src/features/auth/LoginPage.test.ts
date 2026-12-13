@@ -9,6 +9,7 @@ import { authServiceKey } from './authServiceKey'
 import type { AuthService } from './vueAuthService'
 
 let challengeTokenNumber = 0
+const resetChallenge = vi.fn()
 
 function createAuthMock() {
   const session = ref<Session | null>(null)
@@ -42,7 +43,7 @@ const TurnstileStub = defineComponent({
   name: 'TurnstileChallenge',
   emits: { verified: (token: string) => token.length > 0 },
   setup(_, { emit, expose }) {
-    expose({ reset: vi.fn() })
+    expose({ reset: resetChallenge })
     return () =>
       h(
         'button',
@@ -75,10 +76,34 @@ async function mountLogin() {
 
 beforeEach(() => {
   challengeTokenNumber = 0
+  resetChallenge.mockClear()
   localStorage.clear()
 })
 
 describe('LoginPage', () => {
+  it('keeps the challenge intact until the auth request finishes and renews it after rejection', async () => {
+    const { auth, wrapper } = await mountLogin()
+    let rejectRequest!: (error: Error) => void
+    vi.mocked(auth.signIn).mockImplementationOnce(() => new Promise((_resolve, reject) => {
+      rejectRequest = reject
+    }))
+    await wrapper.get('input[name="email"]').setValue('operator@example.com')
+    await wrapper.get('input[name="password"]').setValue('test-password')
+    await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
+    resetChallenge.mockClear()
+    await wrapper.get('form').trigger('submit')
+    expect(auth.signIn).toHaveBeenCalledOnce()
+    expect(resetChallenge).not.toHaveBeenCalled()
+    await wrapper.get('form').trigger('submit')
+    expect(auth.signIn).toHaveBeenCalledOnce()
+    rejectRequest(new Error('captcha verification failed'))
+    await flushPromises()
+    expect(resetChallenge).toHaveBeenCalledOnce()
+    expect(wrapper.get('[role="alert"]').text()).toContain('人机验证')
+    await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
   it('shares day/night preferences without clearing entered credentials', async () => {
     const { auth, wrapper } = await mountLogin()
     await wrapper.get('input[name="email"]').setValue('operator@example.com')

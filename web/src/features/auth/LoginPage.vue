@@ -143,7 +143,7 @@
               ref="turnstile"
               @error="captchaToken = ''"
               @expired="captchaToken = ''"
-              @verified="captchaToken = $event"
+              @verified="handleCaptchaVerified"
             />
 
             <p v-if="errorMessage" class="login-error" role="alert">
@@ -185,7 +185,7 @@
               ref="turnstile"
               @error="captchaToken = ''"
               @expired="captchaToken = ''"
-              @verified="captchaToken = $event"
+              @verified="handleCaptchaVerified"
             />
 
             <p v-if="errorMessage" class="login-error" role="alert">
@@ -283,6 +283,7 @@ const submitLabel = computed(() =>
 )
 
 function switchMode(nextMode: 'login' | 'signup') {
+  if (isSubmitting.value) return
   mode.value = nextMode
   errorMessage.value = ''
   noticeMessage.value = ''
@@ -297,8 +298,12 @@ function consumeCaptcha(): string | null {
     return null
   }
   captchaToken.value = ''
-  turnstile.value?.reset()
   return token
+}
+
+function handleCaptchaVerified(token: string) {
+  captchaToken.value = token
+  errorMessage.value = ''
 }
 
 function sanitizeSignupCode(event: Event) {
@@ -336,6 +341,7 @@ function getFriendlyAuthError(error: unknown, fallback: string): string {
 }
 
 async function handleSubmit() {
+  if (isSubmitting.value) return
   errorMessage.value = ''
   noticeMessage.value = ''
 
@@ -378,6 +384,8 @@ async function handleSubmit() {
       noticeMessage.value = '验证码已发送至 ' + email.value.trim()
     }
   } catch (error) {
+    captchaToken.value = ''
+    turnstile.value?.reset()
     errorMessage.value = getFriendlyAuthError(error, '操作失败，请稍后重试。')
   } finally {
     isSubmitting.value = false
@@ -385,6 +393,7 @@ async function handleSubmit() {
 }
 
 async function handleResend() {
+  if (isSubmitting.value) return
   errorMessage.value = ''
   noticeMessage.value = ''
   const token = consumeCaptcha()
@@ -396,6 +405,8 @@ async function handleResend() {
   } catch (error) {
     errorMessage.value = getFriendlyAuthError(error, '验证码发送失败，请稍后重试。')
   } finally {
+    captchaToken.value = ''
+    turnstile.value?.reset()
     isSubmitting.value = false
   }
 }
