@@ -84,11 +84,13 @@ describe('migration router', () => {
     const router = createVueRouter(auth, createMemoryHistory())
 
     await router.push('/ops')
+    await router.push('/ops/devices')
+    await router.push('/ops/alarms')
     await flushPromises()
 
-    expect(auth.initialize).toHaveBeenCalledOnce()
+    expect(auth.initialize).toHaveBeenCalledTimes(3)
     expect(auth.refreshOperatorAccess).toHaveBeenCalledOnce()
-    expect(router.currentRoute.value.fullPath).toBe('/ops')
+    expect(router.currentRoute.value.fullPath).toBe('/ops/alarms')
   })
 
   it.each(['pending', 'unavailable'] as const)(
@@ -104,6 +106,25 @@ describe('migration router', () => {
     },
   )
 
+  it('expires permission reuse and never carries it over to a different session', async () => {
+    const { auth, session, accessStatus } = createAuthMock({ user: { id: 'first' } } as Session)
+    accessStatus.value = 'allowed'
+    const router = createVueRouter(auth, createMemoryHistory())
+    const clock = vi.spyOn(Date, 'now')
+    try {
+      await router.push('/ops')
+      clock.mockReturnValue(Date.now() + 61_000)
+      await router.push('/ops/devices')
+      expect(auth.refreshOperatorAccess).toHaveBeenCalledTimes(2)
+      session.value = { user: { id: 'second' } } as Session
+      vi.mocked(auth.refreshOperatorAccess).mockResolvedValueOnce('pending')
+      await router.push('/ops/alarms')
+      expect(router.currentRoute.value.path).toBe('/ops/access-pending')
+    } finally {
+      clock.mockRestore()
+    }
+  })
+
   it('lets a newly approved pending user enter Ops after a permission recheck', async () => {
     const { auth, accessStatus } = createAuthMock({ user: { id: 'applicant-1' } } as Session)
     auth.refreshOperatorAccess = vi.fn(async (): Promise<OperatorAccessStatus> => {
@@ -114,9 +135,27 @@ describe('migration router', () => {
 
     await router.push('/ops/access-pending')
     await router.push('/ops')
+    await router.push('/ops/devices')
 
-    expect(router.currentRoute.value.fullPath).toBe('/ops')
+    expect(router.currentRoute.value.fullPath).toBe('/ops/devices')
     expect(auth.refreshOperatorAccess).toHaveBeenCalledOnce()
+  })
+
+  it('rechecks operator access after the auth service invalidates its cached status', async () => {
+    const { auth, accessStatus } = createAuthMock({ user: { id: 'operator-1' } } as Session)
+    accessStatus.value = 'allowed'
+    auth.refreshOperatorAccess = vi.fn(async (): Promise<OperatorAccessStatus> => {
+      accessStatus.value = 'allowed'
+      return 'allowed'
+    })
+    const router = createVueRouter(auth, createMemoryHistory())
+
+    await router.push('/ops')
+    accessStatus.value = 'unknown'
+    await router.push('/ops/greenhouse')
+
+    expect(auth.refreshOperatorAccess).toHaveBeenCalledTimes(2)
+    expect(router.currentRoute.value.fullPath).toBe('/ops/greenhouse')
   })
 
   it.each(['denied', 'unavailable'] as const)(

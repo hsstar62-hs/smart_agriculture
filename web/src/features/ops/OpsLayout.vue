@@ -31,6 +31,8 @@
           :class="['ops-nav-link', { 'is-active': isActive(item) }]"
           :to="item.to"
           :exact="item.exact"
+          @pointerenter="warmRoute(item.to)"
+          @focus="warmRoute(item.to)"
           @click="mobileOpen = false"
         >
           <component :is="item.icon" class="ops-vue-icon" aria-hidden="true" />
@@ -45,11 +47,25 @@
           :class="['ops-nav-link', { 'is-active': isActive(item) }]"
           :to="item.to"
           :exact="item.exact"
+          @pointerenter="warmRoute(item.to)"
+          @focus="warmRoute(item.to)"
           @click="mobileOpen = false"
         >
           <component :is="item.icon" class="ops-vue-icon" aria-hidden="true" />
           <span>{{ item.label }}</span>
         </RouterLink>
+        <a
+          class="ops-nav-link"
+          href="/about.html"
+          target="_blank"
+          rel="noopener"
+          aria-label="关于我们"
+          title="关于我们（新标签页）"
+          @click="mobileOpen = false"
+        >
+          <InfoFilled class="ops-vue-icon" aria-hidden="true" />
+          <span>关于我们</span>
+        </a>
       </nav>
       <div class="ops-sidebar-footer">
         <div class="ops-sidebar-site">
@@ -294,8 +310,8 @@
           </div>
         </section>
         <RouterView v-slot="{ Component }">
-          <Transition name="ops-route" mode="out-in">
-            <component :is="Component" :key="route.path" />
+          <Transition name="ops-route" :duration="{ enter: 140, leave: 0 }">
+            <component :is="Component" />
           </Transition>
         </RouterView>
       </main>
@@ -305,7 +321,7 @@
 
 <script setup lang="ts">
 import { computed, inject, onBeforeUnmount, provide, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { loadRouteLocation, useRoute, useRouter } from 'vue-router'
 import {
   Close,
   Connection,
@@ -313,6 +329,7 @@ import {
   Crop,
   Expand,
   Fold,
+  InfoFilled,
   Location,
   Menu,
   Odometer,
@@ -322,6 +339,7 @@ import {
   User,
   Warning,
 } from '@element-plus/icons-vue'
+import { invalidateDashboardCache } from '../dashboard/api'
 import { authServiceKey } from '../auth/authServiceKey'
 import { getMqttDisplayState, mqttDisplayStateDetails } from '@/features/ops/mqttHealth'
 import { opsAppearanceThemes } from '@/features/ops/opsAppearance'
@@ -336,6 +354,7 @@ const auth = injectRequiredAuth()
 const route = useRoute()
 const router = useRouter()
 watch(auth.session, (session) => {
+  invalidateDashboardCache()
   if (!session) {
     void router.replace('/ops/login')
     return
@@ -406,6 +425,13 @@ let isThemeScrubbing = false
 onBeforeUnmount(() => {
   if (themeSwitchTimer !== undefined) window.clearTimeout(themeSwitchTimer)
 })
+
+// Fetch route code on intent. Navigation still runs the normal access guards.
+function warmRoute(path: string) {
+  if (path === route.path || path === '/ops/account-review') return
+  const network = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+  if (!network?.saveData) void loadRouteLocation(router.resolve(path)).catch(() => undefined)
+}
 
 function isActive(item: NavigationItem) {
   return item.exact ? route.path === item.to : route.path.startsWith(item.to)

@@ -267,7 +267,7 @@ import { acknowledgeAlarm, loadTrendReadings, resolveAlarm } from '@/features/da
 import { getMqttDisplayState, mqttDisplayStateDetails } from '@/features/ops/mqttHealth'
 import type { Alarm, Device, Metric, SensorReading, TimeRangeHours } from '@/features/dashboard/types'
 import { derivePumpStatus, type PumpOperationalState } from '@/features/greenhouse/pumpControl'
-import { opsMqttKey, opsWorkspaceKey } from '../ops/opsVueKeys'
+import { opsMqttKey, opsWorkspaceKey, recentTrends } from '../ops/opsVueKeys'
 import { useDashboardVue } from './useDashboardVue'
 import '@/features/dashboard/styles.css'
 
@@ -287,25 +287,27 @@ const workspace = requireWorkspace()
 const mqtt = requireMqtt()
 
 const rangeHours = ref<TimeRangeHours>(24)
+const dashboardRangeHours = ref<TimeRangeHours>(24)
 const metric = ref<Metric>('air_temperature')
 const { snapshot, error, isLoading, refresh: refreshDashboard } = useDashboardVue(
   () => workspace.greenhouseId.value,
-  rangeHours,
+  dashboardRangeHours,
   { pollIntervalMs: 10_000 },
 )
 const trendReadings = ref<SensorReading[]>([])
 const trendIsLoading = ref(false)
 const trendError = ref<string | null>(null)
+let tailRefreshController: AbortController | null = null
+let tailRefreshPending = false
 
 watch(
-  () => [
-    workspace.greenhouseId.value,
-    snapshot.value?.devices.map(({ id }) => id).join(',') ?? '',
-    snapshot.value?.fetchedAt ?? '',
-    metric.value,
-    rangeHours.value,
-  ] as const,
-  ([greenhouseId, deviceKey, , selectedMetric, selectedRange], previous, onCleanup) => {
+  [
+    () => workspace.greenhouseId.value,
+    () => snapshot.value?.devices.map(({ id }) => id).join(',') ?? '',
+    () => metric.value,
+    () => rangeHours.value,
+  ],
+  ([greenhouseId, deviceKey, selectedMetric, selectedRange], previous, onCleanup) => {
     if (!greenhouseId || !snapshot.value || !deviceKey) {
       trendReadings.value = []
       trendError.value = null
@@ -313,15 +315,42 @@ watch(
       return
     }
 
+    const cached = recentTrends.get(snapshot.value)
+    if (cached && cached.metric === selectedMetric && cached.range === selectedRange) {
+      trendReadings.value = cached.readings
+      trendError.value = null
+      trendIsLoading.value = false
+      onCleanup(() => {
+        tailRefreshController?.abort()
+        tailRefreshController = null
+        tailRefreshPending = false
+      })
+      return
+    }
+
     const selectionChanged =
       !previous || previous[0] !== greenhouseId || previous[1] !== deviceKey ||
-      previous[3] !== selectedMetric || previous[4] !== selectedRange
-    if (selectionChanged) trendReadings.value = []
+      previous[2] !== selectedMetric || previous[3] !== selectedRange
+    if (selectionChanged) {
+      const nowMs = Date.now()
+      const rangeStartMs = nowMs - selectedRange * 60 * 60 * 1000
+      const deviceIds = new Set(deviceKey.split(','))
+      trendReadings.value = snapshot.value.readings.filter((reading) => {
+        const recordedAt = Date.parse(reading.recorded_at)
+        return deviceIds.has(reading.device_id) && reading.metric === selectedMetric &&
+          recordedAt >= rangeStartMs && recordedAt <= nowMs
+      })
+    }
     trendError.value = null
     trendIsLoading.value = selectionChanged
 
     const controller = new AbortController()
-    onCleanup(() => controller.abort())
+    onCleanup(() => {
+      controller.abort()
+      tailRefreshController?.abort()
+      tailRefreshController = null
+      tailRefreshPending = false
+    })
     const untilIso = new Date().toISOString()
     const rangeStartMs = Date.parse(untilIso) - selectedRange * 60 * 60 * 1000
     const latestExisting = trendReadings.value.at(-1)
@@ -338,10 +367,11 @@ watch(
       .then((readings) => {
         if (!controller.signal.aborted) {
           trendReadings.value = mergeTrendReadings(
-            selectionChanged ? [] : trendReadings.value,
+            trendReadings.value,
             readings,
             new Date(rangeStartMs).toISOString(),
           )
+          rememberTrend()
         }
       })
       .catch((loadError: unknown) => {
@@ -351,9 +381,84 @@ watch(
       })
       .finally(() => {
         if (!controller.signal.aborted) trendIsLoading.value = false
+        if (tailRefreshPending && !controller.signal.aborted) refreshTrendTail()
       })
   },
   { immediate: true },
+)
+
+function rememberTrend() {
+  if (snapshot.value) {
+    recentTrends.set(snapshot.value, {
+      metric: metric.value, range: rangeHours.value, readings: trendReadings.value,
+    })
+  }
+}
+
+function refreshTrendTail() {
+  if (trendIsLoading.value || !snapshot.value) {
+    tailRefreshPending = true
+    return
+  }
+  if (tailRefreshController) {
+    return
+  }
+
+  const greenhouseId = workspace.greenhouseId.value
+  const deviceIds = snapshot.value.devices.map(({ id }) => id)
+  if (!greenhouseId || deviceIds.length === 0) return
+
+  tailRefreshPending = false
+  const controller = new AbortController()
+  tailRefreshController = controller
+  const untilIso = new Date().toISOString()
+  const rangeStartMs = Date.parse(untilIso) - rangeHours.value * 60 * 60 * 1000
+  const latestExisting = trendReadings.value.at(-1)
+  const incrementalStartMs = latestExisting
+    ? Math.max(rangeStartMs, Date.parse(latestExisting.recorded_at) - 5 * 60_000)
+    : rangeStartMs
+
+  void loadTrendReadings(
+    deviceIds,
+    metric.value,
+    new Date(incrementalStartMs).toISOString(),
+    { signal: controller.signal, untilIso },
+  )
+    .then((readings) => {
+      if (!controller.signal.aborted) {
+        trendError.value = null
+        trendReadings.value = mergeTrendReadings(
+          trendReadings.value,
+          readings,
+          new Date(rangeStartMs).toISOString(),
+        )
+        rememberTrend()
+      }
+    })
+    .catch((loadError: unknown) => {
+      if (!controller.signal.aborted) {
+        trendError.value = loadError instanceof Error ? loadError.message : '趋势数据加载失败'
+      }
+    })
+    .finally(() => {
+      if (tailRefreshController === controller) tailRefreshController = null
+      if (tailRefreshPending && !controller.signal.aborted) refreshTrendTail()
+    })
+}
+
+watch(
+  () => snapshot.value?.fetchedAt,
+  (fetchedAt, previousFetchedAt) => {
+    if (fetchedAt && previousFetchedAt && fetchedAt !== previousFetchedAt) refreshTrendTail()
+  },
+)
+watch(
+  () => [workspace.greenhouseId.value, metric.value, rangeHours.value] as const,
+  () => {
+    tailRefreshController?.abort()
+    tailRefreshController = null
+    tailRefreshPending = false
+  },
 )
 const latest = computed(() => selectLatestReadings(snapshot.value?.readings ?? []))
 const pumpState = ref<PumpOperationalState | null>(null)

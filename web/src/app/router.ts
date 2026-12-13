@@ -60,7 +60,10 @@ export function createVueRouter(auth: AuthService, history: RouterHistory = crea
     ],
   })
 
-  router.beforeEach(async (to) => {
+  // Reuse only a recent successful check while navigating inside the same workspace.
+  let verifiedSession: AuthService['session']['value'] = null
+  let verifiedAt = 0
+  router.beforeEach(async (to, from) => {
     if (to.meta.requiresAuth || to.path === '/ops/login') {
       await auth.initialize()
     }
@@ -69,8 +72,19 @@ export function createVueRouter(auth: AuthService, history: RouterHistory = crea
       return { path: '/ops/login', replace: true }
     }
 
-    if (to.meta.requiresOperator && await auth.refreshOperatorAccess() !== 'allowed') {
-      return { path: '/ops/access-pending', replace: true }
+    if (to.meta.requiresOperator) {
+      const session = auth.session.value
+      const canReuse = from.meta.requiresOperator && !to.meta.requiresOperatorAdmin &&
+        session === verifiedSession && auth.operatorAccessStatus.value === 'allowed' &&
+        Date.now() - verifiedAt < 60_000
+      if (!canReuse) {
+        verifiedSession = null
+        if (await auth.refreshOperatorAccess() !== 'allowed' || session !== auth.session.value) {
+          return { path: '/ops/access-pending', replace: true }
+        }
+        verifiedSession = session
+        verifiedAt = Date.now()
+      }
     }
 
     if (to.meta.requiresOperatorAdmin && await auth.refreshOperatorAdminAccess() !== 'allowed') {

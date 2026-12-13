@@ -447,12 +447,6 @@
   }
 }
 
-.ops-route-enter-active,
-.ops-route-leave-active {
-  transition:
-    opacity 170ms ease,
-    transform 210ms cubic-bezier(0.16, 1, 0.3, 1);
-}
 
 .ops-route-enter-active {
   position: relative;
@@ -478,13 +472,7 @@
   content: '';
   opacity: 0;
   pointer-events: none;
-  animation: ops-route-gradient 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.ops-route-enter-from,
-.ops-route-leave-to {
-  opacity: 0;
-  transform: translateY(4px);
+  animation: ops-route-gradient 140ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes ops-route-gradient {
@@ -494,7 +482,7 @@
   }
 
   32% {
-    opacity: 0.58;
+    opacity: 0.35;
   }
 
   100% {
@@ -515,11 +503,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ops-route-enter-active,
-  .ops-route-leave-active {
-    transition: none;
-  }
-
   .ops-route-enter-active::before {
     animation: none;
   }

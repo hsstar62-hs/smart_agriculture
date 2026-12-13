@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createSensorReading } from '@/test/factories'
 import * as echarts from 'echarts/core'
 import TrendPanel from './TrendPanel.vue'
+import './trendRenderer'
 
 const chartMocks = vi.hoisted(() => ({
   setOption: vi.fn(),

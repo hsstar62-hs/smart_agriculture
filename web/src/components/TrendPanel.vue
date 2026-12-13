@@ -43,20 +43,19 @@
         {{ summaryText }}
       </figcaption>
     </figure>
+    <p v-if="rendererFailed" role="alert">趋势图加载失败，请刷新页面重试。</p>
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { init, use } from 'echarts/core'
 import type { ECharts, EChartsCoreOption } from 'echarts/core'
-import { LineChart } from 'echarts/charts'
-import { GridComponent, TooltipComponent } from 'echarts/components'
-import { CanvasRenderer } from 'echarts/renderers'
 import { toTrendSeries } from '@/features/dashboard/selectors'
 import type { Metric, SensorReading, TimeRangeHours } from '@/features/dashboard/types'
 
-use([LineChart, GridComponent, TooltipComponent, CanvasRenderer])
+let init: typeof import('./trendRenderer').init | undefined
+let disposed = false
+const rendererFailed = ref(false)
 
 const props = withDefaults(defineProps<{
   readings: SensorReading[]
@@ -297,6 +296,7 @@ function updateChart() {
     return
   }
   if (!chartElement.value) return
+  if (!init || disposed) return
   if (!chart) chart = init(chartElement.value)
   chart.setOption(buildOption(), { notMerge: false, replaceMerge: ['series'] })
 }
@@ -329,7 +329,13 @@ watch(
 )
 
 onMounted(() => {
-  updateChart()
+  void import('./trendRenderer').then(renderer => {
+    if (disposed) return
+    init = renderer.init
+    updateChart()
+  }).catch(() => {
+    if (!disposed) rendererFailed.value = true
+  })
   observeChartElement(chartElement.value)
   const opsShell = document.querySelector('.ops-shell-overview')
   if (opsShell && typeof MutationObserver !== 'undefined') {
@@ -340,6 +346,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  disposed = true
   resizeObserver?.disconnect()
   resizeObserver = null
   themeObserver?.disconnect()

@@ -1267,3 +1267,36 @@ test('ops unified visual system exposes shared palette tokens across routes', as
   await page.goto('/ui-preview')
   await expect(page.locator('.ops-shell')).toHaveCount(0)
 })
+
+test('workbench revisits reuse the authorized session and trend snapshot', async ({ page }) => {
+  await installAuthenticatedOpsFixture(page)
+  let operatorChecks = 0
+  let trendQueries = 0
+  page.on('request', request => {
+    if (request.method() === 'OPTIONS') return
+    const url = new URL(request.url())
+    if (url.pathname.endsWith('/rpc/current_user_is_operator')) operatorChecks++
+    if (url.pathname.endsWith('/sensor_readings') && url.searchParams.has('metric')) trendQueries++
+  })
+  await page.goto('/ops')
+  await expect(page.locator('.trend-chart canvas').first()).toBeVisible()
+  await expect.poll(() => trendQueries).toBeGreaterThan(0)
+  const initialQueries = trendQueries
+  const initialChecks = operatorChecks
+  expect(initialChecks).toBeGreaterThan(0)
+  for (const [link, heading] of [['设备管理', '设备台账'], ['告警', '告警处置'], ['总览', '运维总览']]) {
+    const target = page.getByRole('link', { name: link, exact: true })
+    await target.hover()
+    await target.evaluate(el => {
+      el.addEventListener('click', () => performance.mark('navigation-click'), { once: true })
+    })
+    await target.click()
+    await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
+    const elapsed = await page.evaluate(() => performance.measure('ready', 'navigation-click').duration)
+    console.log(link, Math.round(elapsed), 'ms')
+  }
+  await expect(page.locator('.trend-chart canvas').first()).toBeVisible()
+  expect(operatorChecks).toBe(initialChecks)
+  expect(trendQueries).toBe(initialQueries)
+  await expect(page.getByRole('link', { name: '关于我们' })).toHaveAttribute('href', '/about.html')
+})

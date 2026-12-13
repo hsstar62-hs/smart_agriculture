@@ -437,7 +437,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, inject, ref, watch } from 'vue'
 import AsyncState from '../../components/AsyncState.vue'
 import type {
   DevicePlacementInput,
@@ -461,11 +461,12 @@ import {
 } from '@/features/greenhouse/simulation'
 import { saveSimulatedSnapshot } from '@/features/greenhouse/simulationApi'
 import type { SceneLayerVisibility } from '@/features/greenhouse/sceneFactory'
-import GreenhouseScene from '../greenhouse/GreenhouseScene.vue'
 import { loadGreenhouseModel, saveGreenhouseLayout } from '@/features/ops/greenhouseSpaceApi'
 import { opsWorkspaceKey } from './opsVueKeys'
 import '@/features/ops/greenhouse-space.css'
 import './greenhouse-vue.css'
+
+const GreenhouseScene = defineAsyncComponent(() => import('../greenhouse/GreenhouseScene.vue'))
 
 type LayerKey = keyof SceneLayerVisibility
 type EditableGeometryKey = keyof typeof GREENHOUSE_GEOMETRY_LIMITS

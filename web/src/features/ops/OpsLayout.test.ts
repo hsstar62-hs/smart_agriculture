@@ -8,7 +8,7 @@ import { authServiceKey } from '../auth/authServiceKey'
 import type { AuthService, OperatorAdminStatus } from '../auth/vueAuthService'
 
 const apiMocks = vi.hoisted(() => ({ listGreenhouses: vi.fn(), loadMqttHealth: vi.fn() }))
-vi.mock('@/features/dashboard/api', () => ({ listGreenhouses: apiMocks.listGreenhouses }))
+vi.mock('@/features/dashboard/api', () => ({ listGreenhouses: apiMocks.listGreenhouses, invalidateDashboardCache: vi.fn() }))
 vi.mock('@/features/ops/mqttHealth', async (importOriginal) => ({
   ...(await importOriginal()),
   loadMqttHealth: apiMocks.loadMqttHealth,
@@ -95,7 +95,8 @@ describe('OpsLayout', () => {
       .findAll('.ops-nav-link span')
       .map((element) => element.text())
 
-    expect(labels).toEqual(['总览', '设备管理', '告警', 'MQTT 接入', '温室空间'])
+    expect(labels).toEqual(['总览', '设备管理', '告警', 'MQTT 接入', '温室空间', '关于我们'])
+    expect(wrapper.get('[aria-label="关于我们"]').attributes('href')).toBe('/about.html')
     wrapper.unmount()
   })
 
