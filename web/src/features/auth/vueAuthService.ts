@@ -196,12 +196,30 @@ export function createAuthService(
   }
 
   async function signOut(): Promise<void> {
-    const { error } = await auth.signOut()
-    if (error) throw error
+    // A failed cloud revocation must not trap the browser on a protected page.
     authRevision += 1
     currentSession.value = null
     accessStatus.value = 'unknown'
     adminStatus.value = 'unknown'
+    let timeout: ReturnType<typeof setTimeout> | undefined
+    try {
+      await Promise.race([
+        auth.signOut(),
+        new Promise<void>(resolve => { timeout = setTimeout(resolve, 3000) }),
+      ])
+    } catch { /* Local logout is complete; remote revocation may be unavailable. */ }
+    finally {
+      if (timeout !== undefined) clearTimeout(timeout)
+      currentSession.value = null
+      accessStatus.value = 'unknown'
+      adminStatus.value = 'unknown'
+      try {
+        const host = new URL(import.meta.env.VITE_SUPABASE_URL).hostname.split('.')[0]
+        const key = `sb-${host}-auth-token`
+        window.localStorage.removeItem(key)
+        window.localStorage.removeItem(`${key}-code-verifier`)
+      } catch { /* Storage failure cannot preserve this application's access state. */ }
+    }
   }
 
   function dispose() {

@@ -16,6 +16,31 @@ describe('useDashboardVue', () => {
     loadDashboard.mockResolvedValue(createDashboardSnapshot())
   })
 
+  it('shows loading immediately when retrying an initial failure and then restores the dashboard', async () => {
+    loadDashboard.mockRejectedValueOnce(new Error('temporary failure'))
+    let complete!: (value: ReturnType<typeof createDashboardSnapshot>) => void
+    let state!: ReturnType<typeof useDashboardVue>
+    const Host = defineComponent({
+      setup() {
+        state = useDashboardVue('greenhouse-1', ref<6 | 24>(24))
+        return () => h('span', state.isLoading.value ? 'loading' : state.error.value?.message ?? 'ready')
+      },
+    })
+    const wrapper = mount(Host)
+    await flushPromises()
+    expect(state.error.value?.message).toBe('temporary failure')
+    loadDashboard.mockImplementationOnce(() => new Promise(resolve => { complete = resolve }))
+    state.refresh()
+    await flushPromises()
+    expect(state.isLoading.value).toBe(true)
+    expect(state.error.value).toBeNull()
+    complete(createDashboardSnapshot())
+    await flushPromises()
+    expect(state.snapshot.value?.greenhouse.name).toBe('运城番茄示范温室')
+    expect(state.isLoading.value).toBe(false)
+    wrapper.unmount()
+  })
+
   it('loads the selected range, force-refreshes every 10 seconds, and clears polling on unmount', async () => {
     vi.useFakeTimers()
     const range = ref<6 | 24>(24)

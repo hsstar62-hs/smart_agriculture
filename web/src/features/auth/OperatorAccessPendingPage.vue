@@ -13,9 +13,9 @@
       <div class="access-pending-content">
         <span aria-hidden="true" class="access-pending-mark"><Lock /></span>
         <p class="login-panel-caption">运维权限审核</p>
-        <h1>邮箱已验证，等待授权</h1>
+        <h1>{{ auth.operatorAccessStatus.value === 'unavailable' ? '权限服务暂时不可用' : '邮箱已验证，等待授权' }}</h1>
         <p class="access-pending-copy">
-          账号已创建，但尚未开通运维权限。管理员审核并授权后，你可以重新检查并进入工作台。
+          {{ auth.operatorAccessStatus.value === 'unavailable' ? '当前无法连接权限服务，尚不能确认授权状态。你可以重新检查，或退出并返回登录页。' : '账号已创建，但尚未开通运维权限。管理员审核并授权后，你可以重新检查并进入工作台。' }}
         </p>
         <p v-if="auth.operatorAccessStatus.value === 'unavailable' || errorMessage" class="login-error" role="alert">
           {{ errorMessage || '暂时无法确认授权状态，请稍后重试。' }}

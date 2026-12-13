@@ -72,6 +72,10 @@ export function useDashboardVue(
       const fetchSnapshot = async (forceRefresh = false) => {
         if (inFlight) return
         inFlight = true
+        if (active) {
+          error.value = null
+          isLoading.value = snapshot.value === null
+        }
         const controller = new AbortController()
         let timedOut = false
         let requestTimeout: number | undefined
