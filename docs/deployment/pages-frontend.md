@@ -36,4 +36,12 @@ npm run preview -- --host 127.0.0.1 --port 5193
 
 后续更新展示页时同步根目录自包含 HTML，并提交相关登录或构建修改；推送到 `master` 会触发既有 Pages Git 构建。通过对应提交的 GitHub `Cloudflare Pages` 检查及生产入口复核结果确认发布，不能只依据本地构建成功。
 
+## 2026-12-13 访问修复
+
+已复现浏览器直接请求 Supabase 时停留加载，独立只读请求也在 12 秒内未收到数据表响应。生产 HTTP 请求现经同站点 `/api/supabase/auth/v1/*` 与 `/api/supabase/rest/v1/*` 转发，Pages Function 只访问配置的 HTTPS Supabase 地址。`_routes.json` 将函数范围限制在此路径，首页和工作台静态文件继续直接提供。
+
+转发保留调用者原有公开 API key、会话 Authorization、请求体和查询参数，不注入任何高权限 key，不跳过 CAPTCHA 或数据库 RLS，不自动重发登录 POST，也不缓存响应。SDK 仍使用原 Supabase 项目 URL，因此原会话存储键不变。函数读取现有 `VITE_SUPABASE_URL`，未配置时使用此项目已有公开地址；开发环境继续直连本地服务。
+
+登录页不再在提交前重置 Turnstile；失败后更新挑战，防止重复提交，重新验证成功时清除旧错误。代理测试运行 `node --test scripts/supabase-proxy.test.mjs`，认证与传输测试运行 `npx vitest run src/lib/supabase/transport.test.ts src/features/auth/LoginPage.test.ts src/features/auth/TurnstileChallenge.test.ts src/features/auth/vueAuthService.test.ts`。上线后必须复核真实数据接口，不能仅以页面返回 200 判定恢复。
+
 回退时撤销本次发布提交并推送，或在 Pages 控制台选择上一条已成功的生产部署回退；不覆盖环境变量与域名绑定。发布不需要修改 DNS。
