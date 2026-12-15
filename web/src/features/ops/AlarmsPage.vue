@@ -100,7 +100,7 @@
       mode="ops"
       :device-names="deviceNames"
       :total-count="total"
-      :on-alarm-action="handleAlarmAction"
+      :on-alarm-action="handlesEnvironment(job)?handleAlarmAction:undefined"
       :on-alarm-delete="handleAlarmDelete"
       :allow-simulated-deletion="isAdmin"
       title="告警记录"
@@ -174,6 +174,10 @@ const undoEntries = ref<Array<{ id: string; title: string; deletedAt: string; pa
 const undoEntry = computed(() => undoEntries.value.at(-1) ?? null)
 const pendingUndoCount = computed(() => Math.max(0, undoEntries.value.length - 1))
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / 7)))
+import {useJob,handlesEnvironment} from './jobs'
+import {drillsKey} from '../ops/drills'
+const drillService=inject(drillsKey,null)
+const job=useJob()
 const isAdmin = ref(false)
 const canGenerate = computed(() => isAdmin.value && snapshot.value?.greenhouse.is_demo === true)
 const undoRemainingSeconds = computed(() => {
@@ -268,6 +272,7 @@ watch(
 async function handleAlarmAction(alarm: Alarm) {
   if (alarm.status === 'open') await acknowledgeAlarm(alarm.id)
   else if (alarm.status === 'acknowledged') await resolveAlarm(alarm.id)
+  void drillService?.refreshCritical()
   refresh()
   pageRefreshToken.value += 1
 }
@@ -279,6 +284,7 @@ async function generateSimulatedAlarm() {
   actionError.value = ''
   try {
     await createSimulatedAlarm(greenhouse.id)
+    void drillService?.refreshCritical()
     status.value = 'all'
     severity.value = 'all'
     page.value = 1

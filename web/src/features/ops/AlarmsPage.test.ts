@@ -1,3 +1,4 @@
+import { jobKey } from '../ops/jobs'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { computed, ref } from 'vue'
@@ -52,6 +53,7 @@ async function renderPage(options: { adminStatus?: 'allowed' | 'denied'; isDemo?
     global: {
       plugins: [router],
       provide: {
+        [jobKey as symbol]: ref('admin'),
         [opsWorkspaceKey as symbol]: workspace,
         [authServiceKey as symbol]: auth,
       },

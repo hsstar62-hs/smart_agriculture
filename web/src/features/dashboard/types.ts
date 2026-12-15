@@ -169,6 +169,12 @@ export interface Database {
     }
     Views: Record<never, never>
     Functions: {
+      ops_job: { Args: Record<PropertyKey, never>; Returns: string }
+      ops_roster: { Args: Record<PropertyKey, never>; Returns: import('../ops/jobs').Member[] }
+      assign_ops_job: { Args:{p_user:string;p_job:string;p_site:string}; Returns:undefined }
+      ops_audit: { Args: Record<PropertyKey, never>; Returns: import('../ops/jobs').EventRow[] }
+      ops_drill_feed: { Args:{p_site:string}; Returns:import('../ops/drills').Drill[] }
+      ops_drill_action: { Args:{p_site:string;p_action:string;p_scenario:string;p_id:string|null;p_version:number;p_note:string}; Returns:undefined }
       current_user_is_operator: {
         Args: Record<PropertyKey, never>
         Returns: boolean

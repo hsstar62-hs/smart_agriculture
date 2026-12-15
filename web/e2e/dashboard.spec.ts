@@ -260,6 +260,10 @@ async function installAuthenticatedOpsFixture(
     }
 
     const url = new URL(request.url())
+    if (url.pathname.endsWith('/rpc/ops_job') || url.pathname.endsWith('/rpc/ops_drill_feed')) {
+      const answer = url.pathname.endsWith('/ops_job') ? 'admin' : []
+      return route.fulfill({status:200,json:answer,headers:{'access-control-allow-origin':'*'}})
+    }
     if (url.pathname.endsWith('/rpc/current_user_is_operator')) {
       await route.fulfill({
         status: 200,

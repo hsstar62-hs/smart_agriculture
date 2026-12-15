@@ -3,7 +3,7 @@
     <header class="account-review-intro">
       <div>
         <p class="account-review-description">
-          仅显示邮箱已验证且尚未取得运维权限的申请。批准后立即开通；拒绝不会删除账号。
+          仅显示邮箱已验证且尚未取得运维权限的申请。批准后开通所选岗位，归属顶部当前温室。
         </p>
       </div>
       <div aria-label="待审核申请数量" class="account-review-summary">
@@ -71,7 +71,14 @@
           </thead>
           <tbody>
             <tr v-for="application in visibleApplications" :key="application.userId">
-              <td class="account-review-email">{{ application.email }}</td>
+              <td class="account-review-email">{{ application.email }}<div v-if="workspace"><p>{{ person(application.userId)?.name || '未填姓名' }}　申请 {{ jobNames[applicants.find(j=>j===person(application.userId)?.requested) ?? 'viewer'] }}</p>
+                  <p>{{ person(application.userId)?.site }} {{ person(application.userId)?.note }}</p>
+                  <label v-if="application.status==='pending'">核准岗位
+                    <select v-model="choices[application.userId]" class="job-select">
+                      <option disabled value="viewer">请选择岗位</option>
+                      <option v-for="j in applicants" :key="j" :value="j">{{ jobNames[j] }}</option>
+                    </select>
+                  </label></div></td>
               <td>{{ formatDate(application.createdAt) }}</td>
               <td>
                 <span :class="['account-review-status', `is-${application.status}`]">
@@ -135,7 +142,14 @@
               {{ application.status === 'pending' ? '待审核' : '已拒绝' }}
             </span>
           </div>
-          <p>注册时间：{{ formatDate(application.createdAt) }}</p>
+          <div v-if="workspace"><p>{{ person(application.userId)?.name || '未填姓名' }}　申请 {{ jobNames[applicants.find(j=>j===person(application.userId)?.requested) ?? 'viewer'] }}</p>
+                  <p>{{ person(application.userId)?.site }} {{ person(application.userId)?.note }}</p>
+                  <label v-if="application.status==='pending'">核准岗位
+                    <select v-model="choices[application.userId]" class="job-select">
+                      <option disabled value="viewer">请选择岗位</option>
+                      <option v-for="j in applicants" :key="j" :value="j">{{ jobNames[j] }}</option>
+                    </select>
+                  </label></div><p>注册时间：{{ formatDate(application.createdAt) }}</p>
           <p v-if="application.reviewedAt">审核时间：{{ formatDate(application.reviewedAt) }}</p>
           <div class="account-review-actions">
             <template v-if="application.status === 'pending'">
@@ -185,6 +199,13 @@ import {
 } from './operatorAccessReviewService'
 import './operator-access-review.css'
 
+import { inject } from 'vue'
+import { opsWorkspaceKey } from './opsVueKeys'
+import { roster, assign, type Member, type Job, applicants, jobNames } from './jobs'
+const workspace=inject(opsWorkspaceKey,null)
+const members=ref<Member[]>([])
+const choices=ref<Record<string,Job>>({})
+function person(id:string){return members.value.find(x=>x.id===id)}
 const applications = ref<OperatorApplication[]>([])
 const selectedStatus = ref<'pending' | 'rejected'>('pending')
 const isLoading = ref(true)
@@ -209,6 +230,12 @@ async function loadApplications() {
   loadError.value = ''
   try {
     applications.value = await operatorAccessReviewService.list()
+    if(workspace) {
+      members.value=await roster()
+      for(const member of members.value){
+        choices.value[member.id]=applicants.find(j=>j===member.requested)??'viewer'
+      }
+    }
   } catch (error) {
     loadError.value = error instanceof Error ? error.message : '审核列表暂不可用，请稍后重试。'
   } finally {
@@ -223,7 +250,11 @@ async function review(application: OperatorApplication, decision: OperatorReview
   actionError.value = ''
   successMessage.value = ''
   try {
-    await operatorAccessReviewService.review(application.userId, decision)
+    if(decision==='approved' && workspace){
+      const chosen=choices.value[application.userId]
+      if(!chosen || chosen==='viewer' || !workspace.greenhouseId.value)throw new Error('请确认岗位和温室')
+      await assign(application.userId,chosen,workspace.greenhouseId.value)
+    } else await operatorAccessReviewService.review(application.userId, decision)
     successMessage.value = decision === 'approved'
       ? `已批准 ${application.email}，运维权限已开通。`
       : decision === 'rejected'

@@ -1,3 +1,4 @@
+import { jobKey } from '../ops/jobs'
 import { flushPromises, mount } from '@vue/test-utils'
 import { ref } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -154,6 +155,7 @@ function mountPage() {
   return mount(GreenhouseSpacePage, {
     global: {
       provide: {
+        [jobKey as symbol]: ref('admin'),
         [opsWorkspaceKey as symbol]: { greenhouseId: ref(greenhouse.id) },
       },
     },

@@ -1,3 +1,4 @@
+import { jobKey } from '../ops/jobs'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { ref } from 'vue'
@@ -53,6 +54,7 @@ async function renderPage() {
     global: {
       plugins: [router],
       provide: {
+        [jobKey as symbol]: ref('admin'),
         [opsWorkspaceKey as symbol]: workspace,
         [opsMqttKey as symbol]: mqtt,
       },

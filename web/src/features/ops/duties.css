@@ -1,0 +1,179 @@
+.ops-shell .ops-navigation {
+  overflow-y: auto;
+  min-height: 0;
+}
+.ops-shell .ops-sticky-head {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+}
+.ops-shell .ops-sticky-head .ops-topbar {
+  position: relative;
+}
+.strong-warning .ops-vue-icon {
+  flex: 0 0 20px;
+  height: 20px;
+}
+.strong-warning a:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -4px;
+}
+.dr-config {
+  min-width: 0;
+}
+.dr-controls label,
+.job-row > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.dr-controls input {
+  box-sizing: border-box;
+}
+.ops-dashboard-summary > .ops-dashboard-column {
+  flex-grow: 1;
+  max-width: 100%;
+}
+.strong-warning a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+  background: #ac271d;
+  font-weight: 700;
+  padding: 14px 22px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+.strong-warning .amber {
+  background: #885010;
+}
+.duties {
+  color: var(--ops-text);
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.duties h2 {
+  font-size: 18px;
+  margin: 12px 0;
+}
+.duties p {
+  margin: 14px 0;
+  color: var(--ops-muted);
+}
+.duties [role='alert'] {
+  color: var(--ops-red);
+}
+.job-row,
+.dr-controls,
+.dr-track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.job-row,
+.duties details {
+  padding: 16px 0;
+  border-top: 1px solid var(--ops-border);
+  justify-content: space-between;
+}
+.job-row small {
+  display: block;
+  color: var(--ops-muted);
+}
+.duties summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.duties li {
+  margin: 8px 0;
+}
+.duties button,
+.duties select,
+.job-select,
+.duties input {
+  background: var(--ops-surface);
+  color: var(--ops-text);
+  border: 1px solid var(--ops-border-strong);
+  border-radius: 6px;
+  padding: 9px 12px;
+  font: inherit;
+  max-width: 100%;
+  min-height: 42px;
+}
+.duties label,
+.duties select,
+.duties input {
+  display: block;
+}
+.duties select,
+.duties input,
+.job-select {
+  margin-top: 5px;
+}
+.duties button:not(:disabled),
+.duties select {
+  cursor: pointer;
+}
+.duties button:disabled {
+  opacity: 0.55;
+}
+.duties button:hover {
+  border-color: var(--ops-green);
+}
+.duties .go {
+  background: #25493b;
+  color: white;
+}
+.dr-grid {
+  display: grid;
+  grid-template-columns: minmax(235px, 1fr) 2fr;
+  gap: 32px;
+  margin: 18px 0 26px;
+  padding: 20px 0;
+  border-block: 1px solid var(--ops-border);
+}
+.dr-config select {
+  width: 100%;
+}
+.dr-chart {
+  min-width: 0;
+}
+.dr-chart strong {
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+}
+.dr-chart svg {
+  width: 100%;
+  display: block;
+  max-height: 215px;
+}
+.dr-track {
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--ops-muted);
+}
+.dr-track .now {
+  font-weight: bold;
+  color: var(--ops-text);
+  border-bottom: 2px solid var(--ops-tomato);
+}
+@media (max-width: 800px) {
+  .dr-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .dr-track {
+    font-size: 12px;
+    gap: 7px;
+  }
+  .dr-chart strong {
+    font-size: 23px;
+  }
+  .strong-warning a {
+    font-size: 13px;
+    padding: 10px 14px;
+  }
+}

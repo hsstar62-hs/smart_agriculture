@@ -1,3 +1,4 @@
+import { jobKey } from '../ops/jobs'
 import { flushPromises, mount } from '@vue/test-utils'
 import { computed, defineComponent, ref } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -58,13 +59,15 @@ async function renderOps(path = '/ops/devices', adminStatus: OperatorAdminStatus
           { path: 'alarms', component: Page },
           { path: 'integrations/mqtt', component: Page },
           { path: 'account-review', component: Page },
+          ...['drills','jobs','audit','history'].map(path=>({path, component:Page})),
         ],
       },
     ],
   })
   await router.push(path)
   const wrapper = mount(OpsLayout, {
-    global: { plugins: [router], provide: { [authServiceKey as symbol]: auth } },
+    global: { plugins: [router], provide: {
+        [jobKey as symbol]: ref(adminStatus==='allowed'?'admin':'director'), [authServiceKey as symbol]: auth } },
   })
   await router.isReady()
   await flushPromises()
@@ -95,7 +98,7 @@ describe('OpsLayout', () => {
       .findAll('.ops-nav-link span')
       .map((element) => element.text())
 
-    expect(labels).toEqual(['总览', '设备管理', '告警', 'MQTT 接入', '温室空间', '关于我们'])
+    expect(labels).toEqual(['总览', '设备管理', '告警', '预警模拟', '历史数据', 'MQTT 接入', '温室空间', '关于我们'])
     expect(wrapper.get('[aria-label="关于我们"]').attributes('href')).toBe('/about.html')
     wrapper.unmount()
   })
@@ -129,7 +132,7 @@ describe('OpsLayout', () => {
   it('shows one greenhouse selector in the global header on the overview too', async () => {
     const { wrapper } = await renderOps('/ops')
 
-    const topbar = wrapper.get('.ops-shell > .ops-main > .ops-topbar')
+    const topbar = wrapper.get('.ops-shell > .ops-main > .ops-sticky-head > .ops-topbar')
     expect(topbar.findAll('select[aria-label="温室"]')).toHaveLength(1)
     expect((topbar.get('select[aria-label="温室"]').element as HTMLSelectElement).value).toBe(
       greenhouse.id,

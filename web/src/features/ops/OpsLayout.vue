@@ -24,7 +24,7 @@
       >
         <p class="ops-nav-caption">运行监控</p>
         <RouterLink
-          v-for="item in navigation.slice(0, 3)"
+          v-for="item in visibleNavigation.filter(item=>primary.has(item.to))"
           :key="item.to"
           :aria-label="item.label"
           :title="sidebarCollapsed ? item.label : undefined"
@@ -79,7 +79,7 @@
             ><User class="ops-vue-icon" aria-hidden="true"
           /></span>
           <span class="ops-sidebar-account-copy"
-            ><small>运维账号</small
+            ><small>{{ jobNames[job] }}</small
             ><strong>{{ auth.session.value?.user.email ?? '账号已登录' }}</strong></span
           >
         </div>
@@ -94,7 +94,7 @@
     />
 
     <div class="ops-main">
-      <header class="ops-topbar" @keydown.esc="appearanceOpen = false">
+      <div class="ops-sticky-head"><header class="ops-topbar" @keydown.esc="appearanceOpen = false">
         <button
           :aria-expanded="!sidebarCollapsed"
           :aria-label="sidebarCollapsed ? '展开导航栏' : '折叠导航栏'"
@@ -139,6 +139,7 @@
           </select>
         </label>
         <div
+v-if="canMqtt"
           class="ops-connection"
           :class="`is-${connectionDetails.tone}`"
           :data-state="isGreenhouseSpace ? 'simulated' : connectionState"
@@ -268,6 +269,15 @@
         </section>
       </header>
 
+      <aside v-if="critical || (drill && drill.stage>=2 && drill.stage<=4)" class="strong-warning" role="alert" aria-label="强预警">
+        <RouterLink v-if="critical" to="/ops/alarms">
+          <Warning class="ops-vue-icon" /> 严重告警　{{ critical.source==='simulated'?'模拟数据':'规则告警' }}　{{ selectedGreenhouse?.name }}　{{ critical.title }}　{{ critical.actual_value }}　查看告警
+        </RouterLink>
+        <RouterLink v-if="drill && drill.stage>=2 && drill.stage<=4" to="/ops/drills" :class="{amber:drill.stage!==3}">
+          <Warning class="ops-vue-icon" /> 演练　{{ steps[drill.stage] }}　{{ selectedGreenhouse?.name }}　{{ scenarios[drill.scenario].title }}　{{ valueAt(drill.scenario,drill.stage) }}　查看演练
+        </RouterLink>
+      </aside>
+      </div>
       <main id="ops-main-content" class="ops-content" tabindex="-1">
         <h1 v-if="!isOverview && !isDevices" class="ops-page-title">
           {{ currentTitle }}
@@ -311,7 +321,7 @@
         </section>
         <RouterView v-slot="{ Component }">
           <Transition name="ops-route" :duration="{ enter: 140, leave: 0 }">
-            <component :is="Component" />
+            <component :is="Component" :key="job" />
           </Transition>
         </RouterView>
       </main>
@@ -349,6 +359,10 @@ import { useOpsAppearanceVue } from './useOpsAppearanceVue'
 import { opsMqttKey, opsWorkspaceKey } from './opsVueKeys'
 import '@/features/ops/ops.css'
 import './ops-vue.css'
+import './duties.css'
+import {useJob,jobNames,visible} from './jobs'
+import {useDrills,drillsKey,steps,scenarios,valueAt} from './drills'
+import {DataLine,Notebook,Management,Bell} from '@element-plus/icons-vue'
 
 const auth = injectRequiredAuth()
 const route = useRoute()
@@ -362,7 +376,16 @@ watch(auth.session, (session) => {
   void auth.refreshOperatorAdminAccess()
 }, { immediate: true })
 const workspace = useOpsWorkspaceVue()
-const mqttPollingEnabled = computed(() => route.path !== '/ops/greenhouse')
+const job=useJob()
+watch(job,()=>{
+  invalidateDashboardCache()
+  workspace.retry()
+},{flush:'sync'})
+const drills=useDrills(workspace.greenhouseId,job)
+provide(drillsKey,drills)
+const {critical,current:drill}=drills
+const canMqtt=computed(()=>visible(job.value,'/ops/integrations/mqtt'))
+const mqttPollingEnabled = computed(() => canMqtt.value && route.path !== '/ops/greenhouse')
 const mqtt = useMqttHealthVue(mqttPollingEnabled)
 const appearance = useOpsAppearanceVue()
 provide(opsWorkspaceKey, workspace)
@@ -374,6 +397,10 @@ const navigation: NavigationItem[] = [
   { to: '/ops', label: '总览', icon: Odometer, exact: true },
   { to: '/ops/devices', label: '设备管理', icon: Cpu },
   { to: '/ops/alarms', label: '告警', icon: Warning },
+  { to:'/ops/drills', label:'预警模拟',icon:Bell },
+  { to:'/ops/history',label:'历史数据',icon:DataLine },
+  { to:'/ops/jobs',label:'岗位管理',icon:Management },
+  { to:'/ops/audit',label:'操作日志',icon:Notebook },
   { to: '/ops/integrations/mqtt', label: 'MQTT 接入', icon: Connection },
   { to: '/ops/greenhouse', label: '温室空间', icon: Crop },
 ]
@@ -383,10 +410,11 @@ const accountReviewNavigation: NavigationItem = {
   icon: User,
 }
 const visibleNavigation = computed(() => [
-  ...navigation,
-  ...(auth.operatorAdminStatus.value === 'allowed' ? [accountReviewNavigation] : []),
+  ...navigation.filter(item=>visible(job.value,item.to)),
+  ...(job.value==='admin' && auth.operatorAdminStatus.value === 'allowed' ? [accountReviewNavigation] : []),
 ])
-const secondaryNavigation = computed(() => visibleNavigation.value.slice(3))
+const primary=new Set(['/ops','/ops/devices','/ops/alarms','/ops/history','/ops/drills'])
+const secondaryNavigation = computed(() => visibleNavigation.value.filter(item=>!primary.has(item.to)))
 const mobileOpen = ref(false)
 const sidebarCollapsed = ref(false)
 const appearanceOpen = ref(false)

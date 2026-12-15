@@ -60,7 +60,7 @@ const TurnstileStub = defineComponent({
 
 async function mountLogin() {
   const { auth, accessStatus } = createAuthMock()
-  const router = createVueRouter(auth, createMemoryHistory())
+  const router = createVueRouter(auth, createMemoryHistory(), undefined, async ()=>'grower')
   await router.push('/ops/login')
   const wrapper = mount(App, {
     global: {
@@ -206,11 +206,13 @@ describe('LoginPage', () => {
     await wrapper.get('input[name="email"]').setValue('new@example.com')
     await wrapper.get('input[name="password"]').setValue('tomato-pass-1')
     await wrapper.get('input[name="password-confirmation"]').setValue('tomato-pass-1')
+    await wrapper.get('#full-name').setValue('测试人员')
+    await wrapper.get('#job').setValue('grower')
     await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
-    expect(auth.signUp).toHaveBeenCalledWith('new@example.com', 'tomato-pass-1', 'turnstile-token-1')
+    expect(auth.signUp).toHaveBeenCalledWith('new@example.com', 'tomato-pass-1', 'turnstile-token-1', expect.objectContaining({requested_job:'grower',full_name:'测试人员'}))
     expect(wrapper.get('h1').text()).toBe('验证邮箱')
     expect(wrapper.text()).toContain('验证码已发送至 new@example.com')
     const code = wrapper.get('input[name="signup-code"]')
@@ -232,6 +234,8 @@ describe('LoginPage', () => {
     await wrapper.get('input[name="email"]').setValue('new@example.com')
     await wrapper.get('input[name="password"]').setValue('tomato-pass-1')
     await wrapper.get('input[name="password-confirmation"]').setValue('tomato-pass-1')
+    await wrapper.get('#full-name').setValue('测试人员')
+    await wrapper.get('#job').setValue('grower')
     await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
@@ -259,6 +263,8 @@ describe('LoginPage', () => {
     await wrapper.get('input[name="email"]').setValue('new@example.com')
     await wrapper.get('input[name="password"]').setValue('tomato-pass-1')
     await wrapper.get('input[name="password-confirmation"]').setValue('tomato-pass-1')
+    await wrapper.get('#full-name').setValue('测试人员')
+    await wrapper.get('#job').setValue('grower')
     await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
@@ -280,6 +286,8 @@ describe('LoginPage', () => {
     await wrapper.get('input[name="email"]').setValue('new@example.com')
     await wrapper.get('input[name="password"]').setValue('tomato-pass-1')
     await wrapper.get('input[name="password-confirmation"]').setValue('tomato-pass-1')
+    await wrapper.get('#full-name').setValue('测试人员')
+    await wrapper.get('#job').setValue('grower')
     await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
     await wrapper.get('form').trigger('submit')
     await flushPromises()

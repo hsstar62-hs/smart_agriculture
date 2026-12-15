@@ -30,7 +30,7 @@
           <span aria-hidden="true">↺</span>还原尺寸
         </button>
         <button
-          class="greenhouse-button primary"
+          v-if="['admin','device','grower'].includes(job)" class="greenhouse-button primary"
           :disabled="issues.length > 0 || saving"
           type="button"
           @click="saveLayout"
@@ -339,7 +339,7 @@
             <span>待处理告警</span><strong>{{ unresolvedCount }}</strong>
           </div>
         </div>
-        <div class="greenhouse-simulation-upload">
+        <div v-if="job==='admin'" class="greenhouse-simulation-upload">
           <button
             class="greenhouse-button primary"
             :disabled="uploadingSimulation"
@@ -518,6 +518,8 @@ const greenhouseId = computed(() => workspace.greenhouseId.value)
 const model = ref<GreenhouseModel | null>(null)
 const geometry = ref<GreenhouseGeometryInput | null>(null)
 const placementOverrides = ref<Record<string, DevicePlacementInput>>({})
+import {useJob} from './jobs'
+const job=useJob()
 const loadError = ref<Error | null>(null)
 const loadedGreenhouseId = ref<string | null>(null)
 const retryCount = ref(0)

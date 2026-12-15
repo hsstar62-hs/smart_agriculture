@@ -35,7 +35,7 @@
       class="trend-figure"
       role="img"
     >
-      <div v-if="isLoading" aria-live="polite" class="chart-empty">正在加载实际读数</div>
+      <div v-if="isLoading && series.length === 0" aria-live="polite" class="chart-empty">正在加载实际读数</div>
       <div v-else-if="error && series.length === 0" aria-live="assertive" class="chart-empty">{{ error }}</div>
       <div v-else-if="series.length === 0" class="chart-empty">暂无实际趋势读数</div>
       <div v-else ref="chartElement" aria-hidden="true" class="trend-chart" />
@@ -322,6 +322,7 @@ watch(() => [props.metric, props.rangeHours, props.readings] as const, updateCha
 watch(
   chartElement,
   (element) => {
+    if (chart && chart.getDom() !== element) disposeChart()
     observeChartElement(element)
     updateChart()
   },

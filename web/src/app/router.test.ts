@@ -36,7 +36,7 @@ function createAuthMock(initialSession: Session | null = null) {
 describe('migration router', () => {
   it('preserves all public and operations URLs', () => {
     const { auth } = createAuthMock()
-    const router = createVueRouter(auth, createMemoryHistory())
+    const router = createVueRouter(auth, createMemoryHistory(),undefined,async()=>'admin')
     const paths = [
       '/demo',
       '/ops/login',
@@ -65,7 +65,7 @@ describe('migration router', () => {
     const { auth } = createAuthMock()
     const initialization = new Promise<void>((resolve) => (releaseInitialize = resolve))
     auth.initialize = vi.fn(() => initialization)
-    const router = createVueRouter(auth, createMemoryHistory())
+    const router = createVueRouter(auth, createMemoryHistory(),undefined,async()=>'admin')
     const navigation = router.push('/ops/alarms')
 
     await new Promise((resolve) => setTimeout(resolve, 0))
@@ -81,7 +81,7 @@ describe('migration router', () => {
   it('keeps an authenticated operator on the requested Ops route', async () => {
     const { auth, accessStatus } = createAuthMock({ user: { id: 'operator-1' } } as Session)
     accessStatus.value = 'allowed'
-    const router = createVueRouter(auth, createMemoryHistory())
+    const router = createVueRouter(auth, createMemoryHistory(),undefined,async()=>'admin')
 
     await router.push('/ops')
     await router.push('/ops/devices')
@@ -97,7 +97,7 @@ describe('migration router', () => {
     'keeps a signed-in %s user out of the Ops shell', async (status) => {
       const { auth, accessStatus } = createAuthMock({ user: { id: 'applicant-1' } } as Session)
       accessStatus.value = status
-      const router = createVueRouter(auth, createMemoryHistory())
+      const router = createVueRouter(auth, createMemoryHistory(),undefined,async()=>'admin')
 
       await router.push('/ops/devices')
 
@@ -109,7 +109,7 @@ describe('migration router', () => {
   it('expires permission reuse and never carries it over to a different session', async () => {
     const { auth, session, accessStatus } = createAuthMock({ user: { id: 'first' } } as Session)
     accessStatus.value = 'allowed'
-    const router = createVueRouter(auth, createMemoryHistory())
+    const router = createVueRouter(auth, createMemoryHistory(),undefined,async()=>'admin')
     const clock = vi.spyOn(Date, 'now')
     try {
       await router.push('/ops')
@@ -131,7 +131,7 @@ describe('migration router', () => {
       accessStatus.value = 'allowed'
       return 'allowed'
     })
-    const router = createVueRouter(auth, createMemoryHistory())
+    const router = createVueRouter(auth, createMemoryHistory(),undefined,async()=>'admin')
 
     await router.push('/ops/access-pending')
     await router.push('/ops')
@@ -148,7 +148,7 @@ describe('migration router', () => {
       accessStatus.value = 'allowed'
       return 'allowed'
     })
-    const router = createVueRouter(auth, createMemoryHistory())
+    const router = createVueRouter(auth, createMemoryHistory(),undefined,async()=>'admin')
 
     await router.push('/ops')
     accessStatus.value = 'unknown'
@@ -164,7 +164,7 @@ describe('migration router', () => {
       const { auth, accessStatus, adminAccessStatus } = createAuthMock({ user: { id: 'operator-1' } } as Session)
       accessStatus.value = 'allowed'
       adminAccessStatus.value = status
-      const router = createVueRouter(auth, createMemoryHistory())
+      const router = createVueRouter(auth, createMemoryHistory(),undefined,async()=>'admin')
 
       await router.push('/ops/account-review')
 
@@ -178,7 +178,7 @@ describe('migration router', () => {
     const { auth, accessStatus, adminAccessStatus } = createAuthMock({ user: { id: 'admin-1' } } as Session)
     accessStatus.value = 'allowed'
     adminAccessStatus.value = 'allowed'
-    const router = createVueRouter(auth, createMemoryHistory())
+    const router = createVueRouter(auth, createMemoryHistory(),undefined,async()=>'admin')
 
     await router.push('/ops/account-review')
 
@@ -189,7 +189,7 @@ describe('migration router', () => {
 
   it('does not require authentication on demo or login and redirects unknown URLs to demo', async () => {
     const { auth } = createAuthMock()
-    const router = createVueRouter(auth, createMemoryHistory())
+    const router = createVueRouter(auth, createMemoryHistory(),undefined,async()=>'admin')
 
     await router.push('/demo')
     expect(auth.initialize).not.toHaveBeenCalled()

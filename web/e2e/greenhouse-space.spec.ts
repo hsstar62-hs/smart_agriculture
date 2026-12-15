@@ -161,7 +161,11 @@ async function installSimulationFixture(page: Page) {
     }
     const table = url.pathname.split('/').at(-1)
     if (url.pathname.includes('/rest/v1/rpc/')) {
-      if (url.pathname.endsWith('/rpc/current_user_is_operator')) {
+      if (url.pathname.endsWith('/rpc/ops_job') || url.pathname.endsWith('/rpc/ops_drill_feed') || url.pathname.endsWith('/rpc/ops_roster')) {
+      const answer = url.pathname.endsWith('/ops_job') ? 'admin' : url.pathname.endsWith('/ops_roster') ? [{id:'33333333-3333-4333-8333-333333333333',requested:'grower'}] : []
+      return route.fulfill({status:200,json:answer,headers:{'access-control-allow-origin':'*'}})
+    }
+    if (url.pathname.endsWith('/rpc/current_user_is_operator')) {
         await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: 'true' })
         return
       }

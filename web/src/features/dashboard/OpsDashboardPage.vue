@@ -65,18 +65,18 @@
         @retry="refresh"
       />
       <AsyncState
-        v-else-if="readingIsStale"
+        v-else-if="job!=='network' && readingIsStale"
         kind="stale"
         message="最新有效读数超过 2 小时未更新，数据可能已过期"
         @retry="refresh"
       />
       <AsyncState
-        v-if="snapshot.readings.length === 0"
+        v-if="job!=='network' && snapshot.readings.length === 0"
         kind="empty"
         message="当前温室暂无传感器读数"
       />
 
-      <section aria-label="总览主要信息" class="ops-dashboard-section">
+      <section v-if="job!=='network'" aria-label="总览主要信息" class="ops-dashboard-section">
         <ElRow :gutter="20" class="ops-dashboard-row ops-dashboard-primary">
           <ElCol :xl="14" :lg="15" :md="24" :xs="24" class="ops-dashboard-column">
             <div class="ops-overview-metrics-card art-card">
@@ -137,7 +137,7 @@
 
       <section aria-label="现场运行概况" class="ops-dashboard-section">
         <ElRow :gutter="20" class="ops-dashboard-row ops-dashboard-summary">
-          <ElCol :xl="10" :lg="10" :md="24" :xs="24" class="ops-dashboard-column">
+          <ElCol v-if="visible(job,'/ops/alarms')" :xl="10" :lg="10" :md="24" :xs="24" class="ops-dashboard-column">
             <AlarmList
               :class="{
                 'ops-alert-card-emphasis': unresolvedAlarms.length > 0,
@@ -149,14 +149,14 @@
               compact
               :device-names="deviceNames"
               mode="ops"
-              :on-alarm-action="handleAlarmAction"
+              :on-alarm-action="handlesEnvironment(job)?handleAlarmAction:undefined"
               title="待处理告警"
               class="ops-alert-card art-card"
               :total-count="unresolvedAlarms.length"
               view-all-href="/ops/alarms"
             />
           </ElCol>
-          <ElCol :xl="7" :lg="7" :md="12" :xs="24" class="ops-dashboard-column">
+          <ElCol v-if="visible(job,'/ops/devices')" :xl="7" :lg="7" :md="12" :xs="24" class="ops-dashboard-column">
             <article aria-label="设备概况" class="ops-summary-card art-card ops-summary-device-card">
               <header class="ops-summary-card-heading">
                 <h2>设备概况</h2>
@@ -196,7 +196,7 @@
               <p class="ops-summary-footnote">共 {{ snapshot.devices.length }} 台，均为模拟状态</p>
             </article>
           </ElCol>
-          <ElCol :xl="7" :lg="7" :md="12" :xs="24" class="ops-dashboard-column">
+          <ElCol v-if="visible(job,'/ops/integrations/mqtt')" :xl="7" :lg="7" :md="12" :xs="24" class="ops-dashboard-column">
             <article
               aria-label="网关与 MQTT 状态"
               class="ops-summary-card art-card ops-summary-data-card"
@@ -240,7 +240,7 @@
         </ElRow>
       </section>
 
-      <section aria-label="设备台账摘要" class="ops-dashboard-device-section">
+      <section v-if="visible(job,'/ops/devices')" aria-label="设备台账摘要" class="ops-dashboard-device-section">
         <ElRow :gutter="20" class="ops-dashboard-row">
           <ElCol :span="24" class="ops-dashboard-column">
             <DeviceTable :devices="snapshot.devices" :max-rows="5" view-all-href="/ops/devices" />
@@ -284,6 +284,10 @@ function requireMqtt() {
 }
 
 const workspace = requireWorkspace()
+import {useJob,handlesEnvironment,visible} from '../ops/jobs'
+import {drillsKey} from '../ops/drills'
+const drillService=inject(drillsKey,null)
+const job=useJob()
 const mqtt = requireMqtt()
 
 const rangeHours = ref<TimeRangeHours>(24)
@@ -292,7 +296,7 @@ const metric = ref<Metric>('air_temperature')
 const { snapshot, error, isLoading, refresh: refreshDashboard } = useDashboardVue(
   () => workspace.greenhouseId.value,
   dashboardRangeHours,
-  { pollIntervalMs: 10_000 },
+  { pollIntervalMs: 10_000, ...(job.value==='network'?{includeReadings:false}:{}) },
 )
 const trendReadings = ref<SensorReading[]>([])
 const trendIsLoading = ref(false)
@@ -308,7 +312,7 @@ watch(
     () => rangeHours.value,
   ],
   ([greenhouseId, deviceKey, selectedMetric, selectedRange], previous, onCleanup) => {
-    if (!greenhouseId || !snapshot.value || !deviceKey) {
+    if (job.value==='network' || !greenhouseId || !snapshot.value || !deviceKey) {
       trendReadings.value = []
       trendError.value = null
       trendIsLoading.value = false
@@ -565,6 +569,7 @@ function refresh() {
 async function handleAlarmAction(alarm: Alarm) {
   if (alarm.status === 'open') await acknowledgeAlarm(alarm.id)
   else if (alarm.status === 'acknowledged') await resolveAlarm(alarm.id)
+  void drillService?.refreshCritical()
   refresh()
 }
 </script>

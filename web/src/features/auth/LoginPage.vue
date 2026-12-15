@@ -137,6 +137,25 @@
                   />
                 </div>
               </div>
+              <template v-if="mode==='signup'">
+                <div class="login-field">
+                  <label for="full-name">真实姓名</label>
+                  <div class="login-input-wrap"><input id="full-name" v-model.trim="fullName" autocomplete="name" maxlength="50" required /></div>
+                </div>
+                <div class="login-field">
+                  <label for="job">申请岗位</label>
+                  <div class="login-input-wrap"><select id="job" v-model="requested" required style="width:100%;color:inherit;background:transparent;border:0;font:inherit;padding:10px">
+                    <option disabled value="">请选择岗位</option>
+                    <option v-for="j in applicants" :key="j" :value="j">{{ jobNames[j] }}</option>
+                  </select></div>
+                </div>
+                <div class="login-field"><label for="site">所属温室</label>
+                  <div class="login-input-wrap"><input id="site" readonly value="运城番茄示范温室" /></div>
+                </div>
+                <div class="login-field"><label for="job-note">申请说明（可选）</label>
+                  <div class="login-input-wrap"><input id="job-note" v-model.trim="note" maxlength="200" placeholder="日常职责或申请原因" /></div>
+                </div>
+              </template>
             </div>
 
             <TurnstileChallenge
@@ -256,6 +275,10 @@ const mode = ref<'login' | 'signup' | 'otp'>('login')
 const email = ref('')
 const password = ref('')
 const passwordConfirmation = ref('')
+import { applicants, jobNames } from '../ops/jobs'
+const fullName = ref('')
+const requested = ref('')
+const note = ref('')
 const signupCode = ref('')
 const captchaToken = ref('')
 const showPassword = ref(false)
@@ -367,6 +390,10 @@ async function handleSubmit() {
     return
   }
 
+  if(mode.value==='signup' && (!fullName.value || !requested.value)){
+    errorMessage.value='请填写真实姓名并选择岗位'
+    return
+  }
   const token = consumeCaptcha()
   if (!token) return
   isSubmitting.value = true
@@ -376,7 +403,9 @@ async function handleSubmit() {
       await auth.signIn(email.value.trim(), password.value, token)
       await router.replace('/ops')
     } else {
-      await auth.signUp(email.value.trim(), password.value, token)
+      await auth.signUp(email.value.trim(), password.value, token, {
+        full_name:fullName.value, requested_job:requested.value, requested_site:'YC-TOMATO-01', application_note:note.value,
+      })
       mode.value = 'otp'
       password.value = ''
       passwordConfirmation.value = ''

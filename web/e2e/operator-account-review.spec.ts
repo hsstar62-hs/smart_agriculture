@@ -40,7 +40,7 @@ async function jsonResponse(route: Route, body: unknown) {
   })
 }
 
-async function setUpAdminView(page: Page) {
+async function setUpAdminView(page: Page, job = 'admin') {
   const expiresAt = Math.floor(Date.now() / 1000) + 3_600
   const now = new Date().toISOString()
   await page.addInitScript(({ expiration, sessionUser }) => {
@@ -54,6 +54,9 @@ async function setUpAdminView(page: Page) {
     }))
   }, { expiration: expiresAt, sessionUser: user })
 
+  const history: {stage:number,at:string,job:string,action:string,note:string}[]=[]
+  let stage=0
+  let scenario=''
   let applications = [pendingApplication]
   const reviewRequests: Array<{ p_user_id: string; p_decision: string }> = []
 
@@ -72,14 +75,28 @@ async function setUpAdminView(page: Page) {
       return
     }
 
+    if(pathname.endsWith('/rpc/ops_drill_action')){
+      const body=request.postDataJSON()
+      if(body.p_action==='start')scenario=body.p_scenario
+      else stage++
+      history.push({stage,at:now,job,action:body.p_action,note:body.p_note})
+      return jsonResponse(route,null)
+    }
+    if(pathname.endsWith('/rpc/ops_drill_feed')){
+      return jsonResponse(route,history.length?[{stage,scenario,history,id:greenhouse.id,site:greenhouse.id,closed:stage===6?now:null,started:now,paused:false}]:[])
+    }
+    if (pathname.endsWith('/rpc/ops_job') || pathname.endsWith('/rpc/ops_drill_feed') || pathname.endsWith('/rpc/ops_roster') || pathname.endsWith('/alarms')) {
+      const answer = pathname.endsWith('/ops_job') ? job : pathname.endsWith('/ops_roster') ? [{id:'33333333-3333-4333-8333-333333333333',requested:'grower'}] : []
+      return route.fulfill({status:200,json:answer,headers:{'access-control-allow-origin':'*'}})
+    }
     if (pathname.endsWith('/rpc/current_user_is_operator') || pathname.endsWith('/rpc/current_user_is_operator_admin')) {
-      await jsonResponse(route, true)
+      await jsonResponse(route, !pathname.includes('_admin')||job==='admin')
     } else if (pathname.endsWith('/rpc/list_operator_applications')) {
       await jsonResponse(route, applications)
-    } else if (pathname.endsWith('/rpc/review_operator_application')) {
+    } else if (pathname.endsWith('/rpc/review_operator_application') || pathname.endsWith('/rpc/assign_ops_job')) {
       const body = request.postDataJSON() as { p_user_id: string; p_decision: string }
       reviewRequests.push(body)
-      applications = applications.filter(({ user_id }) => user_id !== body.p_user_id)
+      applications = applications.filter(({ user_id }) => user_id !== (request.postDataJSON().p_user ?? body.p_user_id))
       await route.fulfill({
         status: 204,
         headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
@@ -128,8 +145,8 @@ test('administrator reviews an application on desktop', async ({ page }) => {
     '已批准 grower@example.test',
   )
   expect(reviewRequests).toEqual([{
-    p_user_id: pendingApplication.user_id,
-    p_decision: 'approved',
+    p_user: pendingApplication.user_id,
+    p_job: 'grower',p_site:greenhouse.id,
   }])
   expect(errors).toEqual([])
 })
@@ -157,4 +174,43 @@ test('administrator can review from a narrow phone viewport without horizontal o
     p_decision: 'rejected',
   }])
   expect(errors).toEqual([])
+})
+
+test('grower follows a high temperature drill across pages and closes it',async({page})=>{
+ const errors:string[]=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+ await setUpAdminView(page,'grower')
+ await page.setViewportSize({width:1440,height:920})
+ await page.goto('/ops/drills')
+ await expect(page.getByRole('link',{name:'岗位管理'})).toHaveCount(0)
+ await expect(page.locator('.dr-config option')).toHaveCount(6)
+ const press=async(name:string)=>page.getByRole('button',{name,exact:true}).click({timeout:4000})
+ await press('开始模拟')
+ await press('下一阶段')
+ await press('下一阶段')
+ const bar=page.getByRole('alert',{name:'强预警'})
+ await expect(bar).toContainText('预警')
+ await press('下一阶段')
+ await expect(bar).toContainText('38 °C')
+ await page.screenshot({path:'/tmp/drill-desktop.png'})
+ await page.goto('/ops/drills')
+ await expect(bar).toContainText('严重告警')
+ await page.setViewportSize({width:390,height:844})
+ await page.screenshot({path:'/tmp/drill-mobile.png',fullPage:true})
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390)
+ await press('确认告警')
+ await expect(bar).toContainText('处置中')
+ await press('模拟恢复')
+ await expect(bar).toHaveCount(0)
+ await page.getByLabel('处理措施').fill('通风后复核温度')
+ await press('解决并归档')
+ await expect(page.locator('summary')).toContainText('已解决')
+ expect(errors).toEqual([])
+})
+test('director can observe drills without controls',async({page})=>{
+ await setUpAdminView(page,'director')
+ await page.goto('/ops/drills')
+ await expect(page.getByText('只读观察')).toBeVisible()
+ await expect(page.getByRole('button',{name:'开始模拟'})).toHaveCount(0)
 })

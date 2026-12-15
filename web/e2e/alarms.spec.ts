@@ -104,6 +104,10 @@ async function installFixture(page: Page, isAdmin: boolean) {
 
     const url = new URL(request.url())
     const pathname = url.pathname
+    if (pathname.endsWith('/rpc/ops_job') || pathname.endsWith('/rpc/ops_drill_feed') || pathname.endsWith('/rpc/ops_roster')) {
+      const answer = pathname.endsWith('/ops_job') ? (isAdmin?'admin':'grower') : pathname.endsWith('/ops_roster') ? [{id:'33333333-3333-4333-8333-333333333333',requested:'grower'}] : []
+      return route.fulfill({status:200,json:answer,headers:{'access-control-allow-origin':'*'}})
+    }
     if (pathname.endsWith('/rpc/current_user_is_operator')) {
       await route.fulfill({ status: 200, headers, contentType: 'application/json', body: 'true' })
       return

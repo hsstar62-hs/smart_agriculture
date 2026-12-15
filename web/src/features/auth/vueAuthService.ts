@@ -15,7 +15,7 @@ export interface AuthApi {
   signUp(credentials: {
     email: string
     password: string
-    options: { captchaToken: string }
+    options: { captchaToken: string; data?: Record<string,string> }
   }): Promise<{ error: Error | null }>
   resend(credentials: {
     type: 'signup'
@@ -47,7 +47,7 @@ export interface AuthService {
   operatorAdminStatus: ComputedRef<OperatorAdminStatus>
   initialize(): Promise<void>
   signIn(email: string, password: string, captchaToken: string): Promise<void>
-  signUp(email: string, password: string, captchaToken: string): Promise<void>
+  signUp(email: string, password: string, captchaToken: string, profile?: Record<string,string>): Promise<void>
   resendSignupCode(email: string, captchaToken: string): Promise<void>
   verifySignupCode(email: string, code: string): Promise<void>
   refreshOperatorAccess(): Promise<OperatorAccessStatus>
@@ -117,11 +117,11 @@ export function createAuthService(
     currentSession.value = data.session
   }
 
-  async function signUp(email: string, password: string, captchaToken: string): Promise<void> {
+  async function signUp(email: string, password: string, captchaToken: string, profile?: Record<string,string>): Promise<void> {
     const { error } = await auth.signUp({
       email,
       password,
-      options: { captchaToken },
+      options: { captchaToken, ...(profile ? { data: profile } : {}) },
     })
     if (error) throw error
   }

@@ -1,3 +1,6 @@
+import { ref } from 'vue'
+import { jobNames, visible, type Job } from '../features/ops/jobs'
+import { supabase } from '../lib/supabase/client'
 import { createRouter, createWebHistory, type RouterHistory } from 'vue-router'
 import type { AuthService } from '../features/auth/vueAuthService'
 
@@ -9,7 +12,12 @@ declare module 'vue-router' {
   }
 }
 
-export function createVueRouter(auth: AuthService, history: RouterHistory = createWebHistory()) {
+export function createVueRouter(
+  auth: AuthService,
+  history: RouterHistory = createWebHistory(),
+  job = ref<Job>('viewer'),
+  loadJob?: () => Promise<Job>,
+) {
   const router = createRouter({
     history,
     routes: [
@@ -49,6 +57,14 @@ export function createVueRouter(auth: AuthService, history: RouterHistory = crea
             path: 'integrations/mqtt',
             component: () => import('../features/ops/MqttIntegrationPage.vue'),
           },
+          { path: 'drills', component: () => import('../features/ops/DrillsPage.vue') },
+          {
+            path: 'jobs',
+            component: () => import('../features/ops/JobsPage.vue'),
+            meta: { requiresOperatorAdmin: true },
+          },
+          { path: 'audit', component: () => import('../features/ops/AuditPage.vue') },
+          { path: 'history', component: () => import('../features/ops/HistoryPage.vue') },
           {
             path: 'account-review',
             component: () => import('../features/ops/OperatorAccessReviewPage.vue'),
@@ -74,26 +90,38 @@ export function createVueRouter(auth: AuthService, history: RouterHistory = crea
 
     if (to.meta.requiresOperator) {
       const session = auth.session.value
-      const canReuse = from.meta.requiresOperator && !to.meta.requiresOperatorAdmin &&
-        session === verifiedSession && auth.operatorAccessStatus.value === 'allowed' &&
+      const canReuse =
+        from.meta.requiresOperator &&
+        !to.meta.requiresOperatorAdmin &&
+        session === verifiedSession &&
+        auth.operatorAccessStatus.value === 'allowed' &&
         Date.now() - verifiedAt < 60_000
       if (!canReuse) {
         verifiedSession = null
-        if (await auth.refreshOperatorAccess() !== 'allowed' || session !== auth.session.value) {
+        if ((await auth.refreshOperatorAccess()) !== 'allowed' || session !== auth.session.value) {
           return { path: '/ops/access-pending', replace: true }
         }
+        try {
+          job.value = await (loadJob ?? fetchJob)()
+        } catch {
+          job.value = 'viewer'
+          return { path: '/ops/access-pending', replace: true }
+        }
+        if (session !== auth.session.value) return { path: '/ops/login', replace: true }
         verifiedSession = session
         verifiedAt = Date.now()
       }
     }
 
-    if (to.meta.requiresOperatorAdmin && await auth.refreshOperatorAdminAccess() !== 'allowed') {
+    if (to.meta.requiresOperatorAdmin && (await auth.refreshOperatorAdminAccess()) !== 'allowed') {
       return { path: '/ops', replace: true }
     }
 
+    if (to.meta.requiresOperator && !visible(job.value, to.path))
+      return { path: '/ops', replace: true }
     if (to.path === '/ops/login' && auth.session.value) {
       return {
-        path: await auth.refreshOperatorAccess() === 'allowed' ? '/ops' : '/ops/access-pending',
+        path: (await auth.refreshOperatorAccess()) === 'allowed' ? '/ops' : '/ops/access-pending',
         replace: true,
       }
     }
@@ -102,4 +130,10 @@ export function createVueRouter(auth: AuthService, history: RouterHistory = crea
   })
 
   return router
+}
+
+export async function fetchJob(): Promise<Job> {
+  const { data, error } = await supabase.rpc('ops_job')
+  if (error || !Object.hasOwn(jobNames, data ?? '')) throw new Error('岗位查询失败')
+  return data as Job
 }
