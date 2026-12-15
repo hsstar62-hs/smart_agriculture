@@ -158,9 +158,10 @@
               </template>
             </div>
 
+            <p v-if="renewStatus" role="status">{{ renewStatus }}</p>
             <TurnstileChallenge
               ref="turnstile"
-              @error="captchaToken = ''"
+              @error="captchaToken = ''; renewStatus = ''"
               @expired="captchaToken = ''"
               @verified="handleCaptchaVerified"
             />
@@ -172,8 +173,8 @@
               {{ noticeMessage }}
             </p>
 
-            <button class="login-submit" :disabled="isSubmitting" type="submit">
-              <span>{{ submitLabel }}</span>
+            <button class="login-submit" :disabled="isSubmitting || !captchaToken" type="submit">
+              <span>{{ isSubmitting ? (mode === 'login' ? '正在进入工作台…' : '正在发送…') : submitLabel }}</span>
               <ArrowRight aria-hidden="true" />
             </button>
           </form>
@@ -200,9 +201,10 @@
               <span class="login-field-hint">验证码已发送至 {{ email }}</span>
             </div>
 
+            <p v-if="renewStatus" role="status">{{ renewStatus }}</p>
             <TurnstileChallenge
               ref="turnstile"
-              @error="captchaToken = ''"
+              @error="captchaToken = ''; renewStatus = ''"
               @expired="captchaToken = ''"
               @verified="handleCaptchaVerified"
             />
@@ -222,7 +224,7 @@
               <button
                 aria-label="重新发送验证码"
                 class="login-secondary-action"
-                :disabled="isSubmitting"
+                :disabled="isSubmitting || !captchaToken"
                 type="button"
                 @click="handleResend"
               >
@@ -306,7 +308,8 @@ const submitLabel = computed(() =>
 )
 
 function switchMode(nextMode: 'login' | 'signup') {
-  if (isSubmitting.value) return
+  if (isSubmitting.value || mode.value === nextMode) return
+  renewStatus.value = ''
   mode.value = nextMode
   errorMessage.value = ''
   noticeMessage.value = ''
@@ -314,10 +317,31 @@ function switchMode(nextMode: 'login' | 'signup') {
   turnstile.value?.reset()
 }
 
+let verifiedAt = 0
+const renewStatus = ref('')
+function renewChallenge() {
+  captchaToken.value = ''
+  renewStatus.value = '正在重新验证，完成后请再提交一次。'
+  turnstile.value?.reset()
+}
+function authFailure(error: unknown, fallback: string) {
+  const message = getFriendlyAuthError(error, fallback)
+  if (message.includes('人机验证') || (error as {code?: string} | null)?.code === 'captcha_failed') {
+    renewChallenge()
+  } else {
+    errorMessage.value = message
+    captchaToken.value = ''
+    turnstile.value?.reset()
+  }
+}
 function consumeCaptcha(): string | null {
   const token = captchaToken.value
   if (!token) {
     errorMessage.value = '请先完成人机验证，再继续操作。'
+    return null
+  }
+  if (Date.now() - verifiedAt >= 270_000) {
+    renewChallenge()
     return null
   }
   captchaToken.value = ''
@@ -325,8 +349,11 @@ function consumeCaptcha(): string | null {
 }
 
 function handleCaptchaVerified(token: string) {
+  if (isSubmitting.value || !token) return
+  verifiedAt = Date.now()
   captchaToken.value = token
-  errorMessage.value = ''
+  renewStatus.value = ''
+  if (errorMessage.value.includes('人机验证')) errorMessage.value = ''
 }
 
 function sanitizeSignupCode(event: Event) {
@@ -413,9 +440,7 @@ async function handleSubmit() {
       noticeMessage.value = '验证码已发送至 ' + email.value.trim()
     }
   } catch (error) {
-    captchaToken.value = ''
-    turnstile.value?.reset()
-    errorMessage.value = getFriendlyAuthError(error, '操作失败，请稍后重试。')
+    authFailure(error, '操作失败，请稍后重试。')
   } finally {
     isSubmitting.value = false
   }
@@ -431,11 +456,10 @@ async function handleResend() {
   try {
     await auth.resendSignupCode(email.value.trim(), token)
     noticeMessage.value = '验证码已重新发送，请查看邮箱。'
-  } catch (error) {
-    errorMessage.value = getFriendlyAuthError(error, '验证码发送失败，请稍后重试。')
-  } finally {
-    captchaToken.value = ''
     turnstile.value?.reset()
+  } catch (error) {
+    authFailure(error, '验证码发送失败，请稍后重试。')
+  } finally {
     isSubmitting.value = false
   }
 }

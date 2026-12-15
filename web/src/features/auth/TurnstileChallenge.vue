@@ -5,11 +5,14 @@
       正在加载人机验证
     </p>
     <p v-else-if="state === 'expired'" aria-live="polite" class="turnstile-message" role="status">
-      验证已过期，请重新完成验证。
+      验证已过期，正在重新验证。
     </p>
     <p v-else-if="errorMessage" class="turnstile-message turnstile-error" role="alert">
       {{ errorMessage }}
     </p>
+    <button v-if="state === 'error' || stalled" type="button" class="retry-challenge" @click="reset">
+      重新加载验证
+    </button>
   </section>
 </template>
 
@@ -20,6 +23,9 @@ interface TurnstileRenderOptions {
   sitekey: string
   callback: (token: string) => void
   'expired-callback': () => void
+  'timeout-callback': () => void
+  'refresh-expired': 'auto'
+  'refresh-timeout': 'auto'
   'error-callback': (errorCode: string) => boolean
 }
 
@@ -39,6 +45,7 @@ const container = ref<HTMLElement | null>(null)
 const props = defineProps<{ siteKey?: string }>()
 const state = ref<'loading' | 'ready' | 'verified' | 'expired' | 'error'>('loading')
 const errorMessage = ref('')
+const stalled = ref(false)
 const scriptId = 'cloudflare-turnstile-api'
 const timeoutMs = 15_000
 let script: HTMLScriptElement | null = null
@@ -60,6 +67,12 @@ function clearLoadTimeout() {
   }
 }
 
+function watchChallenge() {
+  clearLoadTimeout()
+  stalled.value = false
+  timeoutId = window.setTimeout(() => { stalled.value = true }, timeoutMs)
+}
+
 function fail(message: string) {
   clearLoadTimeout()
   state.value = 'error'
@@ -78,16 +91,27 @@ function renderWidget() {
   clearLoadTimeout()
   try {
     state.value = 'ready'
+    watchChallenge()
     widgetId = api.render(container.value, {
       sitekey: configuredSiteKey,
+      'refresh-expired': 'auto',
+      'refresh-timeout': 'auto',
+      'timeout-callback': () => {
+        state.value = 'ready'
+        emit('expired')
+        watchChallenge()
+      },
       callback: (token) => {
-        if (!token) return
+        if (!token || !isMounted) return
+        clearLoadTimeout()
+        stalled.value = false
         errorMessage.value = ''
         state.value = 'verified'
         emit('verified', token)
       },
       'expired-callback': () => {
         state.value = 'expired'
+        watchChallenge()
         emit('expired')
       },
       'error-callback': () => {
@@ -135,9 +159,28 @@ function loadWidget() {
 }
 
 function reset() {
-  state.value = window.turnstile ? 'ready' : 'loading'
+  clearLoadTimeout()
+  stalled.value = false
   errorMessage.value = ''
-  if (widgetId) window.turnstile?.reset(widgetId)
+  emit('expired')
+  if (widgetId && window.turnstile) {
+    state.value = 'ready'
+    watchChallenge()
+    try {
+      window.turnstile.reset(widgetId)
+    } catch {
+      fail('人机验证暂时无法重新加载。')
+    }
+    return
+  }
+  if (script && !window.turnstile) {
+    script.removeEventListener('load', handleScriptLoad)
+    script.removeEventListener('error', handleScriptError)
+    script.remove()
+    script = null
+  }
+  state.value = 'loading'
+  loadWidget()
 }
 
 defineExpose({ reset })
@@ -176,6 +219,14 @@ onBeforeUnmount(() => {
   line-height: 1.5;
 }
 
+.retry-challenge {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: 6px 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .turnstile-error {
   color: #9c4f3a;
 }

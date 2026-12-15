@@ -98,16 +98,16 @@ export function createVueRouter(
         Date.now() - verifiedAt < 60_000
       if (!canReuse) {
         verifiedSession = null
-        if ((await auth.refreshOperatorAccess()) !== 'allowed' || session !== auth.session.value) {
-          return { path: '/ops/access-pending', replace: true }
-        }
-        try {
-          job.value = await (loadJob ?? fetchJob)()
-        } catch {
+        const [access, nextJob] = await Promise.all([
+          auth.refreshOperatorAccess(),
+          (loadJob ?? fetchJob)().catch(() => null),
+        ])
+        if (session !== auth.session.value) return { path: '/ops/login', replace: true }
+        if (access !== 'allowed' || !nextJob) {
           job.value = 'viewer'
           return { path: '/ops/access-pending', replace: true }
         }
-        if (session !== auth.session.value) return { path: '/ops/login', replace: true }
+        job.value = nextJob
         verifiedSession = session
         verifiedAt = Date.now()
       }
@@ -121,7 +121,7 @@ export function createVueRouter(
       return { path: '/ops', replace: true }
     if (to.path === '/ops/login' && auth.session.value) {
       return {
-        path: (await auth.refreshOperatorAccess()) === 'allowed' ? '/ops' : '/ops/access-pending',
+        path: '/ops',
         replace: true,
       }
     }

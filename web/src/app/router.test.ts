@@ -78,6 +78,25 @@ describe('migration router', () => {
     expect(router.currentRoute.value.fullPath).toBe('/ops/login')
   })
 
+  it('checks access and job concurrently, once each, when reopening login', async () => {
+    const { auth, accessStatus } = createAuthMock({ user: { id: 'operator' } } as Session)
+    accessStatus.value = 'allowed'
+    let release!: () => void
+    const gate = new Promise<void>(resolve => { release = resolve })
+    auth.refreshOperatorAccess = vi.fn(async () => { await gate; return accessStatus.value })
+    const load = vi.fn(async () => 'grower' as const)
+    const router = createVueRouter(auth, createMemoryHistory(), undefined, load)
+    const navigation = router.push('/ops/login')
+    await flushPromises()
+    const started = load.mock.calls.length
+    release()
+    await navigation
+    expect(started).toBe(1)
+    expect(auth.refreshOperatorAccess).toHaveBeenCalledOnce()
+    expect(load).toHaveBeenCalledOnce()
+    expect(router.currentRoute.value.path).toBe('/ops')
+  })
+
   it('keeps an authenticated operator on the requested Ops route', async () => {
     const { auth, accessStatus } = createAuthMock({ user: { id: 'operator-1' } } as Session)
     accessStatus.value = 'allowed'

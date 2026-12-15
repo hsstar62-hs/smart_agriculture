@@ -101,6 +101,19 @@ describe('TurnstileChallenge', () => {
     wrapper.unmount()
   })
 
+  it('replaces a failed script on manual retry without a page reload', async () => {
+    const wrapper = mountChallenge()
+    const original = findScript()
+    original.dispatchEvent(new Event('error'))
+    await flushPromises()
+    await wrapper.get('button').trigger('click')
+    expect(findScript()).not.toBe(original)
+    const api = turnstileApi()
+    findScript().dispatchEvent(new Event('load'))
+    expect(api.render).toHaveBeenCalledOnce()
+    wrapper.unmount()
+  })
+
   it('acknowledges handled widget errors to Cloudflare', async () => {
     const wrapper = mountChallenge()
     const script = findScript()

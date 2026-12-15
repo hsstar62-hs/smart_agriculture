@@ -99,7 +99,9 @@ describe('LoginPage', () => {
     rejectRequest(new Error('captcha verification failed'))
     await flushPromises()
     expect(resetChallenge).toHaveBeenCalledOnce()
-    expect(wrapper.get('[role="alert"]').text()).toContain('人机验证')
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.text()).toContain('重新验证')
     await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
     expect(wrapper.find('[role="alert"]').exists()).toBe(false)
     wrapper.unmount()
@@ -299,6 +301,23 @@ describe('LoginPage', () => {
     expect(wrapper.get('h1').text()).toBe('验证邮箱')
     expect(wrapper.get('[role="alert"]').text()).toContain('操作过于频繁')
     wrapper.unmount()
+  })
+
+  it('discards stale results even after a suspended tab returns', async () => {
+    const { auth, wrapper } = await mountLogin()
+    const clock = vi.spyOn(Date, 'now')
+    try {
+      await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
+      expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeUndefined()
+      clock.mockReturnValue(Date.now() + 280_000)
+      await wrapper.get('form').trigger('submit')
+      expect(auth.signIn).not.toHaveBeenCalled()
+      expect(resetChallenge).toHaveBeenCalledOnce()
+      expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeDefined()
+    } finally {
+      clock.mockRestore()
+      wrapper.unmount()
+    }
   })
 
   it('can reveal and hide the password without losing its value', async () => {
