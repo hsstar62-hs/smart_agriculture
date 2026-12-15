@@ -10,17 +10,15 @@ export interface AuthApi {
   signInWithPassword(credentials: {
     email: string
     password: string
-    options?: { captchaToken?: string }
   }): Promise<{ data: { session: Session | null }; error: Error | null }>
   signUp(credentials: {
     email: string
     password: string
-    options: { captchaToken: string; data?: Record<string,string> }
+    options?: { data: Record<string, string> }
   }): Promise<{ error: Error | null }>
   resend(credentials: {
     type: 'signup'
     email: string
-    options: { captchaToken: string }
   }): Promise<{ error: Error | null }>
   verifyOtp(credentials: {
     email: string
@@ -46,9 +44,9 @@ export interface AuthService {
   operatorAccessStatus: ComputedRef<OperatorAccessStatus>
   operatorAdminStatus: ComputedRef<OperatorAdminStatus>
   initialize(): Promise<void>
-  signIn(email: string, password: string, captchaToken: string): Promise<void>
-  signUp(email: string, password: string, captchaToken: string, profile?: Record<string,string>): Promise<void>
-  resendSignupCode(email: string, captchaToken: string): Promise<void>
+  signIn(email: string, password: string): Promise<void>
+  signUp(email: string, password: string, profile?: Record<string,string>): Promise<void>
+  resendSignupCode(email: string): Promise<void>
   verifySignupCode(email: string, code: string): Promise<void>
   refreshOperatorAccess(): Promise<OperatorAccessStatus>
   refreshOperatorAdminAccess(): Promise<OperatorAdminStatus>
@@ -104,33 +102,31 @@ export function createAuthService(
     return initialization
   }
 
-  async function signIn(email: string, password: string, captchaToken: string): Promise<void> {
+  async function signIn(email: string, password: string): Promise<void> {
     authRevision += 1
     accessStatus.value = 'unknown'
     adminStatus.value = 'unknown'
     const { data, error } = await auth.signInWithPassword({
       email,
       password,
-      options: { captchaToken },
     })
     if (error) throw error
     currentSession.value = data.session
   }
 
-  async function signUp(email: string, password: string, captchaToken: string, profile?: Record<string,string>): Promise<void> {
+  async function signUp(email: string, password: string, profile?: Record<string,string>): Promise<void> {
     const { error } = await auth.signUp({
       email,
       password,
-      options: { captchaToken, ...(profile ? { data: profile } : {}) },
+      ...(profile ? { options: { data: profile } } : {}),
     })
     if (error) throw error
   }
 
-  async function resendSignupCode(email: string, captchaToken: string): Promise<void> {
+  async function resendSignupCode(email: string): Promise<void> {
     const { error } = await auth.resend({
       type: 'signup',
       email,
-      options: { captchaToken },
     })
     if (error) throw error
   }

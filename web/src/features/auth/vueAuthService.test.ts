@@ -93,36 +93,34 @@ describe('createAuthService', () => {
     auth.signInWithPassword.mockResolvedValueOnce({ data: { session }, error: null })
     const service = createAuthService(auth)
 
-    await service.signIn('operator@example.com', 'secret', 'turnstile-token')
+    await service.signIn('operator@example.com', 'secret')
 
     expect(auth.signInWithPassword).toHaveBeenCalledWith({
       email: 'operator@example.com',
       password: 'secret',
-      options: { captchaToken: 'turnstile-token' },
     })
     expect(service.session.value).toMatchObject({ user: { id: 'signed-in' } })
 
     const error = new Error('invalid login credentials')
     auth.signInWithPassword.mockResolvedValueOnce({ data: { session: null }, error })
-    await expect(service.signIn('operator@example.com', 'bad', 'turnstile-token')).rejects.toBe(error)
+    await expect(service.signIn('operator@example.com', 'bad')).rejects.toBe(error)
   })
 
-  it('sends the Turnstile token with email signup and signup-code resend', async () => {
+  it('preserves the requested job on signup and resends by email alone', async () => {
     const { auth } = createAuthMock()
     const service = createAuthService(auth)
 
-    await service.signUp('new@example.com', 'long-password', 'signup-captcha')
-    await service.resendSignupCode('new@example.com', 'resend-captcha')
+    await service.signUp('new@example.com', 'long-password', { requested_job: 'grower' })
+    await service.resendSignupCode('new@example.com')
 
     expect(auth.signUp).toHaveBeenCalledWith({
       email: 'new@example.com',
       password: 'long-password',
-      options: { captchaToken: 'signup-captcha' },
+      options: { data: { requested_job: 'grower' } },
     })
     expect(auth.resend).toHaveBeenCalledWith({
       type: 'signup',
       email: 'new@example.com',
-      options: { captchaToken: 'resend-captcha' },
     })
   })
 

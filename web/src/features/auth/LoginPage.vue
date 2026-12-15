@@ -158,14 +158,6 @@
               </template>
             </div>
 
-            <p v-if="renewStatus" role="status">{{ renewStatus }}</p>
-            <TurnstileChallenge
-              ref="turnstile"
-              @error="captchaToken = ''; renewStatus = ''"
-              @expired="captchaToken = ''"
-              @verified="handleCaptchaVerified"
-            />
-
             <p v-if="errorMessage" class="login-error" role="alert">
               {{ errorMessage }}
             </p>
@@ -173,7 +165,7 @@
               {{ noticeMessage }}
             </p>
 
-            <button class="login-submit" :disabled="isSubmitting || !captchaToken" type="submit">
+            <button class="login-submit" :disabled="isSubmitting" type="submit">
               <span>{{ isSubmitting ? (mode === 'login' ? '正在进入工作台…' : '正在发送…') : submitLabel }}</span>
               <ArrowRight aria-hidden="true" />
             </button>
@@ -201,14 +193,6 @@
               <span class="login-field-hint">验证码已发送至 {{ email }}</span>
             </div>
 
-            <p v-if="renewStatus" role="status">{{ renewStatus }}</p>
-            <TurnstileChallenge
-              ref="turnstile"
-              @error="captchaToken = ''; renewStatus = ''"
-              @expired="captchaToken = ''"
-              @verified="handleCaptchaVerified"
-            />
-
             <p v-if="errorMessage" class="login-error" role="alert">
               {{ errorMessage }}
             </p>
@@ -224,7 +208,7 @@
               <button
                 aria-label="重新发送验证码"
                 class="login-secondary-action"
-                :disabled="isSubmitting || !captchaToken"
+                :disabled="isSubmitting"
                 type="button"
                 @click="handleResend"
               >
@@ -258,7 +242,6 @@ import { authServiceKey } from './authServiceKey'
 import LoginShoalBackground from './LoginShoalBackground.vue'
 import { useOpsAppearanceVue } from '../ops/useOpsAppearanceVue'
 import { readOpsSceneMotion, writeOpsSceneMotion } from '../ops/opsAppearance'
-import TurnstileChallenge from './TurnstileChallenge.vue'
 import type { AuthService } from './vueAuthService'
 import '@/features/auth/login.css'
 import './login-shoal.css'
@@ -282,12 +265,10 @@ const fullName = ref('')
 const requested = ref('')
 const note = ref('')
 const signupCode = ref('')
-const captchaToken = ref('')
 const showPassword = ref(false)
 const errorMessage = ref('')
 const noticeMessage = ref('')
 const isSubmitting = ref(false)
-const turnstile = ref<{ reset(): void } | null>(null)
 
 const title = computed(() =>
   mode.value === 'login' ? '运维登录' : mode.value === 'signup' ? '申请运维账号' : '验证邮箱',
@@ -309,51 +290,9 @@ const submitLabel = computed(() =>
 
 function switchMode(nextMode: 'login' | 'signup') {
   if (isSubmitting.value || mode.value === nextMode) return
-  renewStatus.value = ''
   mode.value = nextMode
   errorMessage.value = ''
   noticeMessage.value = ''
-  captchaToken.value = ''
-  turnstile.value?.reset()
-}
-
-let verifiedAt = 0
-const renewStatus = ref('')
-function renewChallenge() {
-  captchaToken.value = ''
-  renewStatus.value = '正在重新验证，完成后请再提交一次。'
-  turnstile.value?.reset()
-}
-function authFailure(error: unknown, fallback: string) {
-  const message = getFriendlyAuthError(error, fallback)
-  if (message.includes('人机验证') || (error as {code?: string} | null)?.code === 'captcha_failed') {
-    renewChallenge()
-  } else {
-    errorMessage.value = message
-    captchaToken.value = ''
-    turnstile.value?.reset()
-  }
-}
-function consumeCaptcha(): string | null {
-  const token = captchaToken.value
-  if (!token) {
-    errorMessage.value = '请先完成人机验证，再继续操作。'
-    return null
-  }
-  if (Date.now() - verifiedAt >= 270_000) {
-    renewChallenge()
-    return null
-  }
-  captchaToken.value = ''
-  return token
-}
-
-function handleCaptchaVerified(token: string) {
-  if (isSubmitting.value || !token) return
-  verifiedAt = Date.now()
-  captchaToken.value = token
-  renewStatus.value = ''
-  if (errorMessage.value.includes('人机验证')) errorMessage.value = ''
 }
 
 function sanitizeSignupCode(event: Event) {
@@ -366,9 +305,6 @@ function getFriendlyAuthError(error: unknown, fallback: string): string {
   if (/[\u3400-\u9fff]/.test(error.message)) return error.message
 
   const message = error.message.toLowerCase()
-  if (message.includes('captcha') || message.includes('turnstile')) {
-    return '人机验证未通过或已过期，请重新完成验证。'
-  }
   if (message.includes('invalid login credentials') || message.includes('invalid email or password')) {
     return '邮箱或密码不正确，请检查后重试。'
   }
@@ -421,16 +357,14 @@ async function handleSubmit() {
     errorMessage.value='请填写真实姓名并选择岗位'
     return
   }
-  const token = consumeCaptcha()
-  if (!token) return
   isSubmitting.value = true
 
   try {
     if (mode.value === 'login') {
-      await auth.signIn(email.value.trim(), password.value, token)
+      await auth.signIn(email.value.trim(), password.value)
       await router.replace('/ops')
     } else {
-      await auth.signUp(email.value.trim(), password.value, token, {
+      await auth.signUp(email.value.trim(), password.value, {
         full_name:fullName.value, requested_job:requested.value, requested_site:'YC-TOMATO-01', application_note:note.value,
       })
       mode.value = 'otp'
@@ -440,7 +374,7 @@ async function handleSubmit() {
       noticeMessage.value = '验证码已发送至 ' + email.value.trim()
     }
   } catch (error) {
-    authFailure(error, '操作失败，请稍后重试。')
+    errorMessage.value = getFriendlyAuthError(error, '操作失败，请稍后重试。')
   } finally {
     isSubmitting.value = false
   }
@@ -450,15 +384,12 @@ async function handleResend() {
   if (isSubmitting.value) return
   errorMessage.value = ''
   noticeMessage.value = ''
-  const token = consumeCaptcha()
-  if (!token) return
   isSubmitting.value = true
   try {
-    await auth.resendSignupCode(email.value.trim(), token)
+    await auth.resendSignupCode(email.value.trim())
     noticeMessage.value = '验证码已重新发送，请查看邮箱。'
-    turnstile.value?.reset()
   } catch (error) {
-    authFailure(error, '验证码发送失败，请稍后重试。')
+    errorMessage.value = getFriendlyAuthError(error, '验证码发送失败，请稍后重试。')
   } finally {
     isSubmitting.value = false
   }

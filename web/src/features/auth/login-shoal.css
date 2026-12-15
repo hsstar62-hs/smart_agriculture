@@ -68,8 +68,6 @@
 .login-shoal-page .login-back-action { color: var(--login-forest); }
 .login-shoal-page[data-login-theme='night-shift'] .login-error { color: #f2b7a4; border-color: #785144; background: #38251f; }
 .login-shoal-page[data-login-theme='night-shift'] .login-success { color: #b4dfb7; border-color: #456549; background: #1c3021; }
-.login-shoal-page[data-login-theme='night-shift'] .turnstile-message { color: var(--login-muted); }
-.login-shoal-page[data-login-theme='night-shift'] .turnstile-error { color: #f2b7a4; }
 @media (max-width: 600px) {
   .login-shoal-page .login-brand-divider, .login-shoal-page .login-brand-descriptor { display: none; }
   .login-display-controls { gap: 5px; }

@@ -1,15 +1,12 @@
 import type { Session } from '@supabase/supabase-js'
 import { flushPromises, mount } from '@vue/test-utils'
-import { computed, defineComponent, h, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { createMemoryHistory } from 'vue-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../App.vue'
 import { createVueRouter } from '../../app/router'
 import { authServiceKey } from './authServiceKey'
 import type { AuthService } from './vueAuthService'
-
-let challengeTokenNumber = 0
-const resetChallenge = vi.fn()
 
 function createAuthMock() {
   const session = ref<Session | null>(null)
@@ -39,25 +36,6 @@ function createAuthMock() {
   return { auth, session, accessStatus }
 }
 
-const TurnstileStub = defineComponent({
-  name: 'TurnstileChallenge',
-  emits: { verified: (token: string) => token.length > 0 },
-  setup(_, { emit, expose }) {
-    expose({ reset: resetChallenge })
-    return () =>
-      h(
-        'button',
-        {
-          'aria-label': '模拟完成人机验证',
-          'data-test': 'turnstile-verify',
-          type: 'button',
-          onClick: () => emit('verified', `turnstile-token-${++challengeTokenNumber}`),
-        },
-        '模拟完成人机验证',
-      )
-  },
-})
-
 async function mountLogin() {
   const { auth, accessStatus } = createAuthMock()
   const router = createVueRouter(auth, createMemoryHistory(), undefined, async ()=>'grower')
@@ -66,7 +44,7 @@ async function mountLogin() {
     global: {
       plugins: [router],
       provide: { [authServiceKey]: auth },
-      stubs: { InteractiveLoginBackground: true, LoginShoalBackground: true, TurnstileChallenge: TurnstileStub },
+      stubs: { InteractiveLoginBackground: true, LoginShoalBackground: true },
     },
   })
   await router.isReady()
@@ -75,13 +53,13 @@ async function mountLogin() {
 }
 
 beforeEach(() => {
-  challengeTokenNumber = 0
-  resetChallenge.mockClear()
+
+
   localStorage.clear()
 })
 
 describe('LoginPage', () => {
-  it('keeps the challenge intact until the auth request finishes and renews it after rejection', async () => {
+  it('prevents duplicate submissions and re-enables login after a failure', async () => {
     const { auth, wrapper } = await mountLogin()
     let rejectRequest!: (error: Error) => void
     vi.mocked(auth.signIn).mockImplementationOnce(() => new Promise((_resolve, reject) => {
@@ -89,21 +67,18 @@ describe('LoginPage', () => {
     }))
     await wrapper.get('input[name="email"]').setValue('operator@example.com')
     await wrapper.get('input[name="password"]').setValue('test-password')
-    await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
-    resetChallenge.mockClear()
+
+
     await wrapper.get('form').trigger('submit')
     expect(auth.signIn).toHaveBeenCalledOnce()
-    expect(resetChallenge).not.toHaveBeenCalled()
+
     await wrapper.get('form').trigger('submit')
     expect(auth.signIn).toHaveBeenCalledOnce()
-    rejectRequest(new Error('captcha verification failed'))
-    await flushPromises()
-    expect(resetChallenge).toHaveBeenCalledOnce()
-    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
     expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeDefined()
-    expect(wrapper.text()).toContain('重新验证')
-    await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
-    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    rejectRequest(new Error('invalid login credentials'))
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toContain('邮箱或密码不正确')
+    expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeUndefined()
     wrapper.unmount()
   })
   it('shares day/night preferences without clearing entered credentials', async () => {
@@ -124,7 +99,9 @@ describe('LoginPage', () => {
 
     expect(wrapper.get('h1').text()).toBe('运维登录')
     expect(wrapper.get('button[aria-pressed="true"]').text()).toContain('登录')
-    expect(wrapper.find('button[aria-label="模拟完成人机验证"]').exists()).toBe(true)
+    expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeUndefined()
+    expect(wrapper.find('iframe').exists()).toBe(false)
+    expect(document.querySelector('script[src*="challenges.cloudflare.com"]')).toBeNull()
     await wrapper.get('button[aria-label="申请运维账号"]').trigger('click')
     expect(wrapper.get('h1').text()).toBe('申请运维账号')
     expect(wrapper.find('input[name="password-confirmation"]').exists()).toBe(true)
@@ -144,28 +121,17 @@ describe('LoginPage', () => {
     wrapper.unmount()
   })
 
-  it('does not submit credentials until a fresh Turnstile challenge is solved', async () => {
-    const { auth, wrapper } = await mountLogin()
-    await wrapper.get('input[name="email"]').setValue('operator@example.com')
-    await wrapper.get('input[name="password"]').setValue('test-password')
-    await wrapper.get('form').trigger('submit')
-
-    expect(auth.signIn).not.toHaveBeenCalled()
-    expect(wrapper.get('[role="alert"]').text()).toContain('完成人机验证')
-    wrapper.unmount()
-  })
-
-  it('submits the entered credentials and challenge token into the protected workspace', async () => {
+  it('submits the entered credentials into the protected workspace', async () => {
     const { auth, router, wrapper } = await mountLogin()
     await wrapper.get('input[name="email"]').setValue('operator@example.com')
     await wrapper.get('input[name="password"]').setValue('test-password')
-    await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
+
     await wrapper.get('form').trigger('submit')
     await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/ops'), {
       timeout: 5_000,
     })
 
-    expect(auth.signIn).toHaveBeenCalledWith('operator@example.com', 'test-password', 'turnstile-token-1')
+    expect(auth.signIn).toHaveBeenCalledWith('operator@example.com', 'test-password')
     expect(wrapper.find('.ops-shell').exists()).toBe(true)
     expect(wrapper.find('.ops-current-title').text()).toBe('总览')
     expect(wrapper.get('[aria-label="模拟环境说明"]').text()).toContain('均为模拟数据')
@@ -179,7 +145,7 @@ describe('LoginPage', () => {
     const email = wrapper.get('input[name="email"]')
     await email.setValue('operator@example.com')
     await wrapper.get('input[name="password"]').setValue('incorrect')
-    await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
+
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
@@ -194,7 +160,7 @@ describe('LoginPage', () => {
     await wrapper.get('input[name="email"]').setValue('new@example.com')
     await wrapper.get('input[name="password"]').setValue('tomato-pass-1')
     await wrapper.get('input[name="password-confirmation"]').setValue('tomato-pass-2')
-    await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
+
     await wrapper.get('form').trigger('submit')
 
     expect(auth.signUp).not.toHaveBeenCalled()
@@ -210,11 +176,11 @@ describe('LoginPage', () => {
     await wrapper.get('input[name="password-confirmation"]').setValue('tomato-pass-1')
     await wrapper.get('#full-name').setValue('测试人员')
     await wrapper.get('#job').setValue('grower')
-    await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
+
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
-    expect(auth.signUp).toHaveBeenCalledWith('new@example.com', 'tomato-pass-1', 'turnstile-token-1', expect.objectContaining({requested_job:'grower',full_name:'测试人员'}))
+    expect(auth.signUp).toHaveBeenCalledWith('new@example.com', 'tomato-pass-1', expect.objectContaining({requested_job:'grower',full_name:'测试人员'}))
     expect(wrapper.get('h1').text()).toBe('验证邮箱')
     expect(wrapper.text()).toContain('验证码已发送至 new@example.com')
     const code = wrapper.get('input[name="signup-code"]')
@@ -230,7 +196,7 @@ describe('LoginPage', () => {
     wrapper.unmount()
   })
 
-  it('filters OTP entry to eight digits and requires a fresh challenge to resend', async () => {
+  it('filters OTP entry to eight digits and resends on the first click', async () => {
     const { auth, wrapper } = await mountLogin()
     await wrapper.get('button[aria-label="申请运维账号"]').trigger('click')
     await wrapper.get('input[name="email"]').setValue('new@example.com')
@@ -238,7 +204,7 @@ describe('LoginPage', () => {
     await wrapper.get('input[name="password-confirmation"]').setValue('tomato-pass-1')
     await wrapper.get('#full-name').setValue('测试人员')
     await wrapper.get('#job').setValue('grower')
-    await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
+
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
@@ -246,12 +212,10 @@ describe('LoginPage', () => {
     await code.setValue('abc000000429')
     expect((code.element as HTMLInputElement).value).toBe('00000042')
     await wrapper.get('button[aria-label="重新发送验证码"]').trigger('click')
-    expect(auth.resendSignupCode).not.toHaveBeenCalled()
-    await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
-    await wrapper.get('button[aria-label="重新发送验证码"]').trigger('click')
+    expect(auth.resendSignupCode).toHaveBeenCalledOnce()
     await flushPromises()
 
-    expect(auth.resendSignupCode).toHaveBeenCalledWith('new@example.com', 'turnstile-token-2')
+    expect(auth.resendSignupCode).toHaveBeenCalledWith('new@example.com')
     expect(wrapper.text()).toContain('验证码已重新发送')
     wrapper.unmount()
   })
@@ -267,7 +231,7 @@ describe('LoginPage', () => {
     await wrapper.get('input[name="password-confirmation"]').setValue('tomato-pass-1')
     await wrapper.get('#full-name').setValue('测试人员')
     await wrapper.get('#job').setValue('grower')
-    await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
+
     await wrapper.get('form').trigger('submit')
     await flushPromises()
     await wrapper.get('input[name="signup-code"]').setValue('12345678')
@@ -290,10 +254,10 @@ describe('LoginPage', () => {
     await wrapper.get('input[name="password-confirmation"]').setValue('tomato-pass-1')
     await wrapper.get('#full-name').setValue('测试人员')
     await wrapper.get('#job').setValue('grower')
-    await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
+
     await wrapper.get('form').trigger('submit')
     await flushPromises()
-    await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
+
     await wrapper.get('button[aria-label="重新发送验证码"]').trigger('click')
     await flushPromises()
 
@@ -301,23 +265,6 @@ describe('LoginPage', () => {
     expect(wrapper.get('h1').text()).toBe('验证邮箱')
     expect(wrapper.get('[role="alert"]').text()).toContain('操作过于频繁')
     wrapper.unmount()
-  })
-
-  it('discards stale results even after a suspended tab returns', async () => {
-    const { auth, wrapper } = await mountLogin()
-    const clock = vi.spyOn(Date, 'now')
-    try {
-      await wrapper.get('[data-test="turnstile-verify"]').trigger('click')
-      expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeUndefined()
-      clock.mockReturnValue(Date.now() + 280_000)
-      await wrapper.get('form').trigger('submit')
-      expect(auth.signIn).not.toHaveBeenCalled()
-      expect(resetChallenge).toHaveBeenCalledOnce()
-      expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeDefined()
-    } finally {
-      clock.mockRestore()
-      wrapper.unmount()
-    }
   })
 
   it('can reveal and hide the password without losing its value', async () => {
