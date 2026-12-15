@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#15251f">
+<title>CanopyOS 智慧农业平台 | 运城番茄示范温室</title>
+<meta name="description" content="在运城番茄示范温室的模拟场景中，查看四项环境趋势、演练高温告警，探索 CanopyOS 六个模块的源码。">
+<link rel="icon" href="./sprout.svg">
+<link rel="stylesheet" href="./field.css">
+<script src="./field.js" defer></script>
+</head>
+<body>
+<header id="top">
+  <nav aria-label="主导航">
+    <a class="brand" href="#top"><img src="./sprout.svg" alt="" width="30" height="30">CanopyOS</a>
+    <div class="links"><a href="#monitor">温室监测</a><a href="#alarm">告警演示</a><a href="#system">系统架构</a></div>
+    <a class="repo" href="https://github.com/hsstar62-hs/smart_agriculture">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+  <div class="hero">
+    <h1>CanopyOS</h1>
+    <p>智慧农业监测与管理系统</p>
+    <div class="actions"><a href="#monitor" class="primary">查看演示 ↓</a><a class="work" href="https://http.canopyos.eu.cc/ops">进入工作台 ↗</a></div>
+  </div>
+  <div class="place"><span>山西运城　番茄示范温室</span><span>YC-TOMATO-01</span></div>
+</header>
+<main>
+<section id="monitor">
+  <div class="row"><h2>温室的一天</h2><span class="tag">24 小时模拟数据</span></div>
+  <div class="metrics" role="group" aria-label="趋势指标">
+    <button type="button" aria-pressed="true">空气温度<strong></strong></button>
+    <button type="button" aria-pressed="false">空气湿度<strong></strong></button>
+    <button type="button" aria-pressed="false">土壤水分<strong></strong></button>
+    <button type="button" aria-pressed="false">光照强度<strong></strong></button>
+  </div>
+  <figure>
+    <div class="row"><figcaption id="metric">空气温度</figcaption><output id="time" for="hour"></output></div>
+    <svg id="plot" width="100%" height="210" role="img" aria-labelledby="metric" xmlns="http://www.w3.org/2000/svg"></svg>
+    <input id="hour" type="range" aria-label="模拟时刻" min="0" max="96" value="60">
+    <div class="axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+  </figure>
+  <div class="row note"><p>曲线根据项目仿真模型在本地生成，未接入现场传感器。</p><a href="https://http.canopyos.eu.cc/demo">打开完整看板 ↗</a></div>
+</section>
+<div class="shade">
+<section id="alarm">
+  <div><h2>高温告警演示</h2><p>示范温室的空气温度达到 32 °C 时触发预警，达到 36 °C 时升级为严重告警。</p><small>本页只模拟判断结果，不写入工作台。</small></div>
+  <div class="trial">
+    <div class="row"><label for="temp">空气温度</label><button type="button" id="reset">重置</button></div>
+    <div class="row"><output id="reading" for="temp"></output><strong id="state" role="status"></strong></div>
+    <input type="range" min="20" max="40" value="33" step="0.5" id="temp">
+    <div class="axis scale"><span>20 °C</span><span>32 °C</span><span>36 °C</span><span>40 °C</span></div>
+  </div>
+</section>
+</div>
+<section id="system">
+  <div class="row"><h2>系统架构</h2><a href="https://github.com/hsstar62-hs/smart_agriculture">项目源码 ↗</a></div>
+  <a class="module" href="https://github.com/hsstar62-hs/smart_agriculture/blob/master/simulators/wokwi-esp32/wokwi-esp32.ino"><b>端</b><h3>环境采集</h3><p>Wokwi 中的 ESP32 读取空气温湿度、土壤水分和光照，打包为一条遥测消息。</p><span>查看源码 ↗</span></a>
+  <a class="module" href="https://github.com/hsstar62-hs/smart_agriculture/blob/master/services/mqtt-bridge/src/ingest/handler.ts"><b>边</b><h3>网关校验</h3><p>本地接收服务核对网关编号、时间和状态。STM32 与 ZigBee 实机链路仍待联调。</p><span>查看源码 ↗</span></a>
+  <a class="module" href="https://github.com/hsstar62-hs/smart_agriculture/blob/master/infra/mqtt/config/acl"><b>网</b><h3>消息传输</h3><p>本地 Mosquitto 分开管理遥测与网关状态主题。Wokwi 仿真另走公共 MQTT 服务。</p><span>查看源码 ↗</span></a>
+  <a class="module" href="https://github.com/hsstar62-hs/smart_agriculture/blob/master/services/wokwi-ingest/src/supabaseIngest.ts"><b>云</b><h3>数据存储</h3><p>Node.js 接收服务调用 Supabase 数据库函数，将四项仿真读数写入 PostgreSQL。</p><span>查看源码 ↗</span></a>
+  <a class="module" href="https://github.com/hsstar62-hs/smart_agriculture/blob/master/web/src/components/TrendPanel.vue"><b>用</b><h3>趋势看板</h3><p>Vue 3 工作台按时间绘制环境曲线，将采样时间、读数和变化范围放在一起。</p><span>查看源码 ↗</span></a>
+  <a class="module" href="https://github.com/hsstar62-hs/smart_agriculture/blob/master/web/src/features/ops/AlarmsPage.vue"><b>管</b><h3>运维处置</h3><p>运维人员确认待处理告警，排查后标记为已解决。管理员可软删除已解决的模拟告警。</p><span>查看源码 ↗</span></a>
+</section>
+</main>
+<footer><div class="row"><a href="#top">CanopyOS ↑</a><a href="https://http.canopyos.eu.cc/ops">进入运维工作台 ↗</a></div></footer>
+</body>
+</html>
